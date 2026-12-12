@@ -4308,17 +4308,18 @@
       lastCharPos.copy(p);
       if (d.lengthSq() > 4) { eyeCam(); return; }          // 순간 이동(장소 버튼)
       camera.position.add(d); controls.target.add(d);       // 캐릭터와 같이 이동
-      if (isMoving && !userDragging && !keyDriving) {
-        // 걷는 방향 뒤쪽 눈높이로 카메라가 부드럽게 돌아감
+      if (isMoving && !userDragging) {
+        // 걷는 방향 뒤쪽 눈높이로 카메라가 부드럽게 돌아감 (조이스틱으로 왔다 갔다 할 때도 시선이 캐릭터를 따라감 — 사용자 요청, 어지럽지 않게 조금 더 천천히)
+        const k = keyDriving ? 0.035 : 0.06;
         const r = characterGroup.rotation.y, fx = Math.sin(r), fz = Math.cos(r);
         const wantT = new THREE.Vector3(p.x, p.y + EYE_H, p.z);
         const zf = userZoom ? userZoom / Math.hypot(CAM_BACK, CAM_UP) : 1;
         const wantC = new THREE.Vector3(p.x - fx * CAM_BACK * zf, p.y + EYE_H + CAM_UP * zf, p.z - fz * CAM_BACK * zf);
         controls.target.lerp(wantT, 0.12);
         if (camWantDir && camWantDist) {
-          const wp = controls.target.clone().addScaledVector(camWantDir, camWantDist).lerp(wantC, 0.06);
+          const wp = controls.target.clone().addScaledVector(camWantDir, camWantDist).lerp(wantC, k);
           const o = wp.sub(controls.target); camWantDist = o.length(); camWantDir.copy(o.normalize());
-        } else camera.position.lerp(wantC, 0.06);
+        } else camera.position.lerp(wantC, k);
       }
     }
 
@@ -5668,6 +5669,7 @@
     window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
     const joy = { x: 0, y: 0 };
     let keyDriving = false;
+    const driveFwd = new THREE.Vector3(); let driveHeld = false;   // 조이스틱을 누르는 동안은 처음 방향 기준을 고정 (카메라가 돌아도 '위=앞'이 흔들리지 않게)
     function moveInput() {
       let f = 0, r = 0;
       if (keys.KeyW || keys.ArrowUp) f += 1;
@@ -5675,10 +5677,13 @@
       if (keys.KeyD || keys.ArrowRight) r += 1;
       if (keys.KeyA || keys.ArrowLeft) r -= 1;
       f += joy.y; r += joy.x;
-      if (Math.abs(f) < 0.08 && Math.abs(r) < 0.08) return null;
-      const cf = controls.target.clone().sub(camera.position); cf.y = 0;
-      if (cf.lengthSq() < 1e-6) cf.set(0, 0, -1);
-      cf.normalize();
+      if (Math.abs(f) < 0.08 && Math.abs(r) < 0.08) { driveHeld = false; return null; }
+      if (!driveHeld) {
+        driveFwd.copy(controls.target).sub(camera.position); driveFwd.y = 0;
+        if (driveFwd.lengthSq() < 1e-6) driveFwd.set(0, 0, -1);
+        driveFwd.normalize(); driveHeld = true;
+      }
+      const cf = driveFwd.clone();
       const cr = new THREE.Vector3(-cf.z, 0, cf.x);
       const d = cf.multiplyScalar(f).addScaledVector(cr, r);
       const mag = Math.min(1, d.length());
