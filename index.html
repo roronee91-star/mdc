@@ -5472,7 +5472,7 @@
     // -------------------------------------------------------------------------
     // 7. 메인 루프 (걷기 팔스윙 / 합장 기도 모션 보간)
     // -------------------------------------------------------------------------
-    const walkSpeed = 2.6;
+    const walkSpeed = 3.4;   // 걷기 빠르기 (m/초) — 12-12 사용자 "걷는 게 좀 느려"로 2.6 → 3.4
     // 걷기 충돌: 지금 층 높이대(바닥+0.2 ~ +1.0m)에 걸치는 벽·가구만 모아 두고, 몸 앞쪽으로 9줄 광선을 쏜다.
     // 바닥에서 20cm 이하(매트·문턱)는 넘어가고, 강단 단(Stage_Tier)은 올라선다.
     let walkBlockers = [], groundMeshes = [];
@@ -5718,7 +5718,7 @@
           if (Math.abs(dr) < 0.35) walk = -inp.f;                                        // 다 돌면 그쪽으로 걸어감
         }
         const ry = characterGroup.rotation.y;
-        if (walk) { targetPos.copy(characterGroup.position).add(new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)).multiplyScalar(0.6)); isMoving = true; inp.w = walk; }
+        if (walk) { targetPos.copy(characterGroup.position).add(new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)).multiplyScalar(0.6)); isMoving = true; inp.w = 0.55 + 0.45 * walk; }   // 조이스틱을 살짝만 밀어도 너무 느리지 않게 (최소 55%)
         else { isMoving = false; targetPos.copy(characterGroup.position); }
       } else if (keyDriving) {
         keyDriving = false; isMoving = false; uTurn = null; targetPos.copy(characterGroup.position);
