@@ -240,7 +240,12 @@
     #joyKnob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; z-index: 1;
       background: rgba(255, 255, 255, 0.8); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
     #joy .jh { position: absolute; color: #fff; font: 700 12px/1 sans-serif; text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events: none; white-space: nowrap; }
-    @media (pointer: coarse) { #joy { display: block; } }
+    #jumpBtn { position: absolute; left: 172px; bottom: 82px; width: 64px; height: 64px; border-radius: 50%; z-index: 4; display: none; touch-action: none;
+      background: rgba(15, 23, 42, 0.4); border: 2px solid rgba(255, 255, 255, 0.45); color: #fff; font: 800 24px/1 sans-serif; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    #jumpBtn span { font-size: 11px; }
+    #jumpBtn:active { background: rgba(138, 106, 66, 0.7); }
+    @media (pointer: coarse) { #joy { display: block; } #jumpBtn { display: flex; } }
+    body.dressing #jumpBtn { visibility: hidden; }
     /* 꾸미기 창: 아래쪽 판 (위쪽엔 내 캐릭터가 앞모습으로 보임). 어르신도 누르기 쉽게 큼직하게 */
     #lookPanel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; max-height: 50vh; display: flex; flex-direction: column;
       background: #fffaf2; color: #3b2f22; border-radius: 20px 20px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,0.3); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
@@ -414,6 +419,8 @@
     <div class="guide-card" id="guideCard" hidden>
       <b>바닥 누르기</b> 캐릭터가 그곳으로 걸어가요<br>
       <b>의자 누르기</b> 그 자리에 가서 앉아요 (장의자는 기도, 식당은 밥먹기)<br>
+      <b>조이스틱</b> 위 = 앞으로, 아래 = 뒤돌기, 좌우 = 몸 돌리기 · <b>⤴ 점프</b> (컴퓨터는 스페이스바)<br>
+      <b>👗 꾸미기</b> 옷·머리·모자·안경을 골라요<br>
       <b>💬 대화</b> 오른쪽 아래 말풍선 버튼 · 같은 층 성도님께 말풍선이 떠요<br>
       <b>🗣️ 읽어주기</b> 대화를 치면 내 캐릭터 목소리로 읽어 줘요 (여자는 여자 목소리, 남자는 남자 목소리 · 누르면 끄기/켜기)<br>
       <b>📝 기도제목</b> 기도제목 쓰기·함께 기도하기 (본당·2층 기도실 게시판을 눌러도 돼요)<br>
@@ -437,6 +444,7 @@
     </div>
   </div>
   <button id="uiShow" class="bgm-btn" hidden title="버튼 보이기">👁 버튼 보이기</button>
+  <button id="jumpBtn" aria-label="점프">⤴<span>점프</span></button>
   <div id="joy" aria-label="이동 조이스틱 (위 앞으로, 아래 뒤돌기, 좌우 돌기)"><span class="jh" style="top:7px;left:50%;transform:translateX(-50%)">▲ 앞으로</span><span class="jh" style="bottom:7px;left:50%;transform:translateX(-50%)">▼ 뒤돌기</span><span class="jh" style="left:6px;top:50%;transform:translateY(-50%)">↺</span><span class="jh" style="right:6px;top:50%;transform:translateY(-50%)">↻</span><div id="joyKnob"></div></div>
   <div id="elevPanel" hidden>
     <div class="elev-title">🛗 몇 층으로 갈까요?</div>
@@ -4880,6 +4888,7 @@
     nameInput.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') confirmName(); });
     nameInput.addEventListener('keyup', (e) => e.stopPropagation());
     document.getElementById('nameBtn').addEventListener('click', askName);
+    { const jb = document.getElementById('jumpBtn'); jb.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); jump(); }); jb.addEventListener('click', (e) => e.stopPropagation()); }
     // ---- 꾸미기 창: 탭(옷·아래옷·머리·모자·안경·소품·신발)을 누르고 고르면 바로 내 캐릭터에 입혀 보임 ----
     let dressing = false, lookTab = 'top', lookBefore = null;
     const LOOK_TABS = [['top', '👔 윗옷'], ['b', '👗 치마·바지'], ['h', '💇 머리'], ['hat', '🎩 모자'], ['gl', '👓 안경'], ['it', '📖 소품'], ['sh', '👞 신발']];
@@ -4997,6 +5006,7 @@
         });
         ch.on('broadcast', { event: 'pos' }, ({ payload }) => this.onPos(payload));
         ch.on('broadcast', { event: 'chat' }, ({ payload }) => this.onChat(payload));
+        ch.on('broadcast', { event: 'jump' }, ({ payload }) => this.onJump(payload));
         ch.on('broadcast', { event: 'voice' }, ({ payload }) => Voice.onChunk(payload));
         ch.on('broadcast', { event: 'light' }, ({ payload }) => { if (payload) setRoomLight(payload.room, !!payload.on, true); });
         ch.on('broadcast', { event: 'prayer' }, () => PrayerCloud.soon());
@@ -5030,6 +5040,7 @@
         bc.onmessage = ({ data }) => {
           if (data.t === 'pos') { seen.set(data.p.id, performance.now()); if (!this.peers.has(data.p.id)) { this.peers.set(data.p.id, data.p); sysLine(`${data.p.n}님이 들어오셨어요 🙌`); this.syncPeers(); } else this.peers.set(data.p.id, data.p); this.onPos(data.p); }
           if (data.t === 'chat') this.onChat(data.p);
+          if (data.t === 'jump') this.onJump(data.p);
           if (data.t === 'voice') Voice.onChunk(data.p);
           if (data.t === 'light' && data.p) setRoomLight(data.p.room, !!data.p.on, true);
           if (data.t === 'prayer') PrayerCloud.soon();
@@ -5050,6 +5061,7 @@
         if ((key !== this.lastKey && gap > 160) || gap > 2000) { this.send('pos', st); this.lastSent = now; this.lastKey = key; }   // 층은 위치 신호에 들어 있음 (접속 정보 다시 등록 안 함)
       },
       onPos(p) { if (!p || !p.id || typeof p.id !== 'string' || p.id === PrayerStore.device()) return; const r = getRemote(p.id, p.n); r.target = p; if (r.name !== p.n) setRemoteName(r, p.n); const lk = (p.o || '') + '/' + (p.g || 'm'); if (r.lookSrc !== lk) { r.lookSrc = lk; applyLook(r.group, decodeLook(p.o, p.g)); } },   // 옷·머리 꾸미기 (p.o)
+      onJump(p) { const r = p && typeof p.id === 'string' && remotes.get(p.id); if (r && !r.jumping) { r.jumping = true; r.jumpV = JUMP_V; r.jumpY = r.jumpY || 0; } },
       onChat(c) {
         if (!c || !c.text) return; const r = remotes.get(c.id);
         const FL = { B1: '지하', F1: '1층', F2: '2층', F3: '3층', F4: '4층' };
@@ -5093,7 +5105,9 @@
       if (!g.visible) return;
       if (r.light) updatePrayLight(r.light, !!t.p, time, dt);
       const goal = new THREE.Vector3(t.x, t.y, t.z);
+      g.position.y -= r.jumpY || 0;                       // 지난 화면의 점프 높이를 빼고 따라감
       if (g.position.distanceTo(goal) > 3) g.position.copy(goal); else g.position.lerp(goal, k);
+      stepJump(r, dt); g.position.y += r.jumpY || 0;
       let dr = t.r - g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); g.rotation.y += dr * k;
       const by = t.s ? SIT_BODY : 0.35 + (t.m ? Math.abs(Math.sin(time * 13)) * 0.04 : 0);
       P.body.position.y = by; skirtSit(P.body, !!t.s); P.head.position.y = t.s ? SIT_HEAD : 0.78 + (t.m ? Math.abs(Math.sin(time * 13)) * 0.04 : 0);
@@ -5421,7 +5435,7 @@
       const diffTime = performance.now() - downTime;
       const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
       if (diffTime > 260 || dist > 6) return;
-      if (dressing || e.target.closest('#lookPanel') || e.target.closest('#ui-overlay') || e.target.closest('#uiShow') || e.target.closest('#joy') || e.target.closest('#elevPanel') || e.target.closest('#nameModal') || e.target.closest('#prayerPanel') || e.target.closest('#chatBar') || e.target.closest('#chatOpen') || e.target.closest('#voiceBtn') || e.target.closest('#chatLog button')) return;
+      if (dressing || e.target.closest('#lookPanel') || e.target.closest('#jumpBtn') || e.target.closest('#ui-overlay') || e.target.closest('#uiShow') || e.target.closest('#joy') || e.target.closest('#elevPanel') || e.target.closest('#nameModal') || e.target.closest('#prayerPanel') || e.target.closest('#chatBar') || e.target.closest('#chatOpen') || e.target.closest('#voiceBtn') || e.target.closest('#chatLog button')) return;
 
       mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -5842,7 +5856,14 @@
       while (a < cells.length - 1) { let b = cells.length - 1; while (b > a + 1 && !lineFree(cells[a], cells[b])) b--; out.push(cells[b]); a = b; }
       return out.map(([i, j]) => new THREE.Vector3(nav.x0 + i * nav.S, currentFloorY, nav.z0 + j * nav.S));
     }
+    function navBlockedAt(x, z) {                        // 길찾기 격자(가구·벽을 몸 반지름만큼 키운 것)에서 막힌 칸인지
+      if (!nav) return false; const i = Math.round((x - nav.x0) / nav.S), j = Math.round((z - nav.z0) / nav.S);
+      if (i < 0 || j < 0 || i >= nav.W || j >= nav.H) return false; return !!nav.blocked[j * nav.W + i];
+    }
     function pathBlocked(pos, d, step) {
+      // 조이스틱으로 걸을 땐 책상·탁자도 못 지나가게: 광선은 책상 다리 사이·상판 아래로 빠져나가서 격자로도 확인
+      //   (이미 막힌 칸 안에 있으면 — 의자에서 일어났을 때 등 — 빠져나갈 수는 있게)
+      if (keyDriving && navBlockedAt(pos.x + d.x * (step + 0.06), pos.z + d.z * (step + 0.06)) && !navBlockedAt(pos.x, pos.z)) return true;
       const perp = new THREE.Vector3(-d.z, 0, d.x);
       for (const h of [0.25, 0.45, 0.65]) for (const l of [-0.17, 0, 0.17]) {
         walkRay.set(new THREE.Vector3(pos.x + perp.x * l, pos.y + h, pos.z + perp.z * l), d);
@@ -5874,10 +5895,26 @@
     }
     // 키보드(WASD·방향키)와 폰 조이스틱: 카메라가 보는 방향 기준으로 걷기
     const keys = {};
-    window.addEventListener('keydown', (e) => { keys[e.code] = true; });
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (e.code === 'Space' && !/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); if (!e.repeat) jump(); }   // 스페이스바 = 점프
+    });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
     window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
     const joy = { x: 0, y: 0 };
+    // ---- 점프 (스페이스바 · 휴대폰은 조이스틱 옆 ⤴ 단추): 보이는 높이만 바뀌고 부딪힘·바닥 높이는 그대로 ----
+    const JUMP_V = 3.3, JUMP_G = 12;
+    let jumpY = 0, jumpV = 0, jumping = false;
+    window.__jumpY = () => jumpY;
+    function jump() {
+      if (jumping || isSitting || dressing || riding) return;
+      if (isPraying || isEating) { isPraying = false; isEating = false; }
+      jumping = true; jumpV = JUMP_V; if (window.mdcNet) window.mdcNet.send('jump', { id: PrayerStore.device() });
+    }
+    function stepJump(o, dt) {                            // o: { jumping, jumpV, jumpY } — 나와 다른 성도님 모두
+      if (!o.jumping) return; o.jumpV -= JUMP_G * dt; o.jumpY += o.jumpV * dt;
+      if (o.jumpY <= 0) { o.jumpY = 0; o.jumping = false; }
+    }
     let keyDriving = false, turning = false, uTurn = null;
     // 쉬운 조작 (어르신들이 조이스틱+화면 돌리기를 어려워함): 위=보는 쪽으로 앞으로, 아래=뒤로 돌아서 걸어감,
     //   좌우=제자리에서 몸 돌리기. 카메라는 늘 등 뒤에 붙어 따라 돌아서 화면을 따로 돌릴 필요가 없음
@@ -6033,7 +6070,10 @@
       remotes.forEach((r) => { if (r.target) poseRemote(r, r.target, time, frameDt); });
       fadeBubbles();
       tickShadow(performance.now());
+      { const o = { jumping, jumpV, jumpY }; stepJump(o, frameDt); jumping = o.jumping; jumpV = o.jumpV; jumpY = o.jumpY; }
+      characterGroup.position.y += jumpY;                 // 그릴 때만 위로 (카메라·바닥 계산은 그대로)
       renderer.render(scene, camera);
+      characterGroup.position.y -= jumpY;
     }
 
     animate();
