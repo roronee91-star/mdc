@@ -1,4 +1,4 @@
-// 쉬운 조작: 좌우=몸 돌리기, 위=앞으로, 아래=뒤로 물러나기. 카메라가 늘 등 뒤에 있는지 (각도 0 근처)
+// 쉬운 조작: 좌우=몸 돌리기, 위=앞으로, 아래=뒤돌아 걷기. 카메라가 늘 등 뒤에 있는지 (각도 0 근처)
 const { chromium } = require('playwright');
 (async () => {
   const out = process.argv[2] || '.';
@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
   const ang = () => p.evaluate(() => { const d = window.__dbg, c = d.character, cam = d.camera, t = d.controls.target; const cy = Math.atan2(t.x - cam.position.x, t.z - cam.position.z); let a = c.rotation.y - cy; a = Math.atan2(Math.sin(a), Math.cos(a)); return [+(a * 180 / Math.PI).toFixed(0), c.position.toArray().map((v) => +v.toFixed(2))]; });
   console.log('시작 (캐릭터-카메라 각도, 위치):', JSON.stringify(await ang()));
   await p.screenshot({ path: out + '/cam0.png', timeout: 120000 });
-  for (const [key, ms, name] of [['ArrowRight', 3000, '오른쪽으로 돌기'], ['ArrowUp', 3000, '앞으로'], ['ArrowDown', 3000, '뒤로']]) {
+  for (const [key, ms, name] of [['ArrowRight', 3000, '오른쪽으로 돌기'], ['ArrowUp', 3000, '앞으로'], ['ArrowDown', 3000, '뒤돌기']]) {
     await p.keyboard.down(key); await p.waitForTimeout(ms / 2); console.log(name, '걷는 중:', JSON.stringify(await ang())); await p.waitForTimeout(ms / 2); console.log(name, '끝:', JSON.stringify(await ang()));
     if (name === '오른쪽으로 돌기') await p.screenshot({ path: out + '/cam1.png', timeout: 120000 });
     await p.keyboard.up(key); await p.waitForTimeout(800);

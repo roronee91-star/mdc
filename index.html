@@ -417,7 +417,7 @@
     </div>
   </div>
   <button id="uiShow" class="bgm-btn" hidden title="버튼 보이기">👁 버튼 보이기</button>
-  <div id="joy" aria-label="이동 조이스틱 (위 앞으로, 아래 뒤로, 좌우 돌기)"><span class="jh" style="top:7px;left:50%;transform:translateX(-50%)">▲ 앞으로</span><span class="jh" style="bottom:7px;left:50%;transform:translateX(-50%)">▼ 뒤로</span><span class="jh" style="left:6px;top:50%;transform:translateY(-50%)">↺</span><span class="jh" style="right:6px;top:50%;transform:translateY(-50%)">↻</span><div id="joyKnob"></div></div>
+  <div id="joy" aria-label="이동 조이스틱 (위 앞으로, 아래 뒤돌기, 좌우 돌기)"><span class="jh" style="top:7px;left:50%;transform:translateX(-50%)">▲ 앞으로</span><span class="jh" style="bottom:7px;left:50%;transform:translateX(-50%)">▼ 뒤돌기</span><span class="jh" style="left:6px;top:50%;transform:translateY(-50%)">↺</span><span class="jh" style="right:6px;top:50%;transform:translateY(-50%)">↻</span><div id="joyKnob"></div></div>
   <div id="elevPanel" hidden>
     <div class="elev-title">🛗 몇 층으로 갈까요?</div>
     <button class="elev-btn" data-lv="F4">4층 · 목양실 · 옥상 정원</button>
@@ -4311,7 +4311,7 @@
       camera.position.add(d); controls.target.add(d);       // 캐릭터와 같이 이동
       if ((isMoving || turning) && !userDragging) {
         // 걷는 방향 뒤쪽 눈높이로 카메라가 부드럽게 돌아감 (조이스틱일 땐 몸을 돌리는 대로 등 뒤에 바짝 붙어 따라감)
-        const k = keyDriving ? 0.12 : 0.06;
+        const k = keyDriving ? 1 - Math.exp(-9 * Math.min(frameDt || 0.016, 0.1)) : 0.06;   // 조이스틱: 화면 빠르기와 상관없이 약 0.1초 만에 등 뒤로
         const r = characterGroup.rotation.y, fx = Math.sin(r), fz = Math.cos(r);
         const wantT = new THREE.Vector3(p.x, p.y + EYE_H, p.z);
         const zf = userZoom ? userZoom / Math.hypot(CAM_BACK, CAM_UP) : 1;
@@ -5669,9 +5669,10 @@
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
     window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
     const joy = { x: 0, y: 0 };
-    let keyDriving = false, turning = false, backing = false;
-    // 쉬운 조작 (어르신들이 조이스틱+화면 돌리기를 어려워함): 위=보는 쪽으로 앞으로, 아래=앞을 본 채 천천히 뒤로,
+    let keyDriving = false, turning = false, uTurn = null;
+    // 쉬운 조작 (어르신들이 조이스틱+화면 돌리기를 어려워함): 위=보는 쪽으로 앞으로, 아래=뒤로 돌아서 걸어감,
     //   좌우=제자리에서 몸 돌리기. 카메라는 늘 등 뒤에 붙어 따라 돌아서 화면을 따로 돌릴 필요가 없음
+    //   (12-12 처음엔 아래=앞을 본 채 뒷걸음이었는데, 다른 성도님 화면에서 '뒤로 걸어오는' 것처럼 보여서 뒤돌아 걷기로 바꿈)
     function moveInput() {
       let f = 0, r = 0;
       if (keys.KeyW || keys.ArrowUp) f += 1;
@@ -5702,20 +5703,26 @@
 
       // 0. 키보드·조이스틱 입력
       const inp = moveInput();
-      turning = false; backing = false;
+      turning = false;
       if (inp) {
         if (isSitting) standUp();
         keyDriving = true; walkPath = []; pendingSeat = null; isPraying = false; isSitting = false; isEating = false;
-        if (inp.r) { characterGroup.rotation.y -= inp.r * 1.9 * Math.min(delta, 0.05) * (inp.f ? 0.7 : 1); turning = true; }   // 오른쪽으로 밀면 오른쪽으로 돎 (초당 약 110°)
+        const dt = Math.min(delta, 0.05);
+        if (inp.f < 0 && uTurn === null) uTurn = characterGroup.rotation.y + Math.PI;    // 아래로 당기면 뒤로 돌아섬 (한 번 누를 때 한 번)
+        if (inp.f >= 0) uTurn = null;
+        if (inp.r) { const a = inp.r * 2.0 * dt * (inp.f > 0 ? 0.7 : 1); characterGroup.rotation.y -= a; if (uTurn !== null) uTurn -= a; turning = true; }   // 오른쪽으로 밀면 오른쪽으로 돎 (초당 약 115°)
+        let walk = inp.f > 0 ? inp.f : 0;
+        if (uTurn !== null) {
+          let dr = uTurn - characterGroup.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
+          characterGroup.rotation.y += Math.sign(dr) * Math.min(Math.abs(dr), 4.5 * dt); turning = true;
+          if (Math.abs(dr) < 0.35) walk = -inp.f;                                        // 다 돌면 그쪽으로 걸어감
+        }
         const ry = characterGroup.rotation.y;
-        if (inp.f) {
-          backing = inp.f < 0;
-          targetPos.copy(characterGroup.position).add(new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)).multiplyScalar(Math.sign(inp.f) * 0.6));
-          isMoving = true;
-        } else { isMoving = false; targetPos.copy(characterGroup.position); }
+        if (walk) { targetPos.copy(characterGroup.position).add(new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)).multiplyScalar(0.6)); isMoving = true; inp.w = walk; }
+        else { isMoving = false; targetPos.copy(characterGroup.position); }
       } else if (keyDriving) {
-        keyDriving = false; isMoving = false; targetPos.copy(characterGroup.position);
-      }
+        keyDriving = false; isMoving = false; uTurn = null; targetPos.copy(characterGroup.position);
+      } else uTurn = null;
       // 1. 걷기 상태
       if (isMoving) {
         const currentPos = characterGroup.position;
@@ -5725,7 +5732,7 @@
 
         if (dist > 0.12) {
           dir.normalize();
-          const moved = tryMove(currentPos, dir, Math.min(dist, walkSpeed * (inp ? Math.abs(inp.f) * (backing ? 0.5 : 1) : 1) * delta));
+          const moved = tryMove(currentPos, dir, Math.min(dist, walkSpeed * (inp ? (inp.w || 0) : 1) * delta));
           followGround(currentPos);
           if (!moved && !keyDriving) { if (walkPath.length) targetPos.copy(walkPath.shift()); else { isMoving = false; if (pendingSeat) sitAtSeat(pendingSeat); } }
           const targetRot = keyDriving ? characterGroup.rotation.y : Math.atan2(dir.x, dir.z);   // 조이스틱일 땐 몸 방향은 좌우로만 (뒤로 갈 때 돌아서지 않음)
