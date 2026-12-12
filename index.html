@@ -4983,6 +4983,7 @@
         if (!window.supabase) { this.setStatus(false); return; }
         const client = this.client = this.client || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { realtime: { params: { eventsPerSecond: 20 } } });
         if (this.ch) { try { client.removeChannel(this.ch); } catch (e) {} this.ch = null; }
+        if (this.fch) { try { client.removeChannel(this.fch); } catch (e) {} this.fch = null; this.floor = null; this.fready = false; }
         const ch = client.channel('mdc-' + ROOM, { config: { presence: { key: PrayerStore.device() }, broadcast: { self: false } } });
         this.ch = ch;
         ch.on('presence', { event: 'sync' }, () => {
@@ -5004,19 +5005,36 @@
           const nm = leftPresences[0].n || '성도';
           setTimeout(() => { if (!ch.presenceState()[key] && known.has(key)) { known.delete(key); sysLine(`${nm}님이 나가셨어요`); } }, 2000);
         });
-        ch.on('broadcast', { event: 'pos' }, ({ payload }) => this.onPos(payload));
         ch.on('broadcast', { event: 'chat' }, ({ payload }) => this.onChat(payload));
-        ch.on('broadcast', { event: 'jump' }, ({ payload }) => this.onJump(payload));
         ch.on('broadcast', { event: 'voice' }, ({ payload }) => Voice.onChunk(payload));
         ch.on('broadcast', { event: 'light' }, ({ payload }) => { if (payload) setRoomLight(payload.room, !!payload.on, true); });
         ch.on('broadcast', { event: 'prayer' }, () => PrayerCloud.soon());
         ch.subscribe(async (status, err) => {
           if (ch !== this.ch) return;                    // 예전 연결에서 온 소식은 무시
-          if (status === 'SUBSCRIBED') { this.ready = true; this.tries = 0; this.subAt = performance.now(); await ch.track(myState()); this.setStatus(true); }
+          if (status === 'SUBSCRIBED') { this.ready = true; this.tries = 0; this.subAt = performance.now(); await ch.track(myState()); this.setStatus(true); this.joinFloor(); }
           else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
             console.warn('함께 접속 끊김', status, err || '');
             this.ready = false; this.setStatus(false); this.retry();
           }
+        });
+      },
+      // 100명 대비: 위치·점프 신호는 '같은 층 방'(mdc-방-층)에서만 주고받음. 누가 몇 층에 있는지·대화·기도는 큰 방 그대로.
+      //  층을 옮기면 옛 층 방에 '나 다른 층으로 가요'(새 층이 적힌 위치)를 한 번 보내고 나와서 새 층 방에 들어감.
+      joinFloor() {
+        if (this.mode === 'local' || !this.client || !this.ready) return;
+        const lv = curLevel(); if (this.fch && this.floor === lv) return;
+        if (this.fch) { const old = this.fch; try { if (this.fready) old.send({ type: 'broadcast', event: 'pos', payload: myState() }); } catch (e) {}
+          setTimeout(() => { try { this.client.removeChannel(old); } catch (e) {} }, 400); }
+        this.floor = lv; this.fready = false;
+        const fc = this.fch = this.client.channel('mdc-' + ROOM + '-' + lv, { config: { broadcast: { self: false } } });
+        fc.on('broadcast', { event: 'pos' }, ({ payload }) => this.onPos(payload));
+        fc.on('broadcast', { event: 'jump' }, ({ payload }) => this.onJump(payload));
+        fc.on('broadcast', { event: 'hi' }, () => { this.hiAt = performance.now() + Math.random() * 900; });   // 새로 온 분께 1초 안에 내 위치 (한꺼번에 몰리지 않게 조금씩 다르게)
+        fc.subscribe((status) => {
+          if (fc !== this.fch) return;
+          if (status === 'SUBSCRIBED') { this.fready = true; this.lastKey = ''; this.lastSent = 0; fc.send({ type: 'broadcast', event: 'hi', payload: {} }); }
+          else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { this.fready = false;
+            setTimeout(() => { if (fc === this.fch && !this.fready && this.ready) { try { this.client.removeChannel(fc); } catch (e) {} this.fch = null; this.floor = null; this.joinFloor(); } }, 5000); }
         });
       },
       // 끊기면 저절로 다시 연결 (3초 → 6초 → … 최대 30초). 휴대폰 화면을 껐다 켜면 바로 다시 연결
@@ -5051,16 +5069,19 @@
       send(event, payload) {
         if (!this.ready) return;
         if (this.mode === 'local') this.bc.postMessage({ t: event, p: payload });
-        else this.ch.send({ type: 'broadcast', event, payload });
+        else { const c = (event === 'pos' || event === 'jump') ? (this.fready ? this.fch : null) : this.ch; if (c) c.send({ type: 'broadcast', event, payload }); }
       },
       updateMe() { if (this.ready && this.mode !== 'local' && this.ch) this.ch.track(myState()); this.lastKey = ''; },
-      tick(now) {                                        // 움직일 때 초당 약 6번, 가만히 있을 땐 2초마다 한 번
+      tick(now) {                                        // 움직일 때 초당 약 3번, 가만히 있을 땐 5초마다 한 번 (100명 대비로 줄임 — 받는 쪽에서 앞질러 그려 부드럽게)
         if (!this.ready) return;
+        if (this.mode !== 'local' && this.floor !== curLevel()) { this.joinFloor(); this.updateMe(); }   // 층 바뀜 → 층 방 옮기고, 큰 방 명단의 층도 고침
         const st = myState(), key = JSON.stringify(st);
-        const gap = now - this.lastSent;
-        if ((key !== this.lastKey && gap > 160) || gap > 2000) { this.send('pos', st); this.lastSent = now; this.lastKey = key; }   // 층은 위치 신호에 들어 있음 (접속 정보 다시 등록 안 함)
+        const gap = now - this.lastSent, hi = this.hiAt && now > this.hiAt;
+        if ((key !== this.lastKey && gap > 330) || gap > 5000 || hi) { this.hiAt = 0; this.send('pos', st); this.lastSent = now; this.lastKey = key; }   // 층은 위치 신호에 들어 있음 (접속 정보 다시 등록 안 함)
       },
-      onPos(p) { if (!p || !p.id || typeof p.id !== 'string' || p.id === PrayerStore.device()) return; const r = getRemote(p.id, p.n); r.target = p; if (r.name !== p.n) setRemoteName(r, p.n); const lk = (p.o || '') + '/' + (p.g || 'm'); if (r.lookSrc !== lk) { r.lookSrc = lk; applyLook(r.group, decodeLook(p.o, p.g)); } },   // 옷·머리 꾸미기 (p.o)
+      onPos(p) { if (!p || !p.id || typeof p.id !== 'string' || p.id === PrayerStore.device()) return; const r = getRemote(p.id, p.n), t0 = r.target, now = performance.now();
+        if (t0 && p.m && t0.lv === p.lv && r.tArr) { const dt = Math.max(0.15, (now - r.tArr) / 1000); r.vel = [(p.x - t0.x) / dt, (p.z - t0.z) / dt]; if (Math.hypot(r.vel[0], r.vel[1]) > 6) r.vel = null; } else r.vel = null;   // 걷는 빠르기 짐작
+        r.tArr = now; r.target = p; if (r.name !== p.n) setRemoteName(r, p.n); const lk = (p.o || '') + '/' + (p.g || 'm'); if (r.lookSrc !== lk) { r.lookSrc = lk; applyLook(r.group, decodeLook(p.o, p.g)); } },   // 옷·머리 꾸미기 (p.o)
       onJump(p) { const r = p && typeof p.id === 'string' && remotes.get(p.id); if (r && !r.jumping) { r.jumping = true; r.jumpV = JUMP_V; r.jumpY = r.jumpY || 0; } },
       onChat(c) {
         if (!c || !c.text) return; const r = remotes.get(c.id);
@@ -5073,7 +5094,8 @@
         const fresh = [...ids].some((id) => id !== PrayerStore.device() && !remotes.has(id));
         if (fresh) setTimeout(() => ROOM_LIGHTS.forEach((r) => { if (r.on) this.send('light', { room: r.id, on: true }); }), 800);   // 새로 온 분께 켜진 방 알려줌
         remotes.forEach((r, id) => { if (!ids.has(id)) { scene.remove(r.group); remotes.delete(id); } });
-        this.peers.forEach((p, id) => { if (id !== PrayerStore.device() && p.x !== undefined) this.onPos(Object.assign({}, p, { id })); });   // 접속 정보의 열쇠(key)를 기기 번호로
+        this.peers.forEach((p, id) => { if (id === PrayerStore.device() || p.x === undefined) return; const r = remotes.get(id);
+          if (!r || !r.target || r.target.lv !== p.lv) this.onPos(Object.assign({}, p, { id })); });   // 명단 정보는 처음 볼 때·층이 바뀌었을 때만 (평소 위치는 층 방 신호가 더 새것)   // 접속 정보의 열쇠(key)를 기기 번호로
         this.setStatus(true);
       },
     };
@@ -5105,6 +5127,7 @@
       if (!g.visible) return;
       if (r.light) updatePrayLight(r.light, !!t.p, time, dt);
       const goal = new THREE.Vector3(t.x, t.y, t.z);
+      if (t.m && r.vel) { const a = Math.min(0.4, (performance.now() - r.tArr) / 1000); goal.x += r.vel[0] * a; goal.z += r.vel[1] * a; }   // 신호 사이(0.33초)엔 걷던 대로 앞질러 그림
       g.position.y -= r.jumpY || 0;                       // 지난 화면의 점프 높이를 빼고 따라감
       if (g.position.distanceTo(goal) > 3) g.position.copy(goal); else g.position.lerp(goal, k);
       stepJump(r, dt); g.position.y += r.jumpY || 0;
