@@ -235,10 +235,11 @@
       .tour-steps { order: 3; width: 100%; }
       .header-sub { display: none; }
     }
-    #joy { position: absolute; left: 18px; bottom: 70px; width: 116px; height: 116px; border-radius: 50%;
+    #joy { position: absolute; left: 18px; bottom: 70px; width: 140px; height: 140px; border-radius: 50%;
       background: rgba(15, 23, 42, 0.35); border: 2px solid rgba(255, 255, 255, 0.35); touch-action: none; display: none; z-index: 4; }
-    #joyKnob { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.75); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+    #joyKnob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; z-index: 1;
+      background: rgba(255, 255, 255, 0.8); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+    #joy .jh { position: absolute; color: #fff; font: 700 12px/1 sans-serif; text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events: none; white-space: nowrap; }
     @media (pointer: coarse) { #joy { display: block; } }
     #elevPanel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; width: min(300px, 86vw);
       background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
@@ -416,7 +417,7 @@
     </div>
   </div>
   <button id="uiShow" class="bgm-btn" hidden title="버튼 보이기">👁 버튼 보이기</button>
-  <div id="joy" aria-label="이동 조이스틱"><div id="joyKnob"></div></div>
+  <div id="joy" aria-label="이동 조이스틱 (위 앞으로, 아래 뒤로, 좌우 돌기)"><span class="jh" style="top:7px;left:50%;transform:translateX(-50%)">▲ 앞으로</span><span class="jh" style="bottom:7px;left:50%;transform:translateX(-50%)">▼ 뒤로</span><span class="jh" style="left:6px;top:50%;transform:translateY(-50%)">↺</span><span class="jh" style="right:6px;top:50%;transform:translateY(-50%)">↻</span><div id="joyKnob"></div></div>
   <div id="elevPanel" hidden>
     <div class="elev-title">🛗 몇 층으로 갈까요?</div>
     <button class="elev-btn" data-lv="F4">4층 · 목양실 · 옥상 정원</button>
@@ -4308,9 +4309,9 @@
       lastCharPos.copy(p);
       if (d.lengthSq() > 4) { eyeCam(); return; }          // 순간 이동(장소 버튼)
       camera.position.add(d); controls.target.add(d);       // 캐릭터와 같이 이동
-      if (isMoving && !userDragging) {
-        // 걷는 방향 뒤쪽 눈높이로 카메라가 부드럽게 돌아감 (조이스틱으로 왔다 갔다 할 때도 시선이 캐릭터를 따라감 — 사용자 요청, 어지럽지 않게 조금 더 천천히)
-        const k = keyDriving ? 0.035 : 0.06;
+      if ((isMoving || turning) && !userDragging) {
+        // 걷는 방향 뒤쪽 눈높이로 카메라가 부드럽게 돌아감 (조이스틱일 땐 몸을 돌리는 대로 등 뒤에 바짝 붙어 따라감)
+        const k = keyDriving ? 0.12 : 0.06;
         const r = characterGroup.rotation.y, fx = Math.sin(r), fz = Math.cos(r);
         const wantT = new THREE.Vector3(p.x, p.y + EYE_H, p.z);
         const zf = userZoom ? userZoom / Math.hypot(CAM_BACK, CAM_UP) : 1;
@@ -5668,8 +5669,9 @@
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
     window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
     const joy = { x: 0, y: 0 };
-    let keyDriving = false;
-    const driveFwd = new THREE.Vector3(); let driveHeld = false;   // 조이스틱을 누르는 동안은 처음 방향 기준을 고정 (카메라가 돌아도 '위=앞'이 흔들리지 않게)
+    let keyDriving = false, turning = false, backing = false;
+    // 쉬운 조작 (어르신들이 조이스틱+화면 돌리기를 어려워함): 위=보는 쪽으로 앞으로, 아래=앞을 본 채 천천히 뒤로,
+    //   좌우=제자리에서 몸 돌리기. 카메라는 늘 등 뒤에 붙어 따라 돌아서 화면을 따로 돌릴 필요가 없음
     function moveInput() {
       let f = 0, r = 0;
       if (keys.KeyW || keys.ArrowUp) f += 1;
@@ -5677,17 +5679,10 @@
       if (keys.KeyD || keys.ArrowRight) r += 1;
       if (keys.KeyA || keys.ArrowLeft) r -= 1;
       f += joy.y; r += joy.x;
-      if (Math.abs(f) < 0.08 && Math.abs(r) < 0.08) { driveHeld = false; return null; }
-      if (!driveHeld) {
-        driveFwd.copy(controls.target).sub(camera.position); driveFwd.y = 0;
-        if (driveFwd.lengthSq() < 1e-6) driveFwd.set(0, 0, -1);
-        driveFwd.normalize(); driveHeld = true;
-      }
-      const cf = driveFwd.clone();
-      const cr = new THREE.Vector3(-cf.z, 0, cf.x);
-      const d = cf.multiplyScalar(f).addScaledVector(cr, r);
-      const mag = Math.min(1, d.length());
-      return { d: d.normalize(), mag };
+      f = Math.abs(f) < 0.25 ? 0 : THREE.MathUtils.clamp(f, -1, 1);    // 손가락이 조금 비뚤어도 똑바로 가게 (가운데 틈을 넓게)
+      r = Math.abs(r) < 0.25 ? 0 : THREE.MathUtils.clamp(r, -1, 1);
+      if (!f && !r) return null;
+      return { f, r };
     }
     const clock = new THREE.Clock();
 
@@ -5707,11 +5702,17 @@
 
       // 0. 키보드·조이스틱 입력
       const inp = moveInput();
+      turning = false; backing = false;
       if (inp) {
         if (isSitting) standUp();
-        keyDriving = true; walkPath = []; pendingSeat = null;
-        targetPos.copy(characterGroup.position).addScaledVector(inp.d, 0.6);
-        isMoving = true; isPraying = false; isSitting = false; isEating = false;
+        keyDriving = true; walkPath = []; pendingSeat = null; isPraying = false; isSitting = false; isEating = false;
+        if (inp.r) { characterGroup.rotation.y -= inp.r * 1.9 * Math.min(delta, 0.05) * (inp.f ? 0.7 : 1); turning = true; }   // 오른쪽으로 밀면 오른쪽으로 돎 (초당 약 110°)
+        const ry = characterGroup.rotation.y;
+        if (inp.f) {
+          backing = inp.f < 0;
+          targetPos.copy(characterGroup.position).add(new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)).multiplyScalar(Math.sign(inp.f) * 0.6));
+          isMoving = true;
+        } else { isMoving = false; targetPos.copy(characterGroup.position); }
       } else if (keyDriving) {
         keyDriving = false; isMoving = false; targetPos.copy(characterGroup.position);
       }
@@ -5724,10 +5725,10 @@
 
         if (dist > 0.12) {
           dir.normalize();
-          const moved = tryMove(currentPos, dir, Math.min(dist, walkSpeed * (inp ? inp.mag : 1) * delta));
+          const moved = tryMove(currentPos, dir, Math.min(dist, walkSpeed * (inp ? Math.abs(inp.f) * (backing ? 0.5 : 1) : 1) * delta));
           followGround(currentPos);
           if (!moved && !keyDriving) { if (walkPath.length) targetPos.copy(walkPath.shift()); else { isMoving = false; if (pendingSeat) sitAtSeat(pendingSeat); } }
-          const targetRot = Math.atan2(dir.x, dir.z);
+          const targetRot = keyDriving ? characterGroup.rotation.y : Math.atan2(dir.x, dir.z);   // 조이스틱일 땐 몸 방향은 좌우로만 (뒤로 갈 때 돌아서지 않음)
           let dr = targetRot - characterGroup.rotation.y;                   // 가장 짧은 쪽으로 돌기
           dr = Math.atan2(Math.sin(dr), Math.cos(dr));
           characterGroup.rotation.y += dr * 0.2;
