@@ -1,4 +1,4 @@
-// 가짜 Supabase Realtime 서버로 휴대폰 두 대 흉내: 서로 보이는지, 다른 층이면 안내가 나오는지
+// 가짜 Supabase Realtime 서버로 휴대폰 두 대 흉내: 서로 보이는지, 다른 층이면 안내가 나오는지, 꾸미기가 남에게도 보이는지
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
@@ -37,6 +37,8 @@ const { chromium } = require('playwright');
   await A.waitForTimeout(8000);
   const st = async (p) => p.evaluate(() => [document.getElementById('onlineCount').textContent, [...window.__remotes.values()].map((r) => [r.name, r.group.visible, r.target && r.target.lv])]);
   console.log('같은 층  A:', JSON.stringify(await st(A)), ' B:', JSON.stringify(await st(B)));
+  await A.evaluate(() => { window.__look.open(); window.__look.set('top', 'suit'); window.__look.set('gl', 'gold'); window.__look.set('h', 'perm'); window.__look.close(); }); await A.waitForTimeout(4000);
+  console.log('꾸미기 A 자기:', await A.evaluate(() => window.__dbg.character.userData.lookKey), ' B가 본 A:', JSON.stringify(await B.evaluate(() => [...window.__remotes.values()].map((r) => r.group.userData.lookKey))));
   await B.evaluate(() => window.__dbg.goTo('step4')); await A.waitForTimeout(6000);
   await A.waitForTimeout(10000); console.log('B 지하로 A:', JSON.stringify(await st(A)), 'B 자기 층', await B.evaluate(() => window.__dbg.character.position.y));
   await A.click('#onlineCount'); await A.waitForTimeout(800);

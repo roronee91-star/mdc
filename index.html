@@ -241,6 +241,25 @@
       background: rgba(255, 255, 255, 0.8); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
     #joy .jh { position: absolute; color: #fff; font: 700 12px/1 sans-serif; text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events: none; white-space: nowrap; }
     @media (pointer: coarse) { #joy { display: block; } }
+    /* 꾸미기 창: 아래쪽 판 (위쪽엔 내 캐릭터가 앞모습으로 보임). 어르신도 누르기 쉽게 큼직하게 */
+    #lookPanel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; max-height: 50vh; display: flex; flex-direction: column;
+      background: #fffaf2; color: #3b2f22; border-radius: 20px 20px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,0.3); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+    #lookPanel[hidden] { display: none; }
+    body.dressing #joy, body.dressing #ui-overlay { visibility: hidden; }
+    .look-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+    .look-tabs button { flex: 0 0 auto; border: 2px solid #e5d6bf; background: #fff; color: #6b4f33; font: 800 15px/1 sans-serif; padding: 10px 12px; border-radius: 999px; }
+    .look-tabs button.on { background: #8a6a42; border-color: #8a6a42; color: #fff; }
+    #lookBody { overflow-y: auto; flex: 1; }
+    .look-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .look-opts button { min-height: 46px; padding: 0 14px; border-radius: 14px; border: 2px solid #e5d6bf; background: #fff; color: #3b2f22; font: 700 16px/1 sans-serif; }
+    .look-opts button.on { border-color: #8a6a42; background: #f6ead6; box-shadow: inset 0 0 0 2px #8a6a42; }
+    .look-label { font: 800 14px/1.2 sans-serif; color: #8a6a42; margin: 2px 0 6px; }
+    .look-colors { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 8px; }
+    .look-colors button { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #d8c8b0; }
+    .look-colors button.on { box-shadow: 0 0 0 3px #8a6a42; transform: scale(1.08); }
+    .look-foot { display: flex; gap: 8px; padding-top: 8px; }
+    .look-foot button { flex: 1; min-height: 48px; border-radius: 14px; border: none; font: 800 17px/1 sans-serif; }
+    #lookReset { background: #efe5d6; color: #6b4f33; } #lookOk { background: #8a6a42; color: #fff; flex: 2; }
     #elevPanel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; width: min(300px, 86vw);
       background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
     .elev-title { font-weight: 700; font-size: 15px; text-align: center; margin-bottom: 2px; }
@@ -385,6 +404,7 @@
       <div class="header-right">
         <button class="bgm-btn" id="prayerBtn" title="기도제목">📝 기도제목</button>
         <button class="bgm-btn" id="nameBtn" title="이름 바꾸기">👤 이름</button>
+        <button class="bgm-btn" id="lookBtn" title="옷·머리·안경 꾸미기">👗 꾸미기</button>
         <button class="bgm-btn" id="bgmToggle" title="찬송가 하프 반주 켜기/끄기">🎵</button>
         <button class="bgm-btn" id="helpToggle" title="조작 안내">❔</button>
         <button class="bgm-btn" id="uiToggle" title="버튼 숨기기">🙈</button>
@@ -464,6 +484,11 @@
       <div class="pp-note" id="ppNote">지금은 이 기기에만 저장돼요. 교회 연결(Supabase)을 마치면 모든 성도님과 함께 보여요.</div>
     </div>
   </div>
+  <div id="lookPanel" hidden>
+    <div class="look-tabs" id="lookTabs"></div>
+    <div id="lookBody"></div>
+    <div class="look-foot"><button id="lookReset">처음 모습으로</button><button id="lookOk">다 골랐어요 ✓</button></div>
+  </div>
   <div id="nameModal" hidden>
     <div class="name-card">
       <div class="name-title">물댄동산교회에 오신 것을 환영해요 🙌</div>
@@ -473,6 +498,7 @@
         <button class="gender-btn" data-g="f">👧<span>여자</span></button>
       </div>
       <input id="nameInput" maxlength="12" placeholder="예: 혜연" autocomplete="nickname">
+      <div class="name-sub">들어간 뒤 위쪽 <b>👗 꾸미기</b>에서 양복·치마·안경·모자를 고를 수 있어요</div>
       <div class="name-warn" id="nameWarn"></div>
       <button id="nameOk">들어가기</button>
     </div>
@@ -719,7 +745,7 @@
     addTo(body, new THREE.SphereGeometry(0.13, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), hoodieDark, 0, 0.17, -0.12).scale.set(1, 0.9, 0.55); // 등 뒤 후드
     addTo(body, new THREE.BoxGeometry(0.16, 0.07, 0.02), hoodieDark, 0, 0.0, 0.17).rotation.x = -0.12; // 앞주머니
     const stringGeo = new THREE.CylinderGeometry(0.006, 0.006, 0.08, 6);
-    [-0.03, 0.03].forEach((x) => addTo(body, stringGeo, std(0xffffff, 0.5), x, 0.14, 0.15));    // 후드 끈
+    [-0.03, 0.03].forEach((x) => { addTo(body, stringGeo, std(0xffffff, 0.5), x, 0.14, 0.15).userData.vis = 'top:hoodie'; });    // 후드 끈
     addTo(body, new THREE.CylinderGeometry(0.19, 0.17, 0.07, 20), pantsMat, 0, -0.085, 0);       // 골반(바지)
     const skirt = addTo(body, new THREE.CylinderGeometry(0.18, 0.25, 0.15, 24), new THREE.MeshStandardMaterial({ color: 0xc9707f, roughness: 0.8 }), 0, -0.13, 0);   // 여자: 치마
     skirt.name = 'skirt'; skirt.visible = false;
@@ -740,16 +766,17 @@
       bang.scale.set(0.95, 0.42, 0.5); bang.rotation.z = rz;
     });
     const tuft = addTo(headGroup, new THREE.ConeGeometry(0.022, 0.08, 8), hairMat, 0.03, 0.275, 0.02);
-    tuft.rotation.set(-0.5, 0, -0.4); tuft.name = 'tuftM';
+    tuft.rotation.set(-0.5, 0, -0.4); tuft.name = 'tuftM'; tuft.userData.vis = 'h:short';
     // 여자 캐릭터: 어깨까지 오는 긴 뒷머리 + 옆머리 + 분홍 리본 (남자일 땐 숨김)
     {
-      const hf = new THREE.Group(); hf.name = 'hairF'; hf.visible = false; headGroup.add(hf);
+      const hf = new THREE.Group(); hf.name = 'hairF'; hf.userData.vis = 'h:long'; headGroup.add(hf);
       const back = addTo(hf, new THREE.SphereGeometry(0.27, 24, 18), hairMat, 0, -0.1, -0.08); back.scale.set(1.02, 1.32, 0.82);
       [-1, 1].forEach((sx) => { const lock = addTo(hf, new THREE.SphereGeometry(0.085, 12, 12), hairMat, sx * 0.215, -0.13, 0.03); lock.scale.set(0.55, 1.9, 0.75);
         const tip = addTo(hf, new THREE.SphereGeometry(0.07, 12, 10), hairMat, sx * 0.2, -0.3, 0.0); tip.scale.set(0.7, 0.8, 0.8); });
       const ribbonM = new THREE.MeshStandardMaterial({ color: 0xf28bb0, roughness: 0.5 });
-      [-1, 1].forEach((sx) => { const w = addTo(hf, new THREE.ConeGeometry(0.05, 0.09, 4), ribbonM, 0.16 + sx * 0.045, 0.2, 0.06); w.rotation.z = sx * Math.PI / 2; });
-      addTo(hf, new THREE.SphereGeometry(0.022, 10, 8), ribbonM, 0.16, 0.2, 0.065);
+      const rb = new THREE.Group(); rb.userData.vis = 'hat:ribbon'; headGroup.add(rb);   // 리본 머리핀 (꾸미기 '모자'에서 고름)
+      [-1, 1].forEach((sx) => { const w = addTo(rb, new THREE.ConeGeometry(0.05, 0.09, 4), ribbonM, 0.16 + sx * 0.045, 0.2, 0.06); w.rotation.z = sx * Math.PI / 2; });
+      addTo(rb, new THREE.SphereGeometry(0.022, 10, 8), ribbonM, 0.16, 0.2, 0.065);
     }
     // 눈: 흰자 없이 큰 검은 눈 + 반짝임 두 개, 눈썹, 웃는 입, 볼터치
     const eyeMat = new THREE.MeshBasicMaterial({ color: 0x241a16 });
@@ -780,7 +807,7 @@
       g.position.set(sx * 0.18, 0.52, 0);
       addTo(g, new THREE.SphereGeometry(0.05, 12, 10), hoodieMat, 0, 0, 0);          // 어깨 둥글게
       addTo(g, armGeo, hoodieMat, 0, 0, 0);
-      addTo(g, new THREE.CylinderGeometry(0.048, 0.048, 0.03, 12), hoodieDark, 0, -0.22, 0); // 소맷부리
+      addTo(g, new THREE.CylinderGeometry(0.048, 0.048, 0.03, 12), hoodieDark, 0, -0.22, 0).userData.role = 'cuff'; // 소맷부리
       addTo(g, new THREE.SphereGeometry(0.048, 12, 10), skinMat, 0, -0.26, 0);       // 손
       characterGroup.add(g);
       return g;
@@ -814,9 +841,152 @@
     }
     const leftLeg = makeLeg(-1), rightLeg = makeLeg(1);
 
+    // ---- 꾸미기(옷·머리·모자·안경·소품): 모든 조각을 미리 만들어 숨겨 두고 고른 것만 보이게 (12-12 사용자 "양복도 안경도 치마도 다양하게") ----
+    //  조각의 userData.vis = '항목:값|값' → 고른 값일 때만 보임, userData.role = 색 역할(옷·머리 색을 사람마다 따로)
+    const LOOK = {
+      top: [['hoodie', '후드티'], ['suit', '양복'], ['shirt', '셔츠'], ['knit', '니트'], ['cardigan', '가디건']],
+      b: [['pants', '바지'], ['short', '짧은 치마'], ['long', '긴 치마'], ['pleats', '주름 치마'], ['dress', '원피스']],
+      h: [['short', '짧은 머리'], ['neat', '단정한 머리'], ['long', '긴 머리'], ['bob', '단발'], ['pony', '묶은 머리'], ['perm', '파마 머리']],
+      hat: [['none', '없음'], ['ribbon', '리본'], ['fedora', '중절모'], ['beret', '베레모'], ['cap', '야구모자'], ['beanie', '털모자']],
+      gl: [['none', '없음'], ['round', '동그란 안경'], ['gold', '금테 안경'], ['horn', '뿔테 안경'], ['sun', '선글라스']],
+      it: [['none', '없음'], ['bible', '성경책'], ['cross', '십자가 목걸이'], ['scarf', '목도리'], ['bag', '가방']],
+      sh: [['sneakers', '흰 운동화'], ['black', '검정 구두'], ['brown', '갈색 구두']],
+    };
+    const LOOK_COLORS = [0x5b84c4, 0x2f3e66, 0x23252b, 0x4b5060, 0x8a6240, 0xd8c3a0, 0xf2ead8, 0xf7f7f5, 0x8fc1e8, 0x6bab7a, 0x3f6b4f, 0xe9a0b4, 0xc9707f, 0xc0504d, 0xa48bc9, 0xd9a54a];
+    const HAIR_COLORS = [0x3b2516, 0x1f1712, 0x7a4a2a, 0x9a9a9a, 0xe8e6e0];
+    const LOOK_KEYS = ['top', 'tc', 'b', 'bc', 'h', 'hc', 'hat', 'gl', 'it', 'sh'];
+    const defaultLook = (g) => g === 'f'
+      ? { g: 'f', top: 'hoodie', tc: 0, b: 'short', bc: 12, h: 'long', hc: 0, hat: 'ribbon', gl: 'none', it: 'none', sh: 'sneakers' }
+      : { g: 'm', top: 'hoodie', tc: 0, b: 'pants', bc: 3, h: 'short', hc: 0, hat: 'none', gl: 'none', it: 'none', sh: 'sneakers' };
+    function encodeLook(L) { return LOOK_KEYS.map((k) => (k === 'tc' || k === 'bc' || k === 'hc') ? L[k] : Math.max(0, LOOK[k].findIndex((o) => o[0] === L[k]))).join('.'); }
+    function decodeLook(str, g) {                              // 다른 성도님 것: 숫자만 받고 범위를 넘으면 기본값
+      const L = defaultLook(g === 'f' ? 'f' : 'm'); if (typeof str !== 'string') return L;
+      const a = str.split('.').slice(0, LOOK_KEYS.length).map((v) => parseInt(v, 10));
+      LOOK_KEYS.forEach((k, i) => { const v = a[i]; if (!Number.isInteger(v) || v < 0) return;
+        if (k === 'tc' || k === 'bc') { if (v < LOOK_COLORS.length) L[k] = v; } else if (k === 'hc') { if (v < HAIR_COLORS.length) L[k] = v; } else if (v < LOOK[k].length) L[k] = LOOK[k][v][0]; });
+      return L;
+    }
+    {
+      const P = (parent, geo, mat, x, y, z, vis, role) => { const m = addTo(parent, geo, mat, x, y, z); if (vis) m.userData.vis = vis; if (role) m.userData.role = role; return m; };
+      const G = (parent, vis) => { const g = new THREE.Group(); g.userData.vis = vis; parent.add(g); return g; };
+      const white = std(0xf7f7f5, 0.6), darkBtn = std(0x2a2a2e, 0.4), gold = new THREE.MeshStandardMaterial({ color: 0xd4a843, roughness: 0.3, metalness: 0.7 });
+      // 몸통 앞 (body 그룹 기준: 몸통 원통 y -0.07~0.19, 앞면 z 약 0.16)
+      const tri = (w, h) => { const sh = new THREE.Shape(); sh.moveTo(-w / 2, h / 2); sh.lineTo(w / 2, h / 2); sh.lineTo(0, -h / 2); sh.closePath(); return new THREE.ShapeGeometry(sh); };
+      const v = P(body, tri(0.11, 0.12), white, 0, 0.13, 0.161, 'top:suit'); v.rotation.x = -0.15;                        // 양복: 흰 셔츠 V
+      P(body, new THREE.BoxGeometry(0.028, 0.09, 0.008), std(0x8c2f3c, 0.5), 0, 0.115, 0.166, 'top:suit', 'tie').rotation.x = -0.15;      // 넥타이
+      P(body, new THREE.SphereGeometry(0.015, 8, 6), std(0x8c2f3c, 0.5), 0, 0.172, 0.158, 'top:suit', 'tie');
+      [-1, 1].forEach((sx) => { const l = P(body, new THREE.BoxGeometry(0.02, 0.13, 0.007), hoodieDark, sx * 0.04, 0.125, 0.163, 'top:suit', 'topDark'); l.rotation.set(-0.15, 0, sx * 0.38); });   // 깃
+      [0.03, -0.02].forEach((y) => P(body, new THREE.SphereGeometry(0.009, 8, 6), darkBtn, 0, y, 0.174, 'top:suit|cardigan'));   // 단추
+      [-1, 1].forEach((sx) => { const c = P(body, new THREE.ConeGeometry(0.03, 0.055, 3), hoodieMat, sx * 0.032, 0.175, 0.145, 'top:shirt', 'top'); c.rotation.set(Math.PI + 0.5, 0, -sx * 0.4); });   // 셔츠 깃
+      P(body, new THREE.BoxGeometry(0.012, 0.21, 0.004), hoodieDark, 0, 0.06, 0.168, 'top:shirt', 'topDark').rotation.x = -0.15;   // 단추 줄
+      [0.13, 0.07, 0.01].forEach((y) => P(body, new THREE.SphereGeometry(0.007, 6, 5), white, 0, y, 0.172, 'top:shirt'));
+      P(body, new THREE.BoxGeometry(0.05, 0.045, 0.006), hoodieDark, 0.075, 0.1, 0.16, 'top:shirt', 'topDark').rotation.x = -0.15;   // 가슴 주머니
+      P(body, new THREE.TorusGeometry(0.186, 0.018, 8, 28), hoodieDark, 0, -0.055, 0, 'top:knit', 'topDark').rotation.x = Math.PI / 2;   // 니트 밑단
+      P(body, new THREE.TorusGeometry(0.1, 0.022, 8, 24), hoodieDark, 0, 0.2, -0.01, 'top:knit', 'topDark').rotation.x = Math.PI / 2;    // 니트 목
+      [-0.05, 0.05].forEach((x) => P(body, new THREE.CylinderGeometry(0.008, 0.008, 0.2, 6), hoodieDark, x, 0.06, 0.168, 'top:knit', 'topDark').rotation.x = -0.15);   // 꽈배기 줄
+      P(body, new THREE.BoxGeometry(0.07, 0.24, 0.004), white, 0, 0.06, 0.163, 'top:cardigan').rotation.x = -0.15;          // 가디건 안 흰 티
+      P(body, new THREE.TorusGeometry(0.1, 0.016, 8, 24), white, 0, 0.2, -0.01, 'top:cardigan').rotation.x = Math.PI / 2;
+      [-1, 1].forEach((sx) => P(body, new THREE.BoxGeometry(0.014, 0.25, 0.006), hoodieDark, sx * 0.042, 0.06, 0.166, 'top:cardigan', 'topDark').rotation.x = -0.15);
+      [0.12, 0.07].forEach((y) => P(body, new THREE.SphereGeometry(0.009, 8, 6), darkBtn, 0.042, y, 0.174, 'top:cardigan'));
+      // 아래옷 (치마 세 가지 + 원피스). 짧은 치마는 원래 있던 것
+      P(body, new THREE.CylinderGeometry(0.18, 0.26, 0.22, 24).translate(0, -0.11, 0), pantsMat, 0, -0.08, 0, 'b:long', 'bottom').name = 'longSkirt';   // 허리(-0.08)에서 아래로
+      P(body, new THREE.CylinderGeometry(0.18, 0.26, 0.22, 24).translate(0, -0.11, 0), hoodieMat, 0, -0.08, 0, 'b:dress', 'top').name = 'longSkirt';
+      const pl = new THREE.MeshStandardMaterial({ color: 0x3d4452, roughness: 0.8, flatShading: true });
+      P(body, new THREE.CylinderGeometry(0.185, 0.26, 0.17, 14), pl, 0, -0.15, 0, 'b:pleats', 'pleat');
+      // 머리 모양 (headGroup 기준, 얼굴 반지름 0.25)
+      const bob = G(headGroup, 'h:bob');
+      addTo(bob, new THREE.SphereGeometry(0.27, 24, 18), hairMat, 0, -0.04, -0.06).scale.set(1.04, 0.98, 0.86);
+      [-1, 1].forEach((sx) => addTo(bob, new THREE.SphereGeometry(0.085, 12, 10), hairMat, sx * 0.215, -0.1, 0.04).scale.set(0.55, 1.25, 0.85));
+      const pony = G(headGroup, 'h:pony');
+      addTo(pony, new THREE.SphereGeometry(0.075, 14, 10), hairMat, 0, 0.06, -0.27);
+      addTo(pony, new THREE.SphereGeometry(0.07, 14, 10), hairMat, 0, -0.1, -0.3).scale.set(0.65, 1.6, 0.65);
+      addTo(pony, new THREE.TorusGeometry(0.045, 0.012, 6, 14), std(0xc0504d, 0.5), 0, 0.0, -0.29).rotation.x = Math.PI / 2;
+      { const geos = [];                                                                 // 파마: 작은 곱슬 공을 머리 둘레에 (한 덩어리로 합침)
+        for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) { const az = i / 9 * Math.PI * 2 + j * 0.35, el = 0.25 + j * 0.33;
+          if (Math.cos(az) > 0.55 && el < 1.0) continue;                                // 얼굴 앞은 비움
+          geos.push(new THREE.SphereGeometry(0.068, 10, 8).translate(Math.sin(az) * Math.cos(el) * 0.27, Math.sin(el) * 0.26 + 0.02, Math.cos(az) * Math.cos(el) * 0.27 - 0.02)); }
+        geos.push(new THREE.SphereGeometry(0.07, 10, 8).translate(0, 0.29, 0));
+        const m = addTo(headGroup, mergeGeometries(geos), hairMat); m.userData.vis = 'h:perm'; geos.forEach((g) => g.dispose()); }
+      // 모자
+      const fed = G(headGroup, 'hat:fedora'), fm = std(0x3b3f4a, 0.7);
+      addTo(fed, new THREE.CylinderGeometry(0.31, 0.31, 0.016, 32), fm, 0, 0.175, 0).rotation.x = -0.08;
+      addTo(fed, new THREE.CylinderGeometry(0.19, 0.225, 0.16, 28), fm, 0, 0.26, -0.01);
+      addTo(fed, new THREE.CylinderGeometry(0.227, 0.227, 0.035, 28), std(0x1e1f24, 0.6), 0, 0.2, -0.01);
+      const ber = G(headGroup, 'hat:beret'), bm = std(0x8c2f3c, 0.85);
+      const bt = addTo(ber, new THREE.SphereGeometry(0.27, 24, 14), bm, 0.03, 0.22, -0.02); bt.scale.set(1.06, 0.34, 1.06); bt.rotation.z = -0.18;
+      addTo(ber, new THREE.CylinderGeometry(0.012, 0.012, 0.03, 8), bm, 0.05, 0.315, -0.02);
+      const cap = G(headGroup, 'hat:cap'), cm = std(0x2f3e66, 0.7);
+      addTo(cap, new THREE.SphereGeometry(0.28, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), cm, 0, 0.06, -0.01).rotation.x = -0.22;
+      const vz = addTo(cap, new THREE.CylinderGeometry(0.17, 0.17, 0.014, 24), cm, 0, 0.14, 0.23); vz.scale.set(1, 1, 0.65); vz.rotation.x = 0.12;
+      addTo(cap, new THREE.SphereGeometry(0.02, 8, 6), cm, 0, 0.34, -0.05);
+      const bea = G(headGroup, 'hat:beanie'), km = std(0xd9a54a, 0.95);
+      addTo(bea, new THREE.SphereGeometry(0.29, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), km, 0, 0.07, -0.01).rotation.x = -0.25;
+      addTo(bea, new THREE.TorusGeometry(0.27, 0.035, 8, 28), km, 0, 0.11, -0.01).rotation.x = Math.PI / 2 - 0.25;
+      addTo(bea, new THREE.SphereGeometry(0.055, 12, 10), std(0xf2ead8, 0.95), 0, 0.36, -0.08);
+      // 안경 (눈: x ±0.09, y 0, 얼굴 앞 z 약 0.235)
+      const glasses = (vis, frame, tube, seg, lens) => { const gg = G(headGroup, vis);
+        [-1, 1].forEach((sx) => { const r = addTo(gg, new THREE.TorusGeometry(0.044, tube, 6, seg), frame, sx * 0.09, 0.0, 0.248); if (seg === 4) r.rotation.z = Math.PI / 4;
+          if (lens) addTo(gg, new THREE.CircleGeometry(0.044, 20), lens, sx * 0.09, 0.0, 0.247);
+          addTo(gg, new THREE.BoxGeometry(0.07, tube * 1.2, tube * 1.2), frame, sx * 0.165, 0.012, 0.228).rotation.y = -sx * 0.45;   // 다리 앞쪽 (얼굴 옆으로 짧게)
+          addTo(gg, new THREE.BoxGeometry(tube * 1.2, tube * 1.2, 0.1), frame, sx * 0.222, 0.012, 0.16); });                         // 다리 뒤쪽 (귀 쪽으로)
+        addTo(gg, new THREE.BoxGeometry(0.05, tube * 1.1, tube * 1.1), frame, 0, 0.012, 0.252); };
+      glasses('gl:round', std(0x2a2a2e, 0.4), 0.0055, 20);
+      glasses('gl:gold', gold, 0.005, 20);
+      glasses('gl:horn', std(0x4a3022, 0.4), 0.01, 4);
+      glasses('gl:sun', std(0x1a1a1a, 0.3), 0.007, 20, new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.1, metalness: 0.4 }));
+      // 소품
+      const bible = G(leftArmGroup, 'it:bible');                                           // 왼손에 성경책
+      addTo(bible, new THREE.BoxGeometry(0.035, 0.13, 0.1), std(0x2b2220, 0.5), 0.01, -0.28, 0.05);
+      addTo(bible, new THREE.BoxGeometry(0.03, 0.12, 0.092), std(0xf3ead2, 0.8), 0.012, -0.28, 0.052);
+      addTo(bible, new THREE.BoxGeometry(0.004, 0.06, 0.012), gold, -0.008, -0.275, 0.05); addTo(bible, new THREE.BoxGeometry(0.004, 0.012, 0.04), gold, -0.008, -0.26, 0.05);
+      const bag = G(rightArmGroup, 'it:bag'), bgm = std(0x8a5a3a, 0.5);                    // 오른손에 가방
+      addTo(bag, new THREE.BoxGeometry(0.05, 0.11, 0.14), bgm, 0.0, -0.36, 0.02);
+      addTo(bag, new THREE.TorusGeometry(0.04, 0.007, 6, 12, Math.PI), bgm, 0.0, -0.3, 0.02).rotation.y = Math.PI / 2;
+      const neck = G(body, 'it:cross');                                                     // 십자가 목걸이
+      addTo(neck, new THREE.TorusGeometry(0.1, 0.004, 4, 24, Math.PI), gold, 0, 0.19, 0.03).rotation.set(-Math.PI / 2 - 0.9, 0, Math.PI);
+      addTo(neck, new THREE.BoxGeometry(0.012, 0.045, 0.006), gold, 0, 0.09, 0.172).rotation.x = -0.15; addTo(neck, new THREE.BoxGeometry(0.03, 0.01, 0.006), gold, 0, 0.1, 0.171).rotation.x = -0.15;
+      const scarf = G(body, 'it:scarf'), sm = std(0xb5473f, 0.95);                          // 목도리
+      addTo(scarf, new THREE.TorusGeometry(0.115, 0.042, 10, 24), sm, 0, 0.2, 0).rotation.x = Math.PI / 2;
+      addTo(scarf, new THREE.BoxGeometry(0.055, 0.14, 0.02), sm, 0.06, 0.11, 0.165).rotation.set(-0.15, 0, 0.1);
+      // 기존 조각에 색 역할·보이기 조건 붙이기
+      characterGroup.traverse((o) => {
+        if (!o.isMesh || o.userData.role) return;
+        if (o.material === hoodieMat) o.userData.role = 'top';
+        else if (o.material === hoodieDark) { o.userData.role = 'topDark'; if (o.parent === body) o.userData.vis = 'top:hoodie'; }   // 후드·앞주머니
+        else if (o.material === pantsMat) o.userData.role = o.parent === body ? 'pelvis' : 'leg';
+        else if (o.material === shoeMat) o.userData.role = 'shoe';
+        else if (o.material === soleMat) o.userData.role = 'sole';
+        else if (o.material === hairMat) o.userData.role = 'hair';
+        else if (o.name === 'skirt') { o.userData.role = 'bottom'; o.userData.vis = 'b:short'; }
+      });
+    }
+    const lookMatsOf = new WeakMap();
+    function applyLook(root, L) {
+      root.userData.look = L; root.userData.lookKey = encodeLook(L); root.userData.gender = L.g;
+      let mats = lookMatsOf.get(root); if (!mats) { mats = {}; lookMatsOf.set(root, mats); }
+      const tc = LOOK_COLORS[L.tc] ?? LOOK_COLORS[0], bc = LOOK_COLORS[L.bc] ?? LOOK_COLORS[3];
+      const dk = (c, f) => new THREE.Color(c).multiplyScalar(f).getHex();
+      const skirtLeg = 0xf0cfb4, isPants = L.b === 'pants', dress = L.b === 'dress';
+      const C = { top: tc, topDark: dk(tc, 0.8), cuff: L.top === 'suit' ? 0xf7f7f5 : dk(tc, 0.8), bottom: bc, pelvis: dress ? tc : bc, leg: isPants ? bc : skirtLeg,
+        hair: HAIR_COLORS[L.hc] ?? HAIR_COLORS[0], shoe: { sneakers: 0xf5f5f2, black: 0x1f1f22, brown: 0x6b4423 }[L.sh] || 0xf5f5f2,
+        sole: L.sh === 'sneakers' ? 0x9aa0a8 : 0x15151a, tie: 0x8c2f3c, pleat: bc };
+      root.traverse((o) => {
+        const v = o.userData.vis; if (v) { const i = v.indexOf(':'); o.visible = v.slice(i + 1).split('|').includes(L[v.slice(0, i)]); }
+        const r = o.userData.role;
+        if (o.isMesh && r && C[r] !== undefined) { if (!mats[r]) mats[r] = (o.material || std(0xffffff, 0.6)).clone(); o.material = mats[r]; mats[r].color.setHex(C[r]); }
+      });
+    }
+    const LOOK_KEY = 'mdc_look';
+    function loadLook(g) { try { const s = localStorage.getItem(LOOK_KEY); if (s) { const L = decodeLook(s, g); L.g = g === 'f' ? 'f' : 'm'; return L; } } catch (e) {} return defaultLook(g); }
+    function saveLook(L) { try { localStorage.setItem(LOOK_KEY, encodeLook(L)); } catch (e) {} }
+    let myLook = null;
+    applyLook(characterGroup, defaultLook('m'));             // 성별을 고르기 전에도 조각이 한꺼번에 다 보이지 않게
+
     // 몸통 높이에 팔·다리 관절을 맞추고, 상태에 따라 다리 자세를 정한다 (매 프레임 호출)
+    // 긴 치마·원피스는 앉으면 짧게 접어 의자·바닥을 뚫지 않게
+    function skirtSit(bodyGroup, sit) { bodyGroup.children.forEach((c) => { if (c.name === 'longSkirt') c.scale.y = sit ? 0.45 : 1; }); }
     function poseLimbs(walkPhase) {
-      const by = body.position.y;
+      const by = body.position.y; skirtSit(body, isSitting);
       leftArmGroup.position.y = rightArmGroup.position.y = by + 0.17;
       leftLeg.position.y = rightLeg.position.y = by - 0.1;
       let lt = 0, rt = 0, lk = 0, rk = 0;
@@ -4655,11 +4825,11 @@
     let genderCache = null;
     const loadGender = () => { if (genderCache !== null) return genderCache; try { genderCache = localStorage.getItem(GENDER_KEY) || ''; } catch (e) { genderCache = ''; } return genderCache; };
     const saveGender = (g) => { genderCache = g; try { localStorage.setItem(GENDER_KEY, g); } catch (e) {} };
-    function applyGender(root, g) {
-      const f = g === 'f';
-      const hf = root.getObjectByName('hairF'), sk = root.getObjectByName('skirt'), tm = root.getObjectByName('tuftM');
-      if (hf) hf.visible = f; if (sk) sk.visible = f; if (tm) tm.visible = !f;
-      root.userData.gender = f ? 'f' : 'm';
+    function applyGender(root, g) {                     // 성별 = 꾸미기의 기본 모양. 내 캐릭터는 저장해 둔 꾸미기를, 성별을 바꾸면 그 성별 기본으로
+      g = g === 'f' ? 'f' : 'm';
+      if (root !== characterGroup) { applyLook(root, defaultLook(g)); return; }
+      myLook = !myLook ? loadLook(g) : (myLook.g === g ? myLook : defaultLook(g));
+      applyLook(characterGroup, myLook);
     }
     const NAME_KEY = 'mdc_name';
     let nameCache = null;   // 이 창에서 처음 한 번만 읽어 기억 (다른 창에서 바꿔도 이 창 이름은 그대로)
@@ -4703,13 +4873,58 @@
       const v = nameInput.value.trim().slice(0, 12), warn = document.getElementById('nameWarn');
       if (!pickedGender) { warn.textContent = '남자 또는 여자를 골라 주세요'; return; }
       if (!v) { warn.textContent = '이름을 적어 주세요'; nameInput.focus(); return; }
-      saveGender(pickedGender); applyGender(characterGroup, pickedGender);
+      saveGender(pickedGender); applyGender(characterGroup, pickedGender); saveLook(myLook);
       saveName(v); setNameTag(v); showEl(nameModal, false);
     }
     document.getElementById('nameOk').addEventListener('click', confirmName);
     nameInput.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') confirmName(); });
     nameInput.addEventListener('keyup', (e) => e.stopPropagation());
     document.getElementById('nameBtn').addEventListener('click', askName);
+    // ---- 꾸미기 창: 탭(옷·아래옷·머리·모자·안경·소품·신발)을 누르고 고르면 바로 내 캐릭터에 입혀 보임 ----
+    let dressing = false, lookTab = 'top', lookBefore = null;
+    const LOOK_TABS = [['top', '👔 윗옷'], ['b', '👗 치마·바지'], ['h', '💇 머리'], ['hat', '🎩 모자'], ['gl', '👓 안경'], ['it', '📖 소품'], ['sh', '👞 신발']];
+    const lookPanel = document.getElementById('lookPanel'), lookBody = document.getElementById('lookBody'), lookTabs = document.getElementById('lookTabs');
+    const hex = (c) => '#' + c.toString(16).padStart(6, '0');
+    function renderLook() {
+      lookTabs.innerHTML = LOOK_TABS.map(([k, t]) => `<button data-k="${k}" class="${k === lookTab ? 'on' : ''}">${t}</button>`).join('');
+      const L = myLook, opts = LOOK[lookTab];
+      let h = `<div class="look-opts">${opts.map(([v, t]) => `<button data-v="${v}" class="${L[lookTab] === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+      const colorRow = (key, list, label) => `<div class="look-label">${label}</div><div class="look-colors">${list.map((c, i) => `<button data-c="${key}" data-i="${i}" class="${L[key] === i ? 'on' : ''}" style="background:${hex(c)}" aria-label="색 ${i + 1}"></button>`).join('')}</div>`;
+      if (lookTab === 'top') h += colorRow('tc', LOOK_COLORS, '윗옷 색 (원피스 색도 이 색)');
+      if (lookTab === 'b') h += L.b === 'dress' ? '<div class="look-label">원피스 색은 👔 윗옷 색을 따라가요</div>' : colorRow('bc', LOOK_COLORS, '치마·바지 색');
+      if (lookTab === 'h') h += colorRow('hc', HAIR_COLORS, '머리 색');
+      lookBody.innerHTML = h;
+    }
+    lookPanel.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.k) { lookTab = b.dataset.k; renderLook(); return; }
+      if (b.dataset.v) myLook[lookTab] = b.dataset.v;
+      else if (b.dataset.c) myLook[b.dataset.c] = +b.dataset.i;
+      else return;
+      applyLook(characterGroup, myLook); renderLook();
+    });
+    lookPanel.addEventListener('pointerdown', (e) => e.stopPropagation());
+    function openLook() {
+      if (!myLook) applyGender(characterGroup, loadGender() || 'm');
+      if (isSitting) standUp();
+      isMoving = false; walkPath = []; targetPos.copy(characterGroup.position);
+      lookBefore = Object.assign({}, myLook); dressing = true; document.body.classList.add('dressing');
+      renderLook(); showEl(lookPanel, true);
+    }
+    function closeLook() {
+      dressing = false; document.body.classList.remove('dressing'); showEl(lookPanel, false);
+      saveLook(myLook); eyeCam(); if (window.mdcNet) window.mdcNet.updateMe();
+    }
+    function dressCam(time) {                                 // 내 캐릭터 앞모습을 화면 위쪽에 (천천히 좌우로 살짝 돌아보며)
+      const p = characterGroup.position, a = characterGroup.rotation.y + Math.sin(time * 0.6) * 0.55;
+      camera.position.set(p.x + Math.sin(a) * 1.95, p.y + 0.85, p.z + Math.cos(a) * 1.95);
+      controls.target.set(p.x, p.y + 0.12, p.z); lastCharPos.copy(p);
+    }
+    document.getElementById('lookBtn').addEventListener('click', (e) => { e.stopPropagation(); openLook(); });
+    document.getElementById('lookOk').addEventListener('click', (e) => { e.stopPropagation(); closeLook(); });
+    document.getElementById('lookReset').addEventListener('click', (e) => { e.stopPropagation(); myLook = defaultLook(myLook.g); applyLook(characterGroup, myLook); renderLook(); });
+    window.__look = { open: openLook, close: closeLook, get look() { return myLook; }, set: (k, v) => { myLook[k] = v; applyLook(characterGroup, myLook); renderLook(); } };
     { const saved = loadName(), g = loadGender(); if (g) applyGender(characterGroup, g); if (saved) setNameTag(saved); if (!saved || !g) askName(); }   // 처음(또는 성별을 아직 안 고른 분)만 창을 띄움
     document.getElementById('btnPrayerWrite').addEventListener('click', () => openPrayers('write'));
     let shownRoom = null;
@@ -4741,7 +4956,7 @@
     function myState() {
       const p = characterGroup.position;
       return { id: PrayerStore.device(), n: loadName() || '성도', g: loadGender() || 'm', lv: curLevel(), x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2),
-        r: +characterGroup.rotation.y.toFixed(2), s: isSitting ? 1 : 0, p: isPraying ? 1 : 0, e: isEating ? 1 : 0, m: isMoving ? 1 : 0, w: isWaving() ? 1 : 0 };
+        o: myLook ? encodeLook(myLook) : '', r: +characterGroup.rotation.y.toFixed(2), s: isSitting ? 1 : 0, p: isPraying ? 1 : 0, e: isEating ? 1 : 0, m: isMoving ? 1 : 0, w: isWaving() ? 1 : 0 };
     }
     const Net = {
       mode: qs.get('net') === 'local' ? 'local' : 'supabase', ready: false, ch: null, peers: new Map(), lastSent: 0, lastKey: '',
@@ -4834,7 +5049,7 @@
         const gap = now - this.lastSent;
         if ((key !== this.lastKey && gap > 160) || gap > 2000) { this.send('pos', st); this.lastSent = now; this.lastKey = key; }   // 층은 위치 신호에 들어 있음 (접속 정보 다시 등록 안 함)
       },
-      onPos(p) { if (!p || !p.id || typeof p.id !== 'string' || p.id === PrayerStore.device()) return; const r = getRemote(p.id, p.n); r.target = p; if (r.name !== p.n) setRemoteName(r, p.n); if (r.group.userData.gender !== (p.g || 'm')) applyGender(r.group, p.g || 'm'); },
+      onPos(p) { if (!p || !p.id || typeof p.id !== 'string' || p.id === PrayerStore.device()) return; const r = getRemote(p.id, p.n); r.target = p; if (r.name !== p.n) setRemoteName(r, p.n); const lk = (p.o || '') + '/' + (p.g || 'm'); if (r.lookSrc !== lk) { r.lookSrc = lk; applyLook(r.group, decodeLook(p.o, p.g)); } },   // 옷·머리 꾸미기 (p.o)
       onChat(c) {
         if (!c || !c.text) return; const r = remotes.get(c.id);
         const FL = { B1: '지하', F1: '1층', F2: '2층', F3: '3층', F4: '4층' };
@@ -4859,12 +5074,6 @@
       let r = remotes.get(id); if (r) return r;
       const ix = charIdx(), g = characterGroup.clone(true); g.userData = { noCamBlock: true };
       g.children.filter((c) => c.isSprite).forEach((c) => g.remove(c));
-      // 옷 색만 사람마다 다르게 (재질을 복사해서 내 캐릭터에 번지지 않게)
-      const hue = HOODIE_COLORS[[...id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % HOODIE_COLORS.length];
-      const recolor = new Map();
-      g.traverse((o) => { if (o.isMesh && (o.material === hoodieMat || o.material === hoodieDark)) {
-        if (!recolor.has(o.material)) { const m = o.material.clone(); m.color.setHex(o.material === hoodieMat ? hue : new THREE.Color(hue).multiplyScalar(0.82).getHex()); recolor.set(o.material, m); }
-        o.material = recolor.get(o.material); } });
       g.userData.noCamBlock = true; scene.add(g);
       const pl = g.getObjectByName('prayLight');
       if (pl) { const src = myPrayLight.userData; pl.userData = { level: 0, beam: pl.children[0], inner: pl.children[1], disc: pl.children[2], sparks: pl.children[3], seed: src.seed, noCamBlock: true };
@@ -4887,7 +5096,7 @@
       if (g.position.distanceTo(goal) > 3) g.position.copy(goal); else g.position.lerp(goal, k);
       let dr = t.r - g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); g.rotation.y += dr * k;
       const by = t.s ? SIT_BODY : 0.35 + (t.m ? Math.abs(Math.sin(time * 13)) * 0.04 : 0);
-      P.body.position.y = by; P.head.position.y = t.s ? SIT_HEAD : 0.78 + (t.m ? Math.abs(Math.sin(time * 13)) * 0.04 : 0);
+      P.body.position.y = by; skirtSit(P.body, !!t.s); P.head.position.y = t.s ? SIT_HEAD : 0.78 + (t.m ? Math.abs(Math.sin(time * 13)) * 0.04 : 0);
       P.head.rotation.x = t.p ? 0.22 : 0;
       P.la.position.y = P.ra.position.y = by + 0.17; P.ll.position.y = P.rl.position.y = by - 0.1;
       if (t.p) { P.la.quaternion.slerp(PRAY_Q.left, 0.2); P.ra.quaternion.slerp(PRAY_Q.right, 0.2); }
@@ -5212,7 +5421,7 @@
       const diffTime = performance.now() - downTime;
       const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
       if (diffTime > 260 || dist > 6) return;
-      if (e.target.closest('#ui-overlay') || e.target.closest('#uiShow') || e.target.closest('#joy') || e.target.closest('#elevPanel') || e.target.closest('#nameModal') || e.target.closest('#prayerPanel') || e.target.closest('#chatBar') || e.target.closest('#chatOpen') || e.target.closest('#voiceBtn') || e.target.closest('#chatLog button')) return;
+      if (dressing || e.target.closest('#lookPanel') || e.target.closest('#ui-overlay') || e.target.closest('#uiShow') || e.target.closest('#joy') || e.target.closest('#elevPanel') || e.target.closest('#nameModal') || e.target.closest('#prayerPanel') || e.target.closest('#chatBar') || e.target.closest('#chatOpen') || e.target.closest('#voiceBtn') || e.target.closest('#chatLog button')) return;
 
       mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -5683,6 +5892,7 @@
       f = Math.abs(f) < 0.25 ? 0 : THREE.MathUtils.clamp(f, -1, 1);    // 손가락이 조금 비뚤어도 똑바로 가게 (가운데 틈을 넓게)
       r = Math.abs(r) < 0.25 ? 0 : THREE.MathUtils.clamp(r, -1, 1);
       if (!f && !r) return null;
+      if (dressing) return null;                         // 꾸미는 동안은 제자리
       return { f, r };
     }
     const clock = new THREE.Clock();
@@ -5812,7 +6022,7 @@
       if (isMoving) walkedSinceRide = true;
       wasNearEl = nearEl;
       if (pendingRide && !isMoving) { if (nearEl) ride(pendingRide); else pendingRide = null; }
-      if (viewMode === 'eye') followEye();
+      if (dressing) dressCam(time); else if (viewMode === 'eye') followEye();
       camBeforeUpdate();
       controls.update();
       camAfterUpdate();
