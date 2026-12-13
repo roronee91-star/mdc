@@ -15,6 +15,12 @@ const { chromium, devices } = require('playwright');
   const paths = await A.evaluate(() => { const c = window.__dbg.character.position, f = (x, z) => { const r = window.__dbg.findPath(c.clone(), c.clone().set(x, c.y, z)); return r ? r.length : null; };
     return { kick: f(6.3, -35), gate: f(-2.5, -30.6), inside: f(-2.5, -36.5) }; });
   console.log('처음 자리에서 길찾기 꺾임 수:', JSON.stringify(paths));
+  // 교회 오른쪽에서 조이스틱 '앞으로'만으로 뒤 광장까지 (둔덕에 막히지 않나)
+  await A.evaluate(() => { const c = window.__dbg.character; c.position.set(3, 0, -12); c.rotation.y = Math.PI; }); await A.waitForTimeout(300);
+  await A.keyboard.down('ArrowUp'); await A.waitForTimeout(6000); await A.keyboard.up('ArrowUp'); await A.waitForTimeout(300);
+  console.log('교회 오른쪽에서 앞으로 6초 뒤 자리:', await A.evaluate(() => window.__dbg.character.position.toArray().map((v) => +v.toFixed(2))));
+  await A.evaluate(() => { const c = window.__dbg.character; c.position.set(3, 0, -15); c.rotation.y = Math.PI; }); await A.waitForTimeout(300); await A.evaluate(() => window.__dbg.eye && window.__dbg.eye()); await A.waitForTimeout(1500);
+  await A.screenshot({ path: `${out}/snow-path-phone.png` });
   // 길 안내 표지판
   await A.evaluate(() => { const c = window.__dbg.character; c.position.set(5.2, 0, 2); c.rotation.y = Math.PI; }); await A.waitForTimeout(300); await A.evaluate(() => window.__dbg.eye && window.__dbg.eye()); await A.waitForTimeout(1500);
   await A.screenshot({ path: `${out}/snow-sign-phone.png` });
