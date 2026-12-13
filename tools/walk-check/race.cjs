@@ -10,13 +10,13 @@ const { chromium, devices } = require('playwright');
   await p.waitForFunction(() => window.__dbg && window.__dbg.furn, null, { timeout: 400000, polling: 2000 });
   await p.waitForTimeout(1500);
   const tag = phone ? 'phone' : 'pc';
-  const path = await p.evaluate(() => { const c = window.__dbg.character.position; const r = window.__dbg.findPath(c.clone(), c.clone().set(2.2, c.y, -11.5)); return r ? r.length : null; });
+  const path = await p.evaluate(() => { const c = window.__dbg.character.position; const r = window.__dbg.findPath(c.clone(), c.clone().set(6.3, c.y, -35)); return r ? r.length : null; });
   console.log('처음 자리 → 🛴 칸 길찾기 꺾임 수:', path);
   // 칸 바로 앞에서 칸을 바라보는 화면
-  await p.evaluate(() => { const c = window.__dbg.character; c.position.set(2.2, 0, -4.5); c.rotation.y = Math.PI; });
+  await p.evaluate(() => { const c = window.__dbg.character; c.position.set(6.3, 0, -27); c.rotation.y = Math.PI; });
   await p.waitForTimeout(300); await p.evaluate(() => window.__dbg.eye && window.__dbg.eye()); await p.waitForTimeout(1500);
   await p.screenshot({ path: `${out}/race-lobby-${tag}.png` });
-  await p.evaluate(() => { const c = window.__dbg.character; c.position.set(2.2, 0, -11.5); });
+  await p.evaluate(() => { const c = window.__dbg.character; c.position.set(6.3, 0, -35); });
   await p.waitForTimeout(1200);
   console.log('칸 안:', await p.evaluate(() => [window.__race.st, Math.round((window.__race.at - Date.now()) / 1000)]), '|', await p.textContent('#raceHud'));
   await p.screenshot({ path: `${out}/race-wait-${tag}.png` });
@@ -49,7 +49,7 @@ const { chromium, devices } = require('playwright');
   await p.screenshot({ path: `${out}/race-after-${tag}.png` });
   // 그만하기 확인: 다시 칸에 들어가 출발 → 바로 그만
   if (!phone) {
-    await p.evaluate(() => { const c = window.__dbg.character; c.position.set(2.2, 0, -11.5); }); await p.waitForTimeout(800);
+    await p.evaluate(() => { const c = window.__dbg.character; c.position.set(6.3, 0, -35); }); await p.waitForTimeout(800);
     await p.waitForFunction(() => window.__race.st === 'run', null, { timeout: 30000, polling: 100 }); await p.waitForTimeout(1500);
     await p.click('#raceQuit'); await p.waitForTimeout(1500);
     console.log('그만하기 뒤:', await p.evaluate(() => [window.__race.st, window.__race.needExit, window.__dbg.character.position.toArray().map((v) => +v.toFixed(2)), document.body.className]));
