@@ -1179,6 +1179,7 @@
         try { fixCrosswalk(loadedModel); } catch (e) { console.warn('횡단보도 보정 실패', e); }
         try { streetCars(loadedModel); } catch (e) { console.warn('길가 차 보정 실패', e); }
         try { buildCity(loadedModel); } catch (e) { console.warn('주변 동네 실패', e); }
+        try { buildTraffic(); } catch (e) { console.warn('도로·차 실패', e); }
         goToTourStep('step1'); // 처음부터 캐릭터 눈높이 시점
         try { if (wantIntro()) openIntro(); } catch (e) { console.warn('시작 화면 실패', e); }   // 메타사옥처럼 교회 건물이 도는 시작 화면
 
@@ -3567,15 +3568,15 @@
         [1, -1].forEach((sgn) => { const pl = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(d * 0.8, 10), Math.min(d * 0.4, 5)), pm); pl.position.set(sgn * (w / 2 + 0.05), h / 2 - 4, 0); pl.rotation.y = sgn * Math.PI / 2; m.add(pl); });
       }
       // 1) 모델에 있던 회색 빌딩 4채 자리 → 창문 있는 사무 빌딩·유리 빌딩
-      [[-32, -12, 10, 12, 16, 'office'], [-30, -26, 12, 14, 21, 'glass2'], [-15, -36, 14, 12, 18, 'office'], [26, -30, 12, 12, 15, 'glass']].forEach(([x, z, w, d, h, k]) =>
+      [[-32, -12, 10, 12, 16, 'office'], [-30, -26, 12, 14, 21, 'glass2'], [-15, -36, 14, 12, 18, 'office'], [30, -30, 12, 12, 15, 'glass']].forEach(([x, z, w, d, h, k]) =>
         block(F[k], x, z, w, d, h, k.startsWith('glass') ? 2.4 : 2.2, k.startsWith('glass') ? { roughness: 0.25, metalness: 0.2 } : null));
       // 2) 아파트 단지 (길 건너 멀리, 9~12층 — 사용자 "너무 높아"로 낮춤) — 동 번호
-      [[-78, 82, 34, 30, 'apt', '101'], [-40, 86, 34, 36, 'apt2', '102'], [-2, 82, 34, 30, 'apt', '103'], [36, 86, 34, 36, 'apt2', '104'], [-100, 20, 34, 33, 'apt', '105', Math.PI / 2], [-100, -30, 34, 27, 'apt2', '106', Math.PI / 2]].forEach(([x, z, w, h, k, no, ry]) => {
+      [[-78, 82, 34, 30, 'apt', '101'], [-40, 86, 34, 36, 'apt2', '102'], [-2, 82, 34, 30, 'apt', '103'], [36, 86, 34, 36, 'apt2', '104'], [-100, 38, 34, 33, 'apt', '105', Math.PI / 2], [-100, -30, 34, 27, 'apt2', '106', Math.PI / 2]].forEach(([x, z, w, h, k, no, ry]) => {
         const m = block(F[k], x, z, w, 12, h, 2.6, null, ry); sideLabel(m, no + '동', w, 12, h, '#6b7d8f');
         const top = new THREE.Mesh(new THREE.BoxGeometry(8, 4, 6), roofM); top.position.set(0, h / 2 + 2, 0); m.add(top);   // 옥상 기계실
       });
       // 3) 오른쪽 길 건너 높은 유리 빌딩 (밤에 꼭대기 띠·항공등 반짝)
-      [[52, -62, 22, 45, 'glass'], [76, -20, 20, 36, 'glass2'], [72, 34, 18, 40, 'glass'], [-62, -72, 20, 33, 'glass2'], [18, -78, 24, 27, 'office']].forEach(([x, z, w, h, k]) => {
+      [[52, -62, 22, 45, 'glass'], [76, -20, 20, 36, 'glass2'], [72, 34, 18, 40, 'glass'], [-62, -72, 20, 33, 'glass2'], [-14, -80, 24, 27, 'office']].forEach(([x, z, w, h, k]) => {
         const glass = k.startsWith('glass'), m = block(F[k], x, z, w, w, h, glass ? 2.6 : 2.2, glass ? { roughness: 0.22, metalness: 0.25 } : null);
         if (!glass) return;
         const crown = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, emissive: 0x7fd4ff, emissiveIntensity: 0.15, roughness: 0.3 }); cityCrown.push(crown);
@@ -3602,7 +3603,87 @@
       });
       g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.raycast = () => {}; } });   // 그림자·클릭 계산에서 빼서 가볍게
     }
-    function cityTime(n) { cityNight.forEach((m) => { m.emissiveIntensity = n ? 1.0 : 0; }); cityCrown.forEach((m) => { m.emissiveIntensity = n ? 1.2 : 0.15; }); }
+    // ---- 도로 넓히기 + 다니는 차 (사용자 "도로도 고려하고 차도 지나가게") ----
+    //  앞 큰길(z 6.5~21.5)을 양옆 멀리까지 잇고, 오른쪽 길(x 8~24)을 뒤로 이음(앞 큰길과 ㅜ자로 만남), 상가와 아파트 사이에 뒷길(z 58~68)을 새로 냄.
+    //  상가 앞은 보도블록 광장. 길가에 서 있던 차 4대 + 같은 모양 차 8대가 차선을 따라 달림(오른쪽 통행).
+    //  횡단보도에 사람(나·다른 성도)이 있으면 차가 앞에서 멈춤, 앞차와 간격 유지. 차 한 대 = 재질별로 합친 덩어리 몇 개(휴대폰에서 가볍게).
+    var cars = [], carLights = [];
+    function buildTraffic() {
+      const g = cityGroup; if (!g) return;
+      const roadM = new THREE.MeshStandardMaterial({ color: 0x767c81, roughness: 0.95 }), lineM = new THREE.MeshStandardMaterial({ color: 0xf9e559, roughness: 0.8 });
+      const walkM = new THREE.MeshStandardMaterial({ color: 0xcececb, roughness: 0.95 }), greenM = new THREE.MeshStandardMaterial({ color: 0x7ca481, roughness: 1 });
+      const whiteM = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.8 });
+      const slab = (m, x0, z0, x1, z1, y0, y1) => { const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); b.userData.pickOnly = true; g.add(b); return b; };
+      const road = (x0, z0, x1, z1) => slab(roadM, x0, z0, x1, z1, -0.3, -0.21);
+      const dashes = (ax, fixed, a0, a1) => { for (let a = a0; a < a1; a += 6) { if (ax === 'x') slab(whiteM, a, fixed - 0.08, a + 3, fixed + 0.08, -0.21, -0.195); else slab(whiteM, fixed - 0.08, a, fixed + 0.08, a + 3, -0.21, -0.195); } };
+      // 앞 큰길 양옆으로 (모델 도로 x -36~24) + 가운데 노란 줄 + 차선 점선
+      [[-150, -36], [24, 150]].forEach(([a, b]) => { road(a, 6.5, b, 21.5); slab(lineM, a, 13.9, b, 14.1, -0.21, -0.19);
+        slab(walkM, a, 2.5, b, 6.5, -0.2, 0); slab(walkM, a, 20.8, b, 24.3, -0.2, 0); slab(greenM, a, 23.5, b, 27.5, -0.2, 0.0); });
+      // 오른쪽 길 뒤로 (모델 도로 z -43까지)
+      road(8, -150, 24, -43); slab(lineM, 16.9, -150, 17.1, -43, -0.21, -0.19);
+      // 상가 앞 광장 + 뒷길(z 58~68) + 양쪽 보도
+      slab(walkM, -150, 27.5, 150, 55, -0.2, 0); road(-150, 58, 150, 68); slab(lineM, -150, 62.9, 150, 63.1, -0.21, -0.19);
+      slab(walkM, -150, 55, 150, 58, -0.2, 0.02); slab(walkM, -150, 68, 150, 71, -0.2, 0.02);
+      dashes('x', 60.5, -150, 150); dashes('x', 65.5, -150, 150);
+      g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.raycast = () => {}; } });
+      // ---- 차 ----
+      const src = []; scene.traverse((o) => { if (o.name === 'STREET_CAR') src.push(o); });
+      if (!src.length) return;
+      const COLORS = [0xe7eaed, 0x2b2f36, 0x8c2f3c, 0x2f5d8c, 0xb9bec4, 0x3f6b4f, 0xd8c7a0, 0x1f2a44];
+      function mergeCar(grp, color) {                          // 부품 수십 개 → 재질별 한 덩어리
+        grp.updateMatrixWorld(true); const inv = grp.matrixWorld.clone().invert(), by = new Map();
+        grp.traverse((o) => { if (!o.isMesh) return; const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone());
+          ['uv1', 'uv2'].forEach((k) => geo.deleteAttribute(k)); if (!geo.attributes.uv) return;
+          geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); const k = o.material.uuid; if (!by.has(k)) by.set(k, { m: o.material, geos: [] }); by.get(k).geos.push(geo); });
+        const out = new THREE.Group(); out.name = 'MOVING_CAR';
+        by.forEach(({ m, geos }) => { let mat = m;
+          if (color != null && m.metalness === 0.15 && m.roughness === 0.35) { mat = m.clone(); mat.color.setHex(color); }   // 차 몸통 색
+          if (m.emissive && m.emissive.getHex() === 0xfff3d6) carLights.push({ m, day: 0.35, night: 2.2 });
+          if (m.emissive && m.emissive.getHex() === 0x8a1a14) carLights.push({ m, day: 0.3, night: 1.6 });
+          const merged = mergeGeometries(geos); if (!merged) return; const mesh = new THREE.Mesh(merged, mat); mesh.castShadow = true; mesh.raycast = () => {}; mesh.userData.pickOnly = true; mesh.userData.noCamBlock = true; out.add(mesh); });   // 걷기 막힘 계산에서 뺌(움직이니까)
+        return out;
+      }
+      const y = src[0].position.y;
+      // 길(꺾이는 점들). 오른쪽 통행: 동쪽(+x)은 z 16.5, 서쪽(-x)은 z 11.5, 오른쪽 길 북쪽행(-z)은 x 19.5, 남쪽행(+z)은 x 14.5
+      const R = {
+        east: [[-150, 16.5], [150, 16.5]], west: [[150, 11.5], [-150, 11.5]],
+        southTurn: [[14.5, -150], [14.5, 7.5], [11, 11.5], [-150, 11.5]],          // 오른쪽 길에서 내려와 큰길 서쪽으로
+        northTurn: [[-150, 16.5], [15, 16.5], [19.5, 12], [19.5, -150]],          // 큰길 동쪽으로 가다 오른쪽 길로 올라감
+        backE: [[-150, 65.5], [150, 65.5]], backW: [[150, 60.5], [-150, 60.5]],
+      };
+      Object.keys(R).forEach((k) => { const pts = R[k], seg = []; let L = 0; for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], l = Math.hypot(bx - ax, bz - az); seg.push({ ax, az, dx: (bx - ax) / l, dz: (bz - az) / l, s0: L, l }); L += l; } R[k] = { seg, L }; });
+      const plan = [['east', 0.15], ['east', 0.62], ['west', 0.3], ['west', 0.55], ['west', 0.85], ['southTurn', 0.2], ['southTurn', 0.7], ['northTurn', 0.4], ['backE', 0.1], ['backE', 0.6], ['backW', 0.35], ['backW', 0.8]];
+      src.forEach((o) => { o.visible = false; });              // 서 있던 차는 달리는 차로 바뀜 (같은 모양)
+      plan.forEach(([rk, f], i) => {
+        const car = i < src.length ? mergeCar(src[i], null) : mergeCar(src[0], COLORS[i % COLORS.length]);
+        car.position.y = y; g.add(car); cars.push({ g: car, r: R[rk], s: R[rk].L * f, v: 6 + (i % 3), vmax: 6 + (i % 3) * 1.2, yaw: null });
+      });
+    }
+    function carAt(c) { const r = c.r; let sg = r.seg[r.seg.length - 1]; for (const q of r.seg) { if (c.s < q.s0 + q.l) { sg = q; break; } } const t = c.s - sg.s0; return [sg.ax + sg.dx * t, sg.az + sg.dz * t, sg.dx, sg.dz]; }
+    const CW = { x0: -4.6, x1: 1.6, z0: 6.5, z1: 21.5 };     // 횡단보도(사람 서 있으면 멈춤)
+    function tickCars(dt) {
+      if (!cars.length || !cityGroup || !cityGroup.visible) return;
+      dt = Math.min(dt, 0.1);
+      const people = [characterGroup.position]; if (typeof remotes !== 'undefined') remotes.forEach((r) => { if (r.group.visible) people.push(r.group.position); });
+      const onCross = people.some((p) => p.y < 1.5 && p.x > CW.x0 && p.x < CW.x1 && p.z > CW.z0 - 1 && p.z < CW.z1 + 1);
+      const st = cars.map((c) => carAt(c));
+      cars.forEach((c, i) => {
+        const [x, z, dx, dz] = st[i]; let want = c.vmax;
+        if (onCross && z > CW.z0 && z < CW.z1 && Math.abs(dz) < 0.2) {      // 큰길 위에서 횡단보도 쪽으로 오는 중
+          const ahead = dx > 0 ? CW.x0 - x : x - CW.x1; if (ahead > 0 && ahead < 14) want = Math.min(want, Math.max(0, (ahead - 2.5) * 0.8));
+        }
+        cars.forEach((o, j) => { if (j === i) return; const ox = st[j][0] - x, oz = st[j][1] - z, along = ox * dx + oz * dz, side = Math.abs(-ox * dz + oz * dx);
+          if (along > 0 && along < 12 && side < 1.6) want = Math.min(want, Math.max(0, (along - 6) * 0.9)); });   // 앞차와 간격
+        c.v += Math.max(-9 * dt, Math.min(4 * dt, want - c.v));
+        c.s += c.v * dt; if (c.s >= c.r.L) { c.s = 0; c.yaw = null; }
+        const [nx, nz, ndx, ndz] = carAt(c), yaw = Math.atan2(-ndz, ndx);
+        c.g.position.x = nx; c.g.position.z = nz;
+        if (c.yaw === null) c.yaw = yaw; else { let d = yaw - c.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); c.yaw += d * Math.min(1, dt * 5); }   // 모퉁이에서 부드럽게 돎
+        c.g.rotation.y = c.yaw;
+      });
+    }
+    function cityTime(n) { carLights.forEach((l) => { l.m.emissiveIntensity = n ? l.night : l.day; });
+      cityNight.forEach((m) => { m.emissiveIntensity = n ? 1.0 : 0; }); cityCrown.forEach((m) => { m.emissiveIntensity = n ? 1.2 : 0.15; }); }
     function tickCity(t) {                                    // 밤: 항공등 깜빡, 유리 빌딩 꼭대기 띠가 천천히 숨 쉬듯
       if (!cityGroup || !cityGroup.visible) return;
       const on = isNight ? (t % 1.6) < 0.25 : (t % 2.4) < 0.2;
@@ -6334,7 +6415,7 @@
       updatePrayLight(myPrayLight, isPraying, time, frameDt);
       Net.tick(performance.now());
       remotes.forEach((r) => { if (r.target) poseRemote(r, r.target, time, frameDt); });
-      fadeBubbles(); tickCity(time);
+      fadeBubbles(); tickCity(time); tickCars(frameDt);
       tickShadow(performance.now());
       { const o = { jumping, jumpV, jumpY }; stepJump(o, frameDt); jumping = o.jumping; jumpV = o.jumpV; jumpY = o.jumpY; }
       characterGroup.position.y += jumpY;                 // 그릴 때만 위로 (카메라·바닥 계산은 그대로)
