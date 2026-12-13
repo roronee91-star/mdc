@@ -501,7 +501,7 @@
         <button class="bgm-btn" id="nameBtn" title="이름 바꾸기"><i>👤</i><span>이름</span></button>
         <button class="bgm-btn" id="lookBtn" title="옷·머리·안경 꾸미기"><i>👗</i><span>꾸미기</span></button>
         <button class="bgm-btn" id="outBtn" title="교회 건물 바깥 모습 보기"><i>🏢</i><span>외관</span></button>
-        <button class="bgm-btn" id="bgmToggle" title="찬송가 하프 반주 켜기/끄기"><i>🎵</i><span>반주</span></button>
+        <button class="bgm-btn" id="bgmToggle" hidden style="display:none" title="찬송가 하프 반주 켜기/끄기"><i>🎵</i><span>반주</span></button><!-- 12-13 사용자 "반주를 제거해": 단추 숨김·자동 재생 안 함 -->
         <button class="bgm-btn" id="helpToggle" title="조작 안내"><i>❔</i><span>도움말</span></button>
         <button class="bgm-btn" id="uiToggle" title="버튼 숨기기"><i>🙈</i><span>숨기기</span></button>
       </div>
@@ -6193,7 +6193,7 @@
         try { if (localStorage.getItem('mdc_bgm_off') === '1') return; } catch (err) {}
         bgmAutoClick = true; document.getElementById('bgmToggle').click(); bgmAutoClick = false;
       };
-      ['pointerup', 'touchend', 'keydown'].forEach((t) => window.addEventListener(t, startOnce, true));
+      void startOnce;   // 12-13 사용자 "반주를 제거해" → 들어와도 반주가 저절로 나오지 않음
     }
 
     // -------------------------------------------------------------------------
