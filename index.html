@@ -434,6 +434,31 @@
     .at-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .at-list span { background: #e7f1ea; color: #2f5d3f; border-radius: 999px; padding: 6px 10px; font-size: 14px; font-weight: 700; }
     .at-close { width: 100%; margin-top: 14px; padding: 12px; border: none; border-radius: 12px; background: #e9dfcd; color: #5a4630; font: 700 16px/1 sans-serif; cursor: pointer; }
     body.intro #attendBtn, body.outview #attendBtn, body.dressing #attendBtn { visibility: hidden; }
+    /* 🛴 킥보드 경주 '교회로 가는 길': 위 가운데 안내판, 가운데 큰 숫자, 아래 ◀ ⤴ ▶ 큰 단추 (경주 중엔 다른 단추 숨김) */
+    #raceHud { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 6; max-width: calc(100vw - 24px);
+      background: rgba(15, 23, 42, 0.86); color: #fff; border-radius: 18px; padding: 9px 16px; font: 800 16px/1.35 sans-serif; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.3); pointer-events: none; }
+    #raceHud b { color: #f3dfae; } #raceHud small { display: block; font-weight: 600; font-size: 12px; opacity: 0.85; }
+    #raceHud[hidden], #raceBig[hidden], #raceRes[hidden] { display: none; }
+    body:not(.racing) #raceHud { top: calc(84px + env(safe-area-inset-top)); }                     /* 기다릴 땐 위쪽 단추 아래에 */
+    @media (max-width: 720px) { body:not(.racing) #raceHud { top: calc(136px + env(safe-area-inset-top)); } #raceHud { font-size: 15px; padding: 8px 12px; } }
+    #raceBig { position: absolute; left: 50%; top: 36%; transform: translate(-50%, -50%); z-index: 6; font: 900 84px/1 sans-serif; color: #fff; pointer-events: none; white-space: nowrap;
+      text-shadow: 0 4px 0 #8a6a42, 0 10px 30px rgba(0,0,0,0.5); }
+    #raceBig.sm { font-size: 30px; text-shadow: 0 3px 0 #1f3a5f, 0 8px 20px rgba(0,0,0,0.5); }
+    #raceCtl { position: absolute; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 6; display: none; justify-content: space-between; align-items: flex-end; padding: 0 16px; pointer-events: none; }
+    body.racing #raceCtl { display: flex; }
+    #raceCtl button { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; border: 0; border-radius: 50%; width: 86px; height: 86px; font: 900 34px/1 sans-serif;
+      background: rgba(255, 250, 242, 0.92); color: #3b2f22; box-shadow: 0 6px 16px rgba(0,0,0,0.3); cursor: pointer; }
+    #raceCtl button.on { background: #f3dfae; transform: scale(0.95); }
+    #raceCtl .mid { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    #raceCtl #raceJump { background: #d4b06c; width: 76px; height: 76px; font-size: 28px; }
+    #raceCtl #raceQuit { width: auto; height: auto; border-radius: 999px; padding: 9px 14px; font: 700 14px/1 sans-serif; background: rgba(15, 23, 42, 0.75); color: #fff; }
+    body.racing #ui-overlay, body.racing #joy, body.racing #jumpBtn, body.racing #chatOpen, body.racing #voiceBtn, body.racing #attendBtn, body.racing #chatBar, body.racing #uiShow { visibility: hidden; }
+    #raceRes { position: absolute; inset: 0; z-index: 8; background: rgba(15, 23, 42, 0.5); display: flex; align-items: center; justify-content: center; }
+    #raceRes ol { list-style: none; margin: 12px 0; padding: 0; max-height: 40vh; overflow-y: auto; }
+    #raceRes li { display: flex; gap: 10px; padding: 9px 12px; border-radius: 10px; font-size: 16px; } #raceRes li:nth-child(odd) { background: #f3ead9; }
+    #raceRes li span:nth-child(2) { flex: 1; font-weight: 700; } #raceRes li.me { outline: 2px solid #d4b06c; }
+    #raceRes .rr-btns { display: flex; gap: 8px; } #raceRes .rr-btns button { flex: 1; padding: 14px 6px; border: 0; border-radius: 12px; font: 800 16px/1.2 sans-serif; cursor: pointer; }
+    #raceAgain { background: #2fb5a8; color: #fff; } #raceClose { background: #8a6a42; color: #fff; }
     #voiceBtn.rec { background: #e85d5d; color: #fff; animation: recPulse 1s ease-in-out infinite; }
     @keyframes recPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(232, 93, 93, 0.55); } 50% { box-shadow: 0 0 0 12px rgba(232, 93, 93, 0); } }
     #voiceRec { position: absolute; right: 72px; bottom: 128px; z-index: 6; background: rgba(15, 23, 42, 0.88); color: #fff; font-size: 13px; padding: 7px 12px; border-radius: 999px; white-space: nowrap; }
@@ -488,6 +513,7 @@
       <b>조이스틱</b> 위 = 앞으로, 아래 = 뒤돌기, 좌우 = 몸 돌리기 · <b>⤴ 점프</b> (컴퓨터는 스페이스바)<br>
       <b>👗 꾸미기</b> 옷·머리·모자·안경을 골라요<br>
       <b>🪑 앉기</b> 의자 가까이 가면 아래에 '앉기' 단추가 나와요 · <b>🙋 출석</b> 오른쪽 초록 단추로 오늘 출석<br>
+      <b>🛴 킥보드 경주</b> 교회 오른쪽 인도의 🛴 칸에 들어가면 참가 · ◀ ▶ 로 피하고 ⤴ 점프<br>
       <b>🏢 외관</b> 교회 건물 바깥 모습을 하늘에서 한 바퀴 돌며 봐요 (◀ 돌아가기 누르면 있던 자리로)<br>
       <b>💬 대화</b> 오른쪽 아래 말풍선 버튼 · 같은 층 성도님께 말풍선이 떠요<br>
       <b>🗣️ 읽어주기</b> 대화를 치면 내 캐릭터 목소리로 읽어 줘요 (여자는 여자 목소리, 남자는 남자 목소리 · 누르면 끄기/켜기)<br>
@@ -551,6 +577,17 @@
       <div class="at-msg"><b>오늘 함께 출석한 분</b> <span id="attendCount"></span></div>
       <div class="at-list" id="attendList"></div>
       <button class="at-close" id="attendClose">닫기</button>
+    </div>
+  </div>
+  <div id="raceHud" hidden></div>
+  <div id="raceBig" hidden></div>
+  <div id="raceCtl"><button data-steer="-1" aria-label="왼쪽으로">◀</button><div class="mid"><button id="raceQuit">그만하기</button><button id="raceJump" aria-label="점프">⤴</button></div><button data-steer="1" aria-label="오른쪽으로">▶</button></div>
+  <div id="raceRes" hidden>
+    <div class="at-card">
+      <div class="at-title" id="raceResTitle">🏁 교회 도착!</div>
+      <div class="at-msg" id="raceResMe"></div>
+      <ol id="raceResList"></ol>
+      <div class="rr-btns"><button id="raceAgain">🛴 다시 하기</button><button id="raceClose">⛪ 교회로 들어가기</button></div>
     </div>
   </div>
   <button id="voiceBtn" title="대화 읽어주기 켜기/끄기">🗣️</button>
@@ -1228,6 +1265,7 @@
         try { streetCars(loadedModel); } catch (e) { console.warn('길가 차 보정 실패', e); }
         try { buildCity(loadedModel); } catch (e) { console.warn('주변 동네 실패', e); }
         try { buildTraffic(); } catch (e) { console.warn('도로·차 실패', e); }
+        try { buildRace(); } catch (e) { console.warn('킥보드 경주 실패', e); }
         goToTourStep('step1'); // 처음부터 캐릭터 눈높이 시점
         try { if (wantIntro()) openIntro(); } catch (e) { console.warn('시작 화면 실패', e); }   // 메타사옥처럼 교회 건물이 도는 시작 화면
 
@@ -3710,7 +3748,7 @@
     function carAt(c) { const r = c.r; let sg = r.seg[r.seg.length - 1]; for (const q of r.seg) { if (c.s < q.s0 + q.l) { sg = q; break; } } const t = c.s - sg.s0; return [sg.ax + sg.dx * t, sg.az + sg.dz * t, sg.dx, sg.dz]; }
     const CW = { x0: -4.6, x1: 1.6, z0: 6.5, z1: 21.5 };     // 횡단보도(사람 서 있으면 멈춤)
     function tickCars(dt) {
-      if (!cars.length || !cityGroup || !cityGroup.visible) return;
+      if (!cars.length || !cityGroup || !cityGroup.visible || racing()) return;
       dt = Math.min(dt, 0.1);
       const people = [characterGroup.position]; if (typeof remotes !== 'undefined') remotes.forEach((r) => { if (r.group.visible) people.push(r.group.position); });
       const onCross = people.some((p) => p.y < 1.5 && p.x > CW.x0 && p.x < CW.x1 && p.z > CW.z0 - 1 && p.z < CW.z1 + 1);
@@ -5200,6 +5238,7 @@
     });
     lookPanel.addEventListener('pointerdown', (e) => e.stopPropagation());
     function openLook() {
+      if (racing()) return;
       if (outView) closeOut();
       if (!myLook) applyGender(characterGroup, loadGender() || 'm');
       if (isSitting) standUp();
@@ -5220,7 +5259,7 @@
     let outView = null;                                        // { step, pos, rot } 들어오기 전 자리
     const OUT_C = new THREE.Vector3(-3, 6, -3), OUT_R = 36;   // 교회 건물 가운데·도는 거리(m)
     function openOut(intro) {
-      if (outView || dressing || riding) return;
+      if (outView || dressing || riding || racing()) return;
       if (isSitting) standUp();
       isMoving = false; walkPath = []; targetPos.copy(characterGroup.position);
       outView = { step: currentStepKey, pos: characterGroup.position.clone(), rot: characterGroup.rotation.y, intro: !!intro };
@@ -5337,7 +5376,7 @@
     function myState() {
       const p = characterGroup.position;
       return { id: PrayerStore.device(), n: loadName() || '성도', g: loadGender() || 'm', lv: curLevel(), x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2),
-        o: myLook ? encodeLook(myLook) : '', r: +characterGroup.rotation.y.toFixed(2), s: isSitting ? 1 : 0, p: isPraying ? 1 : 0, e: isEating ? 1 : 0, m: isMoving ? 1 : 0, w: isWaving() ? 1 : 0 };
+        o: myLook ? encodeLook(myLook) : '', r: +characterGroup.rotation.y.toFixed(2), s: isSitting ? 1 : 0, p: isPraying ? 1 : 0, e: isEating ? 1 : 0, m: isMoving ? 1 : 0, w: isWaving() ? 1 : 0, kb: racing() ? 1 : 0 };
     }
     const Net = {
       mode: qs.get('net') === 'local' ? 'local' : 'supabase', ready: false, ch: null, peers: new Map(), lastSent: 0, lastKey: '',
@@ -5382,6 +5421,7 @@
         ch.on('broadcast', { event: 'light' }, ({ payload }) => { if (payload) setRoomLight(payload.room, !!payload.on, true); });
         ch.on('broadcast', { event: 'prayer' }, () => PrayerCloud.soon());
         ch.on('broadcast', { event: 'attend' }, ({ payload }) => this.onAttend(payload));
+        ch.on('broadcast', { event: 'race' }, ({ payload }) => onRace(payload));
         ch.subscribe(async (status, err) => {
           if (ch !== this.ch) return;                    // 예전 연결에서 온 소식은 무시
           if (status === 'SUBSCRIBED') { this.ready = true; this.tries = 0; this.subAt = performance.now(); await ch.track(myState()); this.setStatus(true); this.joinFloor(); }
@@ -5436,6 +5476,7 @@
           if (data.t === 'light' && data.p) setRoomLight(data.p.room, !!data.p.on, true);
           if (data.t === 'prayer') PrayerCloud.soon();
           if (data.t === 'attend') this.onAttend(data.p);
+          if (data.t === 'race') onRace(data.p);
         };
         setInterval(() => { const now = performance.now(); seen.forEach((t, id) => { if (now - t > 12000) { seen.delete(id); const p = this.peers.get(id); this.peers.delete(id); if (p) sysLine(`${p.n}님이 나가셨어요`); this.syncPeers(); } }); }, 2000);
         this.setStatus(true);
@@ -5451,10 +5492,10 @@
         if (this.mode !== 'local' && this.floor !== curLevel()) { this.joinFloor(); this.updateMe(); }   // 층 바뀜 → 층 방 옮기고, 큰 방 명단의 층도 고침
         const st = myState(), key = JSON.stringify(st);
         const gap = now - this.lastSent, hi = this.hiAt && now > this.hiAt;
-        if ((key !== this.lastKey && gap > 330) || gap > 5000 || hi) { this.hiAt = 0; this.send('pos', st); this.lastSent = now; this.lastKey = key; }   // 층은 위치 신호에 들어 있음 (접속 정보 다시 등록 안 함)
+        if ((key !== this.lastKey && gap > (racing() ? 150 : 330)) || gap > 5000 || hi) { this.hiAt = 0; this.send('pos', st); this.lastSent = now; this.lastKey = key; }   // 층은 위치 신호에 들어 있음 (접속 정보 다시 등록 안 함)
       },
       onPos(p) { if (!p || !p.id || typeof p.id !== 'string' || p.id === PrayerStore.device()) return; const r = getRemote(p.id, p.n), t0 = r.target, now = performance.now();
-        if (t0 && p.m && t0.lv === p.lv && r.tArr) { const dt = Math.max(0.15, (now - r.tArr) / 1000); r.vel = [(p.x - t0.x) / dt, (p.z - t0.z) / dt]; if (Math.hypot(r.vel[0], r.vel[1]) > 6) r.vel = null; } else r.vel = null;   // 걷는 빠르기 짐작
+        if (t0 && (p.m || p.kb) && t0.lv === p.lv && r.tArr) { const dt = Math.max(p.kb ? 0.1 : 0.15, (now - r.tArr) / 1000); r.vel = [(p.x - t0.x) / dt, (p.z - t0.z) / dt]; if (Math.hypot(r.vel[0], r.vel[1]) > (p.kb ? 30 : 6)) r.vel = null; } else r.vel = null;   // 걷는 빠르기 짐작
         r.tArr = now; r.target = p; if (r.name !== p.n) setRemoteName(r, p.n); const lk = (p.o || '') + '/' + (p.g || 'm'); if (r.lookSrc !== lk) { r.lookSrc = lk; applyLook(r.group, decodeLook(p.o, p.g)); } },   // 옷·머리 꾸미기 (p.o)
       onAttend(p) { if (!p || typeof p.n !== 'string' || p.id === PrayerStore.device()) return; sysLine(`🙋 ${p.n.slice(0, 12)}님이 출석했어요`); const r = remotes.get(p.id); if (r) showBubble(r.group, '🙋 출석했어요!', r); },
       onJump(p) { const r = p && typeof p.id === 'string' && remotes.get(p.id); if (r && !r.jumping) { r.jumping = true; r.jumpV = JUMP_V; r.jumpY = r.jumpY || 0; } },
@@ -5502,9 +5543,12 @@
       if (!g.visible) return;
       if (r.light) updatePrayLight(r.light, !!t.p, time, dt);
       const goal = new THREE.Vector3(t.x, t.y, t.z);
-      if (t.m && r.vel) { const a = Math.min(0.4, (performance.now() - r.tArr) / 1000); goal.x += r.vel[0] * a; goal.z += r.vel[1] * a; }   // 신호 사이(0.33초)엔 걷던 대로 앞질러 그림
+      if ((t.m || t.kb) && r.vel) { const a = Math.min(t.kb ? 0.3 : 0.4, (performance.now() - r.tArr) / 1000); goal.x += r.vel[0] * a; goal.z += r.vel[1] * a; }
+      if (r.kick === undefined) r.kick = g.getObjectByName('kick') || null;
+      if (r.kick) r.kick.visible = !!t.kb;
+      if (t.kb) goal.y += KICK_UP;                          // 킥보드 탄 모습 (발판 위로)   // 신호 사이(0.33초)엔 걷던 대로 앞질러 그림
       g.position.y -= r.jumpY || 0;                       // 지난 화면의 점프 높이를 빼고 따라감
-      if (g.position.distanceTo(goal) > 3) g.position.copy(goal); else g.position.lerp(goal, k);
+      if (g.position.distanceTo(goal) > (t.kb ? 10 : 3)) g.position.copy(goal); else g.position.lerp(goal, k);
       stepJump(r, dt); g.position.y += r.jumpY || 0;
       let dr = t.r - g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); g.rotation.y += dr * k;
       const by = t.s ? SIT_BODY : 0.35 + (t.m ? Math.abs(Math.sin(time * 13)) * 0.04 : 0);
@@ -5517,6 +5561,7 @@
       else { P.la.rotation.set(0, 0, 0.15); P.ra.rotation.set(0, 0, -0.15); }
       if (t.w) P.ra.rotation.set(WAVE.x, 0, WAVE_Z(time));                                // 손 흔들어 인사
       if (t.w && !r.wasW) showBubble(r.group, '👋 안녕하세요!', r); r.wasW = !!t.w;
+      if (t.kb) { P.la.rotation.set(-1.15, 0, 0.12); P.ra.rotation.set(-1.15, 0, -0.12); }   // 킥보드 손잡이 잡기
       let lt = 0, rt = 0, lk = 0, rk = 0;
       if (t.s) { lt = rt = -Math.PI / 2; lk = rk = Math.PI / 2; }
       else if (t.m) { const sw = Math.sin(time * 13) * 0.55; lt = -sw; rt = sw; lk = Math.max(0, Math.sin(time * 13 + 1.2)) * 0.6; rk = Math.max(0, -Math.sin(time * 13 + 1.2)) * 0.6; }
@@ -5833,7 +5878,7 @@
       const diffTime = performance.now() - downTime;
       const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
       if (diffTime > 260 || dist > 6) return;
-      if (dressing || outView || e.target.closest('#outBar') || e.target.closest('#lookPanel') || e.target.closest('#jumpBtn') || e.target.closest('#ui-overlay') || e.target.closest('#uiShow') || e.target.closest('#joy') || e.target.closest('#elevPanel') || e.target.closest('#nameModal') || e.target.closest('#prayerPanel') || e.target.closest('#chatBar') || e.target.closest('#chatOpen') || e.target.closest('#voiceBtn') || e.target.closest('#attendBtn') || e.target.closest('#attendPanel') || e.target.closest('#chatLog button')) return;
+      if (dressing || outView || racing() || e.target.closest('#raceCtl') || e.target.closest('#raceRes') || e.target.closest('#outBar') || e.target.closest('#lookPanel') || e.target.closest('#jumpBtn') || e.target.closest('#ui-overlay') || e.target.closest('#uiShow') || e.target.closest('#joy') || e.target.closest('#elevPanel') || e.target.closest('#nameModal') || e.target.closest('#prayerPanel') || e.target.closest('#chatBar') || e.target.closest('#chatOpen') || e.target.closest('#voiceBtn') || e.target.closest('#attendBtn') || e.target.closest('#attendPanel') || e.target.closest('#chatLog button')) return;
 
       mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -6388,8 +6433,289 @@
       f = Math.abs(f) < 0.25 ? 0 : THREE.MathUtils.clamp(f, -1, 1);    // 손가락이 조금 비뚤어도 똑바로 가게 (가운데 틈을 넓게)
       r = Math.abs(r) < 0.25 ? 0 : THREE.MathUtils.clamp(r, -1, 1);
       if (!f && !r) return null;
-      if (dressing || outView || fly) return null;              // 꾸미는/외관 보는 동안은 제자리
+      if (dressing || outView || fly || racing()) return null;              // 꾸미는/외관 보는 동안은 제자리
       return { f, r };
+    }
+    // ==== 🛴 킥보드 경주 '교회로 가는 길' (사용자 "메타 사옥처럼 … 교회 우측에 모이는 공간 … 먼 도로에서 아이템 장애물 피해 교회로 빨리 도착") ====
+    //  교회 오른쪽 인도의 🛴 칸에 들어가면 참가 → 15초 단위 시계에 맞춘 같은 출발 시각(같이 기다린 분들이 함께 출발).
+    //  오른쪽 길 끝(z -230)에서 출발해 교회 앞 횡단보도까지 약 258m. 저절로 앞으로 가고 좌우만 조종(◀ ▶ · A D · ← →),
+    //  점프(스페이스 · ⤴)로 고깔·통·낮은 울타리·기름을 넘음. 장애물·아이템 자리는 모두에게 같음(고정 씨앗).
+    //  신호: 큰 방 'race' {k: join|leave|fin}. 달리는 모습은 늘 쓰던 위치 신호에 kb:1 (다른 성도님 화면엔 킥보드 탄 모습).
+    const RACE_ZONE = { x0: 0.5, x1: 3.9, z0: -15, z1: -8 };
+    const RL1 = 236, RARC = 4 * Math.PI, RL3 = 9.5, RACE_L = RL1 + RARC + RL3, RACE_HW = 6, RACE_LIMIT = 150000, KICK_UP = 0.12;
+    function raceAt(s) {                                     // 코스 가운데 줄: [x, z, 앞쪽 x, 앞쪽 z]
+      if (s < RL1) return [16, -230 + s, 0, 1];
+      if (s < RL1 + RARC) { const th = (s - RL1) / 8; return [8 + 8 * Math.cos(th), 6 + 8 * Math.sin(th), -Math.sin(th), Math.cos(th)]; }
+      return [8 - (s - RL1 - RARC), 14, -1, 0];
+    }
+    function raceSOf(p) {                                    // 자리 → 코스에서 몇 m 왔는지 (다른 성도님 등수 계산용)
+      if (p.x > 8 && p.z < 6) return p.z + 230;
+      if (p.x > 8) return RL1 + 8 * Math.atan2(p.z - 6, p.x - 8);
+      return RL1 + RARC + (8 - p.x);
+    }
+    function racePt(s, lat) { const [x, z, tx, tz] = raceAt(s); return [x - tz * lat, z + tx * lat, tx, tz]; }   // lat +: 오른쪽
+    var Race = { st: 'idle', ents: new Map(), at: 0, heardAt: 0, s: 0, lat: 0, v: 0, stun: 0, slip: 0, boost: 1, boostUntil: 0, star: 0, fins: [], needExit: false, btn: 0, msgUntil: 0, steer: 0, said: new Map(), myMs: 0, dnf: false, hudAt: 0 };
+    window.__race = Race;
+    function racing() { return !!Race && (Race.st === 'count' || Race.st === 'run'); }   // (Race는 var: 접속 코드가 먼저 불러도 오류 없게)
+    let raceG = null, raceObs = [], raceKick = null, raceY = -0.2;
+    function rTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+    function signTex(lines, bg, fg) {
+      return rTex(512, 256, (x, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(255,255,255,0.7)'; x.lineWidth = 10; x.strokeRect(10, 10, w - 20, h - 20);
+        x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
+        lines.forEach(([t, size, y]) => { x.font = `900 ${size}px sans-serif`; x.fillText(t, w / 2, y); }); });
+    }
+    function makeKick() {                                    // 킥보드: 발판 + 바퀴 둘 + 손잡이 (캐릭터를 KICK_UP만큼 올려 그리니 그만큼 내려 둠)
+      const k = new THREE.Group(); k.name = 'kick'; k.position.y = -KICK_UP;
+      const deckM = new THREE.MeshStandardMaterial({ color: 0x2fb5a8, roughness: 0.5 }), darkM = new THREE.MeshStandardMaterial({ color: 0x23262d, roughness: 0.7 }),
+        metalM = new THREE.MeshStandardMaterial({ color: 0xd0d5dc, metalness: 0.5, roughness: 0.35 }), gripM = new THREE.MeshStandardMaterial({ color: 0xe85d5d, roughness: 0.6 });
+      const add = (geo, m, x, y, z, rx, rz) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); if (rx) o.rotation.x = rx; if (rz) o.rotation.z = rz; k.add(o); return o; };
+      add(new THREE.BoxGeometry(0.2, 0.05, 0.74), deckM, 0, 0.09, 0.02);
+      [-0.32, 0.38].forEach((z) => add(new THREE.CylinderGeometry(0.075, 0.075, 0.05, 14), darkM, 0, 0.075, z, 0, Math.PI / 2));
+      add(new THREE.CylinderGeometry(0.022, 0.022, 0.72, 8), metalM, 0, 0.45, 0.4, -0.1);
+      add(new THREE.CylinderGeometry(0.02, 0.02, 0.46, 8), metalM, 0, 0.8, 0.43, 0, Math.PI / 2);
+      [-0.2, 0.2].forEach((x) => add(new THREE.CylinderGeometry(0.028, 0.028, 0.1, 8), gripM, x, 0.8, 0.43, 0, Math.PI / 2));
+      k.traverse((o) => { if (o.isMesh) { o.raycast = () => {}; o.userData.noCamBlock = true; o.castShadow = true; } });
+      k.visible = false; return k;
+    }
+    function buildRace() {
+      if (!cityGroup) return;
+      const g = cityGroup;
+      if (cars.length) raceY = cars[0].g.position.y;
+      raceKick = makeKick(); characterGroup.add(raceKick);       // 맨 끝에 붙임(다른 성도님 캐릭터도 이걸 복사해 씀)
+      const flat = (m, x0, z0, x1, z1, y0, y1) => { const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); b.userData.pickOnly = true; b.raycast = () => {}; g.add(b); return b; };
+      // 오른쪽 길을 출발점(z -245)까지 더 잇고 양쪽 보도
+      const roadM = new THREE.MeshStandardMaterial({ color: 0x767c81, roughness: 0.95 }), walkM = new THREE.MeshStandardMaterial({ color: 0xcececb, roughness: 0.95 });
+      flat(roadM, 8, -250, 24, -150, -0.3, -0.21); flat(new THREE.MeshStandardMaterial({ color: 0xf9e559, roughness: 0.8 }), 16.9, -250, 17.1, -150, -0.21, -0.19);
+      flat(walkM, 4, -250, 8, -43, -0.2, 0); flat(walkM, 24, -250, 28, -43, -0.2, 0);
+      // 🛴 모이는 칸 (교회 오른쪽 인도): 체크무늬 바닥 + 모서리 고깔 + 안내판 + 세워 둔 킥보드
+      const Z = RACE_ZONE, zw = Z.x1 - Z.x0, zd = Z.z1 - Z.z0;
+      const chk = rTex(256, 512, (x, w, h) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) { x.fillStyle = (i + j) % 2 ? '#2fb5a8' : '#e8fbf8'; x.fillRect(i * 64, j * 64, 64, 64); }
+        x.strokeStyle = '#f3c94a'; x.lineWidth = 14; x.strokeRect(7, 7, w - 14, h - 14); });
+      const pad = new THREE.Mesh(new THREE.PlaneGeometry(zw, zd), new THREE.MeshStandardMaterial({ map: chk, roughness: 0.8, transparent: true, opacity: 0.85, polygonOffset: true, polygonOffsetFactor: -2 }));
+      pad.rotation.x = -Math.PI / 2; pad.position.set((Z.x0 + Z.x1) / 2, 0.025, (Z.z0 + Z.z1) / 2); pad.userData.pickOnly = true; pad.raycast = () => {}; g.add(pad);
+      const coneGeo = new THREE.ConeGeometry(0.2, 0.55, 12), coneM = new THREE.MeshStandardMaterial({ color: 0xff7a1a, roughness: 0.6 });
+      [[Z.x0, Z.z0], [Z.x1, Z.z0], [Z.x0, Z.z1], [Z.x1, Z.z1]].forEach(([x, z]) => { const c = new THREE.Mesh(coneGeo, coneM); c.position.set(x, 0.27, z); c.userData.pickOnly = true; c.raycast = () => {}; g.add(c); });
+      const st = signTex([['🛴 교회로 가는 길', 62, 92], ['이 칸에 들어오면 경주 참가!', 34, 170], ['같이 기다린 분들과 함께 출발', 26, 214]], '#1f3a5f', '#fff');
+      const board = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshStandardMaterial({ map: st, emissive: 0xffffff, emissiveMap: st, emissiveIntensity: 0.25, roughness: 0.6 }));
+      board.position.set((Z.x0 + Z.x1) / 2, 2.0, Z.z0 - 0.4); board.userData.pickOnly = true; board.raycast = () => {}; g.add(board); cityNight.push(board.material);
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshStandardMaterial({ color: 0x1f3a5f })); back.rotation.y = Math.PI; back.position.copy(board.position); back.position.z -= 0.01; back.raycast = () => {}; back.userData.pickOnly = true; g.add(back);
+      const postM = new THREE.MeshStandardMaterial({ color: 0x5b6470, roughness: 0.6 });
+      [-1.1, 1.1].forEach((dx) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.7, 8), postM); p.position.set(board.position.x + dx, 1.35, board.position.z - 0.05); p.raycast = () => {}; p.userData.pickOnly = true; g.add(p); });
+      [0.4, 0.0, -0.4].forEach((dx, i) => { const k = makeKick(); k.visible = true; k.position.set(Z.x1 - 0.35, 0, Z.z0 + 1.2 + i * 0.7); k.rotation.y = Math.PI / 2 + 0.2; k.rotation.z = 0.12; k.children.forEach((o) => { o.userData.pickOnly = true; }); g.add(k); });
+      // ---- 코스 (경주할 때만 보임) ----
+      raceG = new THREE.Group(); raceG.name = 'RACE'; raceG.visible = false; scene.add(raceG);
+      const rnd = (() => { let a = 777; return () => ((a = (a * 1664525 + 1013904223) >>> 0) / 4294967296); })();
+      const M = {
+        cone: coneM, barrel: new THREE.MeshStandardMaterial({ color: 0x2f6fb5, roughness: 0.5 }),
+        fence: new THREE.MeshStandardMaterial({ map: rTex(256, 64, (x) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#fff' : '#e23b3b'; x.beginPath(); x.moveTo(i * 32 - 16, 64); x.lineTo(i * 32 + 16, 0); x.lineTo(i * 32 + 48, 0); x.lineTo(i * 32 + 16, 64); x.fill(); } }), roughness: 0.6 }),
+        oil: new THREE.MeshStandardMaterial({ color: 0x15151c, roughness: 0.15, metalness: 0.3, transparent: true, opacity: 0.92 }),
+        item: new THREE.MeshStandardMaterial({ map: rTex(128, 128, (x) => { const gr = x.createLinearGradient(0, 0, 128, 128); ['#ff5f6d', '#ffc371', '#5ee7a0', '#4facfe', '#b06ab3'].forEach((c, i) => gr.addColorStop(i / 4, c)); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+          x.strokeStyle = '#fff'; x.lineWidth = 10; x.strokeRect(5, 5, 118, 118); x.fillStyle = '#fff'; x.font = '900 86px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', 64, 70); }), emissive: 0xffffff, emissiveIntensity: 0.35, transparent: true, opacity: 0.92, roughness: 0.3 }),
+        pad: new THREE.MeshStandardMaterial({ map: rTex(128, 192, (x) => { x.fillStyle = '#0b4f6c'; x.fillRect(0, 0, 128, 192); x.fillStyle = '#5ef0ff'; for (let i = 0; i < 3; i++) { const y = 150 - i * 55; x.beginPath(); x.moveTo(20, y); x.lineTo(64, y - 40); x.lineTo(108, y); x.lineTo(90, y); x.lineTo(64, y - 22); x.lineTo(38, y); x.fill(); } }), emissive: 0x5ef0ff, emissiveIntensity: 0.6, roughness: 0.4 }),
+      };
+      const G = { cone: new THREE.ConeGeometry(0.26, 0.62, 12), barrel: new THREE.CylinderGeometry(0.38, 0.38, 0.85, 14), fence: new THREE.BoxGeometry(3, 0.5, 0.2), oil: new THREE.CircleGeometry(1.25, 20), item: new THREE.BoxGeometry(0.75, 0.75, 0.75), pad: new THREE.PlaneGeometry(2, 3) };
+      const W = { cone: 0.3, barrel: 0.45, fence: 1.5, oil: 1.15, item: 0.55, pad: 1.0 }, H = { cone: 0.31, barrel: 0.43, fence: 0.45, oil: 0.03, item: 0.75, pad: 0.03 };
+      const add = (k, s, lat) => {
+        lat = THREE.MathUtils.clamp(lat, -RACE_HW + W[k] * 0.6, RACE_HW - W[k] * 0.6);
+        const [x, z, tx, tz] = racePt(s, lat), m = new THREE.Mesh(G[k], M[k]);
+        m.position.set(x, raceY + H[k], z); m.rotation.y = Math.atan2(tx, tz);
+        if (k === 'oil' || k === 'pad') { m.rotation.set(-Math.PI / 2, 0, Math.atan2(tx, tz) + Math.PI); }
+        m.raycast = () => {}; m.userData.noCamBlock = true; raceG.add(m); raceObs.push({ k, s, lat, w: W[k], m, on: true, back: 0, y0: m.position.y });
+      };
+      for (let i = 0, s = 24; s < 226; i++, s += 9) {
+        const p = i % 6, j = (rnd() - 0.5) * 2;
+        if (p === 0) [-3.2, 0, 3.2].forEach((l) => add('cone', s, l + j * 0.8));
+        if (p === 1) [-4, 0, 4].forEach((l) => add('item', s, l));
+        if (p === 2) { add('fence', s, -3 + j); add('barrel', s, 3 + j); }
+        if (p === 3) { add('oil', s, j * 2); add('cone', s, -4.8); add('cone', s, 4.8); }
+        if (p === 4) { add('pad', s, j * 3.5); add('barrel', s + 4.5, -j * 3); }
+        if (p === 5) { add('fence', s, 3.2 - j); add('barrel', s, -2.2); add('cone', s, -5.2); }
+      }
+      add('pad', RL1 + RARC + 2, 0);
+      // 출발 문 · 도착 문 · 남은 거리 팻말
+      const arch = (s, tex, col) => {
+        const [x, z, tx, tz] = raceAt(s), a = new THREE.Group(); a.position.set(x, raceY, z); a.rotation.y = Math.atan2(tx, tz) + Math.PI; raceG.add(a);
+        const pm = new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 });
+        [-7, 7].forEach((l) => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.45, 5.2, 0.45), pm); p.position.set(l, 2.6, 0); a.add(p); });
+        const b = new THREE.Mesh(new THREE.PlaneGeometry(14.4, 1.8), new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.35, side: THREE.DoubleSide })); b.position.y = 4.6; a.add(b);
+        a.traverse((o) => { if (o.isMesh) { o.raycast = () => {}; o.userData.noCamBlock = true; } });
+      };
+      const banner = (t, bg) => rTex(1024, 128, (x, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '900 74px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, w / 2, h / 2 + 4); });
+      arch(10, banner('🛴 출발! 교회로 가는 길', '#1f3a5f'), 0x1f3a5f);
+      arch(RACE_L - 1, banner('⛪ 도착! 물댄동산교회', '#8a6a42'), 0xd4b06c);
+      [200, 150, 100, 50].forEach((left) => {
+        const [x, z, tx, tz] = racePt(RACE_L - left, RACE_HW + 1.6), t = signTex([['⛪ 교회까지', 54, 90], [left + 'm', 96, 180]], '#2f7d4f', '#fff');
+        const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.1), new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.3 }));
+        sg.position.set(x, raceY + 2.2, z); sg.rotation.y = Math.atan2(tx, tz) + Math.PI; sg.raycast = () => {}; raceG.add(sg);
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.7, 8), postM); p.position.set(x, raceY + 0.85, z); p.raycast = () => {}; raceG.add(p);
+      });
+    }
+    // ---- 참가 · 출발 · 끝 ----
+    function raceName() { return (loadName() || '성도').slice(0, 12); }
+    function raceInZone(p) { return p.x > RACE_ZONE.x0 && p.x < RACE_ZONE.x1 && p.z > RACE_ZONE.z0 && p.z < RACE_ZONE.z1; }
+    function raceJoin() {
+      const now = Date.now(), id = PrayerStore.device();
+      let at = Math.ceil((now + 8000) / 15000) * 15000;
+      if (Race.heardAt > now + 3500 && Race.heardAt <= at) at = Race.heardAt;      // 먼저 기다리는 분이 있으면 그 출발 시각에 맞춤
+      Object.assign(Race, { st: 'lobby', ents: new Map([[id, raceName()]]), at, fins: [], dnf: false });
+      Net.send('race', { k: 'join', id, n: raceName(), at });
+      sysLine('🛴 킥보드 경주 참가! 칸 안에서 기다리면 출발해요 (칸 밖으로 나가면 취소)');
+      raceHud(true);
+    }
+    function raceLeave() {
+      Race.st = 'idle'; Net.send('race', { k: 'leave', id: PrayerStore.device() }); raceHud(true);
+    }
+    function onRace(p) {
+      if (!p || typeof p.id !== 'string' || p.id === PrayerStore.device() || !/^(join|leave|fin)$/.test(p.k)) return;
+      const now = Date.now(), n = String(p.n || '성도').slice(0, 12), at = +p.at || 0;
+      if (p.k === 'join') {
+        if (at > now) Race.heardAt = Race.heardAt > now ? Math.min(Race.heardAt, at) : at;
+        if (Race.st === 'lobby') {
+          const isNew = !Race.ents.has(p.id); Race.ents.set(p.id, n);
+          if (at > now + 2500 && at < Race.at) Race.at = at;                         // 더 이른 출발 시각으로 맞춤
+          if (isNew) { sysLine(`🛴 ${n}님도 경주에 참가했어요`); Net.send('race', { k: 'join', id: PrayerStore.device(), n: raceName(), at: Race.at }); }
+        } else if (Race.st === 'idle' && (!Race.said.get(p.id) || now - Race.said.get(p.id) > 30000)) {
+          Race.said.set(p.id, now); sysLine(`🛴 ${n}님이 킥보드 경주를 기다려요 — 교회 오른쪽 🛴 칸으로 오면 같이 달려요`);
+        }
+      } else if (p.k === 'leave') { if (Race.st === 'lobby') Race.ents.delete(p.id); }
+      else if (p.k === 'fin') {
+        const ms = +p.ms || 0; if (!(ms > 0 && ms < RACE_LIMIT + 5000)) return;
+        if ((Race.st === 'run' || Race.st === 'done' || Race.st === 'count') && at === Race.at) { if (!Race.fins.some((f) => f.id === p.id)) Race.fins.push({ id: p.id, n, ms }); Race.ents.set(p.id, n); if (Race.st === 'done') raceResult(); }
+        else sysLine(`🏁 ${n}님 킥보드로 교회 도착! ${(ms / 1000).toFixed(1)}초`);
+      }
+    }
+    function carsShow(on) { cars.forEach((c) => { c.g.visible = on; }); }
+    function raceCount() {
+      const ids = [...Race.ents.keys()].sort(), i = ids.indexOf(PrayerStore.device()), n = ids.length;
+      if (isSitting) standUp();
+      isMoving = false; walkPath = []; pendingSeat = null; isPraying = false; isEating = false; keyDriving = false;
+      Object.assign(Race, { st: 'count', s: 0, lat: n > 1 ? -4.5 + 9 * i / (n - 1) : 0, v: 0, stun: 0, slip: 0, boostUntil: 0, star: 0, btn: 0 });
+      raceObs.forEach((o) => { o.on = true; o.m.visible = true; o.back = 0; o.m.position.y = o.y0; });
+      document.body.classList.add('racing'); showEl(elevPanel, false);
+      raceG.visible = true; carsShow(false); raceKick.visible = true; shadowDirty = true;
+      racePlace(0); raceCam(true); raceHud(true);
+    }
+    function racePlace(dt) {
+      const [x, z, tx, tz] = racePt(Race.s, Race.lat), p = characterGroup.position;
+      p.set(x, raceY, z); targetPos.copy(p); lastCharPos.copy(p);
+      const want = Math.atan2(tx, tz) - Race.steer * 0.3;
+      let d = want - characterGroup.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+      characterGroup.rotation.y += dt ? d * Math.min(1, dt * 10) : d;
+    }
+    function raceCam(snap) {
+      const p = characterGroup.position, [, , tx, tz] = raceAt(Race.s + 2), k = snap ? 1 : 1 - Math.exp(-6 * Math.min(frameDt || 0.016, 0.1));
+      camera.position.lerp(new THREE.Vector3(p.x - tx * 5.4, p.y + 2.5, p.z - tz * 5.4), k);
+      controls.target.lerp(new THREE.Vector3(p.x + tx * 5, p.y + 0.9, p.z + tz * 5), k);
+      camera.lookAt(controls.target);
+    }
+    function raceSay(t, ms) { const b = document.getElementById('raceBig'); b.textContent = t; b.className = 'sm'; b.hidden = false; Race.msgUntil = performance.now() + (ms || 1300); }
+    function raceItem() {
+      const r = Math.random(), now = performance.now();
+      if (r < 0.4) { Race.boost = 1.6; Race.boostUntil = now + 3000; raceSay('🍄 버섯! 빨라져요'); }
+      else if (r < 0.7) { Race.boost = 2.2; Race.boostUntil = now + 2000; raceSay('🚀 로켓! 휘익~'); }
+      else { Race.star = now + 4000; raceSay('⭐ 별! 4초 동안 안 넘어져요'); }
+    }
+    function raceHit(o, now) {
+      if (o.k === 'item') { o.on = false; o.m.visible = false; o.back = now + 4000; raceItem(); return; }
+      if (o.k === 'pad') { Race.boost = Math.max(Race.boostUntil > now ? Race.boost : 1, 1.8); Race.boostUntil = Math.max(Race.boostUntil, now + 1500); raceSay('⚡ 휙!', 800); return; }
+      if (jumpY > (o.k === 'oil' ? 0.05 : 0.2)) return;                          // 점프로 넘음
+      if (Race.star > now) { if (o.k !== 'oil') { o.on = false; o.m.visible = false; o.back = now + 3000; raceSay('⭐ 펑!', 700); } return; }
+      if (o.k === 'oil') { Race.slip = now + 1200; Race.v *= 0.7; raceSay('🛢️ 미끌미끌!'); return; }
+      Race.v = 1; Race.stun = 0.9; raceSay('쿵! 💫 (⤴ 점프로 넘어요)', 1100); showBubble(characterGroup, '쿵! 💫');
+    }
+    function raceRun(dt) {
+      const now = performance.now();
+      let steer = Race.btn;
+      if (keys.KeyD || keys.ArrowRight) steer += 1;
+      if (keys.KeyA || keys.ArrowLeft) steer -= 1;
+      steer = THREE.MathUtils.clamp(steer + joy.x, -1, 1);
+      if (Race.slip > now) steer = steer * 0.4 + Math.sin(now / 110) * 0.8;
+      Race.steer += (steer - Race.steer) * Math.min(1, dt * 12);
+      const mul = Math.max(Race.boostUntil > now ? Race.boost : 1, Race.star > now ? 1.3 : 1);
+      if (Race.stun > 0) Race.stun -= dt;
+      const want = Race.stun > 0 ? 0.6 : 10 * mul;
+      Race.v += THREE.MathUtils.clamp(want - Race.v, -14 * dt, 6 * dt);
+      Race.lat = THREE.MathUtils.clamp(Race.lat + Race.steer * 6.5 * dt, -RACE_HW, RACE_HW);
+      const prev = Race.s; Race.s += Race.v * dt;
+      for (const o of raceObs) {
+        if (!o.on) { if (o.back && now > o.back) { o.on = true; o.m.visible = true; o.back = 0; } continue; }
+        if (o.k === 'item') { o.m.rotation.y += dt * 1.8; o.m.position.y = o.y0 + Math.sin(now / 300 + o.s) * 0.12; }
+        if (prev < o.s + 0.35 && Race.s >= o.s - 0.35 && Math.abs(Race.lat - o.lat) < o.w + 0.28) raceHit(o, now);
+      }
+      racePlace(dt);
+      if (Race.s >= RACE_L) raceEnd(false);
+      else if (Date.now() - Race.at > RACE_LIMIT) raceEnd(true);
+    }
+    function raceRank() {
+      let ahead = Race.fins.filter((f) => f.id !== PrayerStore.device()).length, n = 1;
+      remotes.forEach((r, id) => { if (!r.target || !r.target.kb || !Race.ents.has(id)) return; n++; if (!Race.fins.some((f) => f.id === id) && raceSOf(r.group.position) > Race.s) ahead++; });
+      return [ahead + 1, Math.max(n, Race.ents.size)];
+    }
+    function raceHud(force) {
+      const now = performance.now(); if (!force && now - Race.hudAt < 120) return; Race.hudAt = now;
+      const hud = document.getElementById('raceHud'), big = document.getElementById('raceBig');
+      if (Race.st === 'lobby') {
+        const sec = Math.max(0, Math.ceil((Race.at - Date.now()) / 1000));
+        hud.innerHTML = `🛴 교회로 가는 길 · 출발까지 <b>${sec}초</b> · ${Race.ents.size}명 참가<small>칸 밖으로 나가면 취소돼요</small>`; hud.hidden = false;
+      } else if (Race.st === 'count') {
+        const left = Math.ceil((Race.at - Date.now()) / 1000);
+        hud.innerHTML = `🛴 ${Race.ents.size}명 출발 준비<small>◀ ▶ 로 피하고 ⤴ 로 점프 · 버섯·로켓·별 상자를 먹으면 빨라져요</small>`; hud.hidden = false;
+        big.textContent = left > 0 ? String(left) : '출발!'; big.className = ''; big.hidden = false;
+      } else if (Race.st === 'run') {
+        const t = (Date.now() - Race.at) / 1000, [rk, n] = raceRank(), left = Math.max(0, Math.ceil(RACE_L - Race.s)), fx = [];
+        if (Race.boostUntil > now) fx.push(Race.boost >= 2 ? '🚀' : Race.boost >= 1.7 ? '⚡' : '🍄'); if (Race.star > now) fx.push('⭐');
+        hud.innerHTML = `⏱ ${t.toFixed(1)}초 · ⛪ 교회까지 <b>${left}m</b>${n > 1 ? ` · <b>${rk}등</b>/${n}` : ''} ${fx.join('')}<small>${matchMedia('(pointer: coarse)').matches ? '◀ ▶ 피하기 · ⤴ 점프' : '← → (A D) 피하기 · 스페이스 점프'}</small>`; hud.hidden = false;
+        if (big.className === '' && Date.now() - Race.at > 900) big.hidden = true;
+        if (big.className === 'sm' && now > Race.msgUntil) big.hidden = true;
+      } else { hud.hidden = true; big.hidden = true; }
+    }
+    function raceOut(where) {
+      document.body.classList.remove('racing'); raceG.visible = false; carsShow(true); raceKick.visible = false; Race.btn = 0; Race.steer = 0;
+      document.querySelectorAll('#raceCtl button').forEach((b) => b.classList.remove('on'));
+      const p = characterGroup.position;
+      if (where === 'church') { p.set(-1.5, currentFloorY, 7.5); characterGroup.rotation.y = Math.PI; }      // 처음 들어올 때와 같은 자리(횡단보도), 교회를 바라봄
+      else { p.set((RACE_ZONE.x0 + RACE_ZONE.x1) / 2, currentFloorY, RACE_ZONE.z1 - 1.5); characterGroup.rotation.y = 0; }
+      targetPos.copy(p); isMoving = false; walkPath = []; eyeCam(); shadowDirty = true; raceHud(true);
+    }
+    function raceEnd(dnf) {
+      const ms = Date.now() - Race.at, me = PrayerStore.device();
+      Race.st = 'done'; Race.dnf = dnf; Race.myMs = ms;
+      if (!dnf) { Race.fins.push({ id: me, n: raceName(), ms }); Net.send('race', { k: 'fin', id: me, n: raceName(), at: Race.at, ms }); showBubble(characterGroup, `🏁 도착! ${(ms / 1000).toFixed(1)}초`); }
+      raceOut('church'); raceResult();
+    }
+    function raceQuit() { if (!racing()) return; Net.send('race', { k: 'leave', id: PrayerStore.device() }); Race.st = 'idle'; Race.needExit = true; raceOut('lobby'); sysLine('🛴 경주를 그만했어요. 칸에 다시 들어가면 또 할 수 있어요'); }
+    function raceResult() {
+      const el = document.getElementById('raceRes'), me = PrayerStore.device(), fins = [...Race.fins].sort((a, b) => a.ms - b.ms), medal = ['🥇', '🥈', '🥉'];
+      const myRank = fins.findIndex((f) => f.id === me) + 1;
+      document.getElementById('raceResTitle').textContent = Race.dnf ? '⏰ 시간이 다 됐어요' : '🏁 교회 도착!';
+      document.getElementById('raceResMe').innerHTML = Race.dnf ? '다음엔 꼭 교회까지 가 봐요!' : `내 기록 <b>${(Race.myMs / 1000).toFixed(1)}초</b>${Race.ents.size > 1 ? ` · ${medal[myRank - 1] || ''} <b>${myRank}등</b>` : ''}`;
+      const rows = fins.map((f, i) => `<li class="${f.id === me ? 'me' : ''}"><span>${medal[i] || (i + 1) + '.'}</span><span>${f.n.replace(/[<>&]/g, '')}</span><span>${(f.ms / 1000).toFixed(1)}초</span></li>`);
+      Race.ents.forEach((n, id) => { if (!fins.some((f) => f.id === id)) rows.push(`<li class="${id === me ? 'me' : ''}"><span>·</span><span>${n.replace(/[<>&]/g, '')}</span><span>${id === me ? '못 옴' : '달리는 중…'}</span></li>`); });
+      document.getElementById('raceResList').innerHTML = rows.join('');
+      el.hidden = false;
+    }
+    document.getElementById('raceAgain').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('raceRes').hidden = true; Race.st = 'idle'; Race.needExit = false; raceOut('lobby');
+      characterGroup.position.z = (RACE_ZONE.z0 + RACE_ZONE.z1) / 2; targetPos.copy(characterGroup.position); eyeCam(); });
+    document.getElementById('raceClose').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('raceRes').hidden = true; Race.st = 'idle'; Race.needExit = true; });
+    document.getElementById('raceQuit').addEventListener('click', (e) => { e.stopPropagation(); raceQuit(); });
+    document.querySelectorAll('#raceCtl [data-steer]').forEach((b) => {
+      const v = +b.dataset.steer, off = (e) => { if (Race.btn === v) Race.btn = 0; b.classList.remove('on'); };
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch (er) {} Race.btn = v; b.classList.add('on'); });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => b.addEventListener(t, off));
+    });
+    { const j = document.getElementById('raceJump'); j.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); jump(); }); }
+    function raceTick(dt) {
+      if (!raceG) return;
+      const now = Date.now();
+      if (Race.st === 'idle' || Race.st === 'lobby') {
+        const inZ = raceInZone(characterGroup.position), ok = inZ && curLevel() === 'F1' && !dressing && !outView && !fly && !riding;
+        if (!inZ) Race.needExit = false;
+        if (Race.st === 'idle' && ok && !Race.needExit) raceJoin();
+        else if (Race.st === 'lobby' && !ok) { raceLeave(); sysLine('🛴 칸 밖으로 나가서 경주 참가가 취소됐어요'); }
+        else if (Race.st === 'lobby' && now >= Race.at - 3000) raceCount();
+      } else if (Race.st === 'count') { racePlace(0); if (now >= Race.at) Race.st = 'run'; }
+      else if (Race.st === 'run') raceRun(Math.min(dt, 0.05));
+      if (Race.st !== 'idle') raceHud();
     }
     const clock = new THREE.Clock();
 
@@ -6498,6 +6824,8 @@
       }
 
       if (isWaving()) rightArmGroup.rotation.set(WAVE.x, 0, WAVE_Z(time));   // 손 흔들어 인사: 오른팔을 머리 옆으로 들고 좌우로
+      raceTick(frameDt);
+      if (racing()) { leftArmGroup.rotation.set(-1.15, 0, 0.12); rightArmGroup.rotation.set(-1.15, 0, -0.12); }   // 킥보드 손잡이 잡기
       poseLimbs(isMoving ? time * 13 : null);
       {   // 눈: 기도 중엔 감고, 평소엔 3.5초마다 한 번 깜빡임
         const blink = (time % 3.5) < 0.12;
@@ -6519,10 +6847,10 @@
       if (isMoving) walkedSinceRide = true;
       wasNearEl = nearEl;
       if (pendingRide && !isMoving) { if (nearEl) ride(pendingRide); else pendingRide = null; }
-      if (fly) stepFly(frameDt); else if (dressing) dressCam(time); else if (!outView && viewMode === 'eye') followEye();
+      if (racing()) raceCam(); else if (fly) stepFly(frameDt); else if (dressing) dressCam(time); else if (!outView && viewMode === 'eye') followEye();
       camBeforeUpdate();
-      if (!fly) controls.update();
-      if (!outView && !fly) camAfterUpdate();                      // 외관 볼 땐 벽 투명·천장 아래로 당기기 안 함
+      if (!fly && !racing()) controls.update();
+      if (!outView && !fly && !racing()) camAfterUpdate();                      // 외관 볼 땐 벽 투명·천장 아래로 당기기 안 함
       levelLabels.forEach(l => { if (l.visible) l.material.opacity = THREE.MathUtils.clamp((l.position.distanceTo(camera.position) - 2.5) / 2.5, 0, 1); }); // 너무 가까운 이름표는 흐리게
       { const cr = camera.position.y < -1.0; if (ceilingRig.visible !== cr) { ceilingRig.visible = cr; shadowDirty = true; } } // 천장 위에서 내려다보면 조명 줄이 객석을 가리므로 숨김
       updatePrayLight(myPrayLight, isPraying, time, frameDt);
@@ -6531,9 +6859,10 @@
       fadeBubbles(); tickCity(time); tickCars(frameDt);
       tickShadow(performance.now());
       { const o = { jumping, jumpV, jumpY }; stepJump(o, frameDt); jumping = o.jumping; jumpV = o.jumpV; jumpY = o.jumpY; }
-      characterGroup.position.y += jumpY;                 // 그릴 때만 위로 (카메라·바닥 계산은 그대로)
+      const liftY = jumpY + (racing() ? KICK_UP : 0);
+      characterGroup.position.y += liftY;                 // 그릴 때만 위로 (카메라·바닥 계산은 그대로)
       renderer.render(scene, camera);
-      characterGroup.position.y -= jumpY;
+      characterGroup.position.y -= liftY;
     }
 
     animate();

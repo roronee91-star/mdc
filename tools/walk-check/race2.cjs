@@ -1,0 +1,30 @@
+// 🛴 두 사람 경주 (연습 모드 BroadcastChannel): 같은 출발 시각 · 서로 킥보드 탄 모습 · 결과에 두 사람
+const { chromium } = require('playwright');
+(async () => {
+  const out = process.argv[2];
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 900, height: 620 } });
+  const open = async (name, dev) => { const p = await ctx.newPage(); p.on('pageerror', (e) => console.log(name, 'PAGEERROR', e.message));
+    await p.addInitScript(([n, d]) => { localStorage.setItem('mdc_name', n); localStorage.setItem('mdc_gender', 'm'); localStorage.setItem('mdc_bgm_off', '1'); localStorage.setItem('mdc_device', d); }, [name, dev]);
+    await p.goto('http://127.0.0.1:8008/index.html?net=local&time=day', { waitUntil: 'domcontentloaded', timeout: 120000 });
+    await p.waitForFunction(() => window.__dbg && window.__dbg.furn, null, { timeout: 400000, polling: 2000 }); return p; };
+  const A = await open('철수', 'devA'), B = await open('영희', 'devB');
+  await A.evaluate(() => window.__dbg.character.position.set(2.2, 0, -11.5)); await A.waitForTimeout(3000);
+  await B.evaluate(() => window.__dbg.character.position.set(2.8, 0, -10)); await B.waitForTimeout(1500);
+  const st = async () => [await A.evaluate(() => [window.__race.st, window.__race.at, window.__race.ents.size]), await B.evaluate(() => [window.__race.st, window.__race.at, window.__race.ents.size])];
+  console.log('둘 다 칸 안:', JSON.stringify(await st()));
+  await A.waitForFunction(() => window.__race.st === 'run', null, { timeout: 30000, polling: 100 });
+  await B.waitForFunction(() => window.__race.st === 'run', null, { timeout: 5000, polling: 100 });
+  console.log('출발 자리(lat):', await A.evaluate(() => window.__race.lat), await B.evaluate(() => window.__race.lat));
+  await A.waitForTimeout(6000);
+  const seen = await A.evaluate(() => { const r = [...window.__remotes.values()][0]; return r && [r.target.kb, r.kick && r.kick.visible, r.group.visible, +r.group.position.distanceTo(window.__dbg.character.position).toFixed(1)]; });
+  console.log('철수 화면의 영희: kb, 킥보드 보임, 보임, 거리 =', JSON.stringify(seen), '| 철수 등수 표시:', await A.textContent('#raceHud'));
+  await A.screenshot({ path: `${out}/race-two.png` });
+  await B.evaluate(() => { window.__race.s = 235; }); await A.evaluate(() => { window.__race.s = 200; });
+  await B.waitForFunction(() => window.__race.st === 'done', null, { timeout: 20000, polling: 200 });
+  await A.waitForFunction(() => window.__race.st === 'done', null, { timeout: 30000, polling: 200 }); await A.waitForTimeout(800);
+  console.log('철수 결과:', (await A.textContent('#raceRes')).replace(/\s+/g, ' '));
+  console.log('영희 결과:', (await B.textContent('#raceRes')).replace(/\s+/g, ' '));
+  await B.screenshot({ path: `${out}/race-two-result.png` });
+  await b.close();
+})();
