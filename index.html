@@ -531,7 +531,7 @@
         <button class="action-btn" id="btnLight" hidden>💡 불 켜기</button>
         <button class="action-btn" id="btnWave" hidden>👋 인사하기</button>
         <button class="action-btn" id="btnSit" hidden>🪑 앉기</button>
-        <button class="action-btn" id="btnActionPew">🪑 의자 착석</button>
+        <button class="action-btn" id="btnActionPew" hidden>🪑 의자 착석</button>
         <button class="action-btn" id="btnActionPray">🙏 기도</button>
         <button class="action-btn" id="btnActionEat">🍚 밥먹기</button>
         <button class="action-btn" id="btnActionGroup">💬 소그룹실</button>
@@ -4712,8 +4712,9 @@
         level: 'B1',
         // 출입문 바로 안쪽, 중앙 통로와 대각선 강단이 한눈에 보이는 최적 좌표
         // 엘리베이터에서 내려 맨 뒷줄 뒤에서 강단을 바라봄
-        charPos: new THREE.Vector3(-0.93, -6.6, -3.1),
-        charRot: Math.atan2(-13.0 + 0.93, -17.5 + 3.1),
+        // 12-13: 가운데 통로 입구로 옮김 (예전 자리 -0.93은 통로에서 4m 옆이라 조이스틱 '앞으로'를 누르면 바로 장의자에 막혔음)
+        charPos: new THREE.Vector3(-4.8, -6.6, -3.3),
+        charRot: -153 * Math.PI / 180,                 // 가운데 통로를 따라 강단 쪽
         // 후면에서 전체 예배당을 내려다보는 웅장한 디오라마 시야각
         // 위에서 비스듬히 내려다보는 시점 (본당 밖 건물은 숨김)
         camPos: new THREE.Vector3(-3.5, 9.5, 8.5),
@@ -4927,7 +4928,7 @@
     }
     function updateActions() {
       const lv = curLevel();
-      showEl(document.getElementById('btnActionPew'), lv === 'B1');
+      showEl(document.getElementById('btnActionPew'), false);   // 12-13 사용자 "의자 착석 빼, 의자 근처에 가면 다 앉기로" → 🪑 앉기 단추 하나로
       showEl(document.getElementById('btnActionPray'), lv === 'B1' || lv === 'F2' || lv === 'F4');
       showEl(document.getElementById('btnActionEat'), lv === 'F3');
       showEl(document.getElementById('btnActionGroup'), lv === 'F3');
@@ -6376,14 +6377,48 @@
       }
       return false;
     }
+    window.__dbg.nav = () => nav && { x0: nav.x0, z0: nav.z0, S: nav.S, W: nav.W, H: nav.H, b: Array.from(nav.blocked) };
+    window.__dbg.walkWhy = (a) => {                       // 검사용: 지금 자리에서 a(라디안) 쪽으로 왜 못 가는지
+      const pos = characterGroup.position.clone(), d = new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), step = 0.06, perp = new THREE.Vector3(-d.z, 0, d.x), hits = [];
+      for (const h of [0.25, 0.45, 0.65]) for (const l of [-0.17, 0, 0.17]) { walkRay.set(new THREE.Vector3(pos.x + perp.x * l, pos.y + h, pos.z + perp.z * l), d); walkRay.near = 0; walkRay.far = step + BODY_R;
+        walkRay.intersectObjects(walkBlockers, false).forEach((x) => hits.push((x.object.name || x.object.parent.name) + '@' + x.distance.toFixed(2))); }
+      return { navAhead: navBlockedAt(pos.x + d.x * 0.12, pos.z + d.z * 0.12), navHere: navBlockedAt(pos.x, pos.z), hits: [...new Set(hits)] };
+    };
+    // 조이스틱 '앞으로'가 의자·벽에 막혔을 때: 보는 쪽 3.5m 앞까지 길을 찾아 첫 꺾이는 점으로 몸을 돌려 걸어감 (0.7초마다 다시 찾음)
+    //   본당 장의자 사이처럼 좁고 비스듬한 곳에서 '앞으로'만 누르고 있어도 의자를 돌아서 감. 너무 멀리 돌아가는 길(6m 넘게)은 안 씀
+    let assist = null;
+    window.__dbg.assist = () => assist && { n: assist.pts.length, p0: assist.pts[0] && [assist.pts[0].x, assist.pts[0].z] };
+    function assistMove(pos, step) {
+      const now = performance.now(), ry = characterGroup.rotation.y, f = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
+      if (!assist || now > assist.until) {                   // 보는 쪽 3m 앞(못 가면 15°씩 옆으로 틀어 60°까지)에 빈 곳을 찾아 짧은 길이 있으면 그리로
+        assist = { pts: [], until: now + 700 };
+        for (const k of [0, 15, -15, 30, -30, 45, -45, 60, -60]) {
+          const a = ry + k * Math.PI / 180, to = pos.clone().add(new THREE.Vector3(Math.sin(a) * 3, 0, Math.cos(a) * 3));
+          if (navBlockedAt(to.x, to.z)) continue;
+          const path = findPath(pos, to); if (!path) continue;
+          let L = 0, q = pos; path.forEach((v) => { L += Math.hypot(v.x - q.x, v.z - q.z); q = v; });
+          if (L < 4.5) { assist.pts = path; break; }
+        }
+      }
+      while (assist.pts.length && Math.hypot(assist.pts[0].x - pos.x, assist.pts[0].z - pos.z) < 0.15) assist.pts.shift();
+      if (!assist.pts.length) return false;
+      const t = assist.pts[0], d = new THREE.Vector3(t.x - pos.x, 0, t.z - pos.z), L = d.length(); d.normalize();
+      if (d.dot(f) < -0.3 && L > 0.9) return false;          // 크게 뒤로 돌아가는 길은 안 씀 (의자 끝을 돌아 통로로 들어가는 짧은 비킴은 됨)
+      if (!tryMove(pos, d, Math.min(step, L))) { assist = null; return false; }
+      let dr = Math.atan2(d.x, d.z) - ry; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); characterGroup.rotation.y += dr * 0.15;   // 가는 쪽으로 몸(과 카메라)이 천천히 돎
+      return true;
+    }
     function tryMove(pos, d, step) {
       if (!pathBlocked(pos, d, step)) { pos.addScaledVector(d, step); return true; }
-      // 벽에 비스듬히 닿으면 벽을 따라 미끄러지듯 이동
-      const axes = Math.abs(d.x) > Math.abs(d.z) ? [[Math.sign(d.x), 0], [0, Math.sign(d.z)]] : [[0, Math.sign(d.z)], [Math.sign(d.x), 0]];
-      for (const [ax, az] of axes) {
-        if (!ax && !az) continue;
-        const dd = new THREE.Vector3(ax, 0, az), st = step * Math.max(0.35, Math.abs(ax ? d.x : d.z));
-        if (!pathBlocked(pos, dd, st)) { pos.addScaledVector(dd, st); return true; }
+      // 막히면 조금씩 옆으로 틀어 봄(±15°…±80°, 덜 트는 쪽 먼저): 본당 장의자가 비스듬히 놓여 사이 통로가 대각선이라
+      //   예전처럼 x·z 축으로만 미끄러지면 의자 끝·벽 모서리에 걸려 제자리에 서 버렸음 (사용자 "본당에서 조이스틱 조작이 어렵던데")
+      const a0 = Math.atan2(d.x, d.z), dd = new THREE.Vector3();
+      for (const k of [15, 30, 45, 60, 80]) {
+        const c = Math.cos(k * Math.PI / 180), st = step * Math.max(0.35, c);
+        for (const sg of [1, -1]) {
+          const a = a0 + sg * k * Math.PI / 180; dd.set(Math.sin(a), 0, Math.cos(a));
+          if (!pathBlocked(pos, dd, st)) { pos.addScaledVector(dd, st); return true; }
+        }
       }
       return false;
     }
@@ -6764,7 +6799,11 @@
 
         if (dist > 0.12) {
           dir.normalize();
-          const moved = tryMove(currentPos, dir, Math.min(dist, walkSpeed * (inp ? (inp.w || 0) : 1) * delta));
+          // 한 번에 10cm씩 나눠 걸음: 화면이 느린 휴대폰(한 장면 0.1초↑)에서 한 걸음이 길어지면 멀리 있는 의자까지 '막힘'으로 잡혀 제자리에 서던 문제
+          const want = Math.min(dist, walkSpeed * (inp ? (inp.w || 0) : 1) * Math.min(delta, 0.1));
+          let left = want, moved = false;
+          while (left > 1e-4) { const st = Math.min(0.1, left); if (!tryMove(currentPos, dir, st)) break; moved = true; left -= st; }
+          if (!moved && keyDriving && uTurn === null && assistMove(currentPos, want)) moved = true;   // 앞이 막히면 길찾기로 돌아서 감
           followGround(currentPos);
           if (!moved && !keyDriving) { if (walkPath.length) targetPos.copy(walkPath.shift()); else { isMoving = false; if (pendingSeat) sitAtSeat(pendingSeat); } }
           const targetRot = keyDriving ? characterGroup.rotation.y : Math.atan2(dir.x, dir.z);   // 조이스틱일 땐 몸 방향은 좌우로만 (뒤로 갈 때 돌아서지 않음)
