@@ -6945,7 +6945,7 @@
     //  던질 때만 신호 하나(큰 방 'snow' {k:'throw'})를 보내고, 눈덩이는 모든 화면이 똑같이 계산해서 날림(서버 부담 적음).
     //  맞았는지는 던진 사람 화면이 정함 → {k:'hit'} → 맞은 분 화면에 눈 범벅 + 흔들림. 눈 벽 5개(숨기).
     const SNOW_F = { x0: -7.6, x1: 2.6, z0: -42.5, z1: -31.5 }, SNOW_GATE = 1.5;
-    const SNOW_WALLS = [[-5.2, -35.0], [0.2, -35.0], [-2.5, -38.2], [-5.6, -40.6], [1.0, -40.6]], SNOW_WALL = { w: 2.2, d: 0.55, h: 0.8 };
+    const SNOW_WALLS = [[-5.2, -35.0], [0.2, -35.0], [-2.5, -38.2], [-5.6, -40.6], [1.0, -40.6]], SNOW_WALL = { w: 1.2, d: 0.45, h: 0.75 };   // 12-13 사용자 "턱이 너무 넓어" → 2.2m에서 1.2m로 좁힘
     const SNOW_V = 13, SNOW_UP = 2.2, SNOW_G = 9.8, SNOW_COOL = 550, SNOW_LAG = 0.3;
     var Snow = { inField: false, balls: [], puffs: [], next: 0, seq: 0, hits: 0, tgt: 0, got: 0, throwT: 0, hurtT: 0, targets: [], fx: null, msgT: 0, said: false };
     window.__snow = Snow;
@@ -6972,7 +6972,7 @@
       for (let x = F.x0 + 0.4; x < F.x1; x += 1.1) { lumps.push([x, F.z0 + 0.35]); if (Math.abs(x - cx) > SNOW_GATE + 0.5) lumps.push([x, F.z1 - 0.35]); }
       for (let z = F.z0 + 1.2; z < F.z1 - 0.6; z += 1.1) { lumps.push([F.x0 + 0.35, z]); lumps.push([F.x1 - 0.35, z]); }
       const LI = new THREE.InstancedMesh(lump, snowM, lumps.length), M4 = new THREE.Matrix4();
-      lumps.forEach(([x, z], i) => { const r = 0.32 + rn() * 0.3; M4.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion(), new THREE.Vector3(r * 1.3, r * 0.75, r * 1.1)); LI.setMatrixAt(i, M4); });
+      lumps.forEach(([x, z], i) => { const r = 0.2 + rn() * 0.14; M4.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion(), new THREE.Vector3(r * 1.3, r * 0.75, r * 1.1)); LI.setMatrixAt(i, M4); });
       deco(LI);
       // 눈 벽 (숨는 곳) — 걷기도 막힘(보이지 않는 상자) + 옆에 눈덩이 무더기
       const blockM = new THREE.MeshBasicMaterial({ visible: false });
@@ -6980,7 +6980,7 @@
         const wm = snowM.clone();                               // 벽마다 재질 따로: 카메라와 캐릭터 사이에 오면 그 벽만 투명해짐(걷기도 막힘)
         const w = new THREE.Mesh(new THREE.BoxGeometry(SNOW_WALL.w, SNOW_WALL.h, SNOW_WALL.d), wm); w.position.set(x, SNOW_WALL.h / 2, z); w.name = 'SNOW_WALL'; g.add(w);
         const top = new THREE.Mesh(new THREE.CylinderGeometry(SNOW_WALL.d / 2, SNOW_WALL.d / 2, SNOW_WALL.w, 12, 1, false, 0, Math.PI), wm); top.rotation.z = Math.PI / 2; top.position.set(x, SNOW_WALL.h, z); w.add(top); top.position.set(0, SNOW_WALL.h / 2, 0);
-        for (let j = 0; j < 5; j++) { const b = new THREE.Mesh(SNOW_BALL_GEO, snowM); b.scale.setScalar(1.15); b.position.set(x + (j % 3 - 1) * 0.22 + 1.35, 0.1 + (j > 2 ? 0.18 : 0), z + 0.45 + (j > 2 ? -0.05 : 0)); deco(b); }
+        for (let j = 0; j < 5; j++) { const b = new THREE.Mesh(SNOW_BALL_GEO, snowM); b.scale.setScalar(1.15); b.position.set(x + (j % 3 - 1) * 0.22 + 0.95, 0.1 + (j > 2 ? 0.18 : 0), z + 0.45 + (j > 2 ? -0.05 : 0)); deco(b); }
       });
       // 나무 울타리(눈 덮인 기둥) + 걷기 막는 보이지 않는 띠. 남쪽 가운데만 문
       const rail = (ax, az, bx, bz) => {
