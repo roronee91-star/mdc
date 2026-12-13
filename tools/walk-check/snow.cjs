@@ -1,4 +1,4 @@
-// ⛄ 눈싸움장: 길찾기로 갈 수 있나 → 들어가면 점수판·❄ 단추 → 두 사람(연습 모드)이 서로 던져 맞히기 → 맞은 쪽 눈 범벅
+// ⛄ 눈싸움장: 길찾기로 갈 수 있나 → 들어가면 점수판·❄ 단추 → 두 사람(연습 모드)이 서로 던져 맞히기 (12-13 눈사람 과녁 뺌) → 맞은 쪽 눈 범벅
 const { chromium, devices } = require('playwright');
 (async () => {
   const out = process.argv[2];
@@ -57,11 +57,7 @@ const { chromium, devices } = require('playwright');
   await A.waitForTimeout(300);
   await A.screenshot({ path: `${out}/snow-gothit-phone.png` });
   console.log('철수 점수:', await B.textContent('#snowHud'), '| 영희 점수:', await A.textContent('#snowHud'));
-  // 눈사람 과녁
-  await B.evaluate(() => { const c = window.__dbg.character, t = window.__snow.targets[2]; c.position.set(t.m.position.x, 0, -34); c.rotation.y = Math.PI; });
-  for (let i = 0; i < 3; i++) { await B.keyboard.press('KeyF'); await B.waitForTimeout(800); }
-  console.log('철수 눈사람 맞힘:', await B.evaluate(() => window.__snow.tgt));
-  await B.screenshot({ path: `${out}/snow-target-b.png` });
+  await B.screenshot({ path: `${out}/snow-field-b.png` });
   // 나가면 단추·점수판 사라짐
   await A.evaluate(() => { const c = window.__dbg.character; c.position.set(-2.5, 0, -28); }); await A.waitForTimeout(800);
   console.log('나간 뒤:', await A.evaluate(() => [window.__snow.inField, document.body.classList.contains('snowing'), document.getElementById('snowHud').hidden]));
