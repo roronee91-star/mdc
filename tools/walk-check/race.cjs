@@ -25,9 +25,9 @@ const { chromium, devices } = require('playwright');
   await p.screenshot({ path: `${out}/race-count-${tag}.png` });
   console.log('카운트:', await p.textContent('#raceBig'), '| 차 보임:', await p.evaluate(() => { let n = 0; window.__dbg.scene.traverse((o) => { if (o.name === 'MOVING_CAR' && o.visible) n++; }); return n; }));
   await p.waitForFunction(() => window.__race.st === 'run', null, { timeout: 8000, polling: 100 });
-  const t0 = Date.now(); let shot = 0, hits = [], jumped = 0;
+  const t0 = Date.now(); let shot = 0, hits = [], jumped = 0, rampShot = false;
   while (Date.now() - t0 < 120000) {
-    const r = await p.evaluate(() => ({ st: window.__race.st, s: +window.__race.s.toFixed(1), lat: +window.__race.lat.toFixed(2), v: +window.__race.v.toFixed(1), stun: window.__race.stun > 0, big: document.getElementById('raceBig').hidden ? '' : document.getElementById('raceBig').textContent }));
+    const r = await p.evaluate(() => ({ st: window.__race.st, s: +window.__race.s.toFixed(1), lat: +window.__race.lat.toFixed(2), v: +window.__race.v.toFixed(1), stun: window.__race.stun > 0, big: document.getElementById('raceItem').hidden ? '' : document.getElementById('raceItem').textContent, coins: window.__race.coins, hits: window.__race.hits, ramp: +window.__race.rampY.toFixed(2) }));
     if (r.st !== 'run') break;
     if (r.big && !hits.includes(r.big)) hits.push(r.big);
     // 왼쪽·오른쪽 번갈아 조종, 가끔 점프
@@ -35,11 +35,12 @@ const { chromium, devices } = require('playwright');
     if (phone) { await p.evaluate((k) => { window.__race.btn = k === 0 ? 1 : k === 1 ? -1 : 0; }, k); }
     else { await p.keyboard.up('ArrowLeft'); await p.keyboard.up('ArrowRight'); if (k === 0) await p.keyboard.down('ArrowRight'); if (k === 1) await p.keyboard.down('ArrowLeft'); }
     if (Math.random() < 0.15) { if (phone) await p.tap('#raceJump'); else await p.keyboard.press('Space'); jumped++; }
+    if (r.ramp > 0.2 && !rampShot) { rampShot = true; await p.screenshot({ path: `${out}/race-ramp-${tag}.png` }); }
     if ((shot === 0 && r.s > 30) || (shot === 1 && r.s > 120) || (shot === 2 && r.s > 238)) { await p.screenshot({ path: `${out}/race-run${shot + 1}-${tag}.png` }); console.log('  찍음', shot + 1, JSON.stringify(r)); shot++; }
     await p.waitForTimeout(250);
   }
   if (!phone) { await p.keyboard.up('ArrowLeft'); await p.keyboard.up('ArrowRight'); }
-  console.log('달리는 중 뜬 글:', hits.join(' / '), '| 점프', jumped, '번');
+  console.log('달리는 중 뜬 글:', hits.join(' / '), '| 점프', jumped, '번', '| 금화·부딪힘', await p.evaluate(() => [window.__race.coins, window.__race.hits]));
   await p.waitForTimeout(1200);
   console.log('끝:', await p.evaluate(() => [window.__race.st, window.__race.myMs, window.__race.dnf, window.__dbg.character.position.toArray().map((v) => +v.toFixed(2))]), '|', (await p.textContent('#raceRes')).replace(/\s+/g, ' ').trim());
   console.log('차 다시 보임:', await p.evaluate(() => { let n = 0; window.__dbg.scene.traverse((o) => { if (o.name === 'MOVING_CAR' && o.visible) n++; }); return n; }), '| body:', await p.evaluate(() => document.body.className));
