@@ -401,6 +401,24 @@
     #voiceBtn { position: absolute; right: 14px; bottom: 120px; z-index: 5; width: 48px; height: 48px; border-radius: 50%; border: none; font-size: 21px;
       background: #fffaf2; color: #6b4f33; box-shadow: 0 4px 14px rgba(0,0,0,0.3); cursor: pointer; touch-action: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     #voiceBtn.off { opacity: 0.6; }
+    /* 셀프 출석: 오른쪽 둥근 단추(🗣️ 위) + 출석 창 */
+    #attendBtn { position: absolute; right: 10px; bottom: 176px; z-index: 5; min-width: 56px; height: 56px; border-radius: 28px; border: none; padding: 0 10px;
+      background: #2f7d4f; color: #fff; font: 800 13px/1.1 sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,0.3); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    #attendBtn b { font-size: 20px; }
+    #attendBtn.todo { animation: attendPulse 1.6s ease-in-out infinite; }
+    #attendBtn.done { background: #fffaf2; color: #2f7d4f; }
+    @keyframes attendPulse { 0%, 100% { box-shadow: 0 4px 14px rgba(0,0,0,0.3), 0 0 0 0 rgba(47,125,79,0.6); } 50% { box-shadow: 0 4px 14px rgba(0,0,0,0.3), 0 0 0 10px rgba(47,125,79,0); } }
+    #attendPanel { position: absolute; inset: 0; z-index: 8; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; }
+    #attendPanel[hidden] { display: none; }
+    .at-card { width: min(380px, 92vw); max-height: 86vh; overflow-y: auto; background: #fffaf2; color: #3b2f22; border-radius: 18px; padding: 20px; box-shadow: 0 12px 40px rgba(0,0,0,0.35); animation: popIn 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .at-title { font: 800 20px/1.3 sans-serif; } .at-date { color: #8a6a42; font-weight: 700; margin: 2px 0 14px; }
+    #attendGo { width: 100%; padding: 18px; border: none; border-radius: 14px; background: #2f7d4f; color: #fff; font: 800 21px/1 sans-serif; cursor: pointer; }
+    #attendGo:disabled { background: #cfe3d5; color: #2f7d4f; }
+    .at-msg { margin: 12px 0 6px; font-size: 15px; line-height: 1.5; }
+    .at-stat { display: flex; gap: 8px; margin: 10px 0; } .at-stat div { flex: 1; background: #f3ead9; border-radius: 12px; padding: 10px; text-align: center; font-size: 13px; color: #6b4f33; } .at-stat b { display: block; font-size: 22px; color: #3b2f22; }
+    .at-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .at-list span { background: #e7f1ea; color: #2f5d3f; border-radius: 999px; padding: 6px 10px; font-size: 14px; font-weight: 700; }
+    .at-close { width: 100%; margin-top: 14px; padding: 12px; border: none; border-radius: 12px; background: #e9dfcd; color: #5a4630; font: 700 16px/1 sans-serif; cursor: pointer; }
+    body.intro #attendBtn, body.outview #attendBtn, body.dressing #attendBtn { visibility: hidden; }
     #voiceBtn.rec { background: #e85d5d; color: #fff; animation: recPulse 1s ease-in-out infinite; }
     @keyframes recPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(232, 93, 93, 0.55); } 50% { box-shadow: 0 0 0 12px rgba(232, 93, 93, 0); } }
     #voiceRec { position: absolute; right: 72px; bottom: 128px; z-index: 6; background: rgba(15, 23, 42, 0.88); color: #fff; font-size: 13px; padding: 7px 12px; border-radius: 999px; white-space: nowrap; }
@@ -454,6 +472,7 @@
       <b>의자 누르기</b> 그 자리에 가서 앉아요 (장의자는 기도, 식당은 밥먹기)<br>
       <b>조이스틱</b> 위 = 앞으로, 아래 = 뒤돌기, 좌우 = 몸 돌리기 · <b>⤴ 점프</b> (컴퓨터는 스페이스바)<br>
       <b>👗 꾸미기</b> 옷·머리·모자·안경을 골라요<br>
+      <b>🪑 앉기</b> 의자 가까이 가면 아래에 '앉기' 단추가 나와요 · <b>🙋 출석</b> 오른쪽 초록 단추로 오늘 출석<br>
       <b>🏢 외관</b> 교회 건물 바깥 모습을 하늘에서 한 바퀴 돌며 봐요 (◀ 돌아가기 누르면 있던 자리로)<br>
       <b>💬 대화</b> 오른쪽 아래 말풍선 버튼 · 같은 층 성도님께 말풍선이 떠요<br>
       <b>🗣️ 읽어주기</b> 대화를 치면 내 캐릭터 목소리로 읽어 줘요 (여자는 여자 목소리, 남자는 남자 목소리 · 누르면 끄기/켜기)<br>
@@ -470,6 +489,7 @@
         <button class="action-btn" id="btnPrayerWrite" hidden>📝 기도제목 쓰기</button>
         <button class="action-btn" id="btnLight" hidden>💡 불 켜기</button>
         <button class="action-btn" id="btnWave" hidden>👋 인사하기</button>
+        <button class="action-btn" id="btnSit" hidden>🪑 앉기</button>
         <button class="action-btn" id="btnActionPew">🪑 의자 착석</button>
         <button class="action-btn" id="btnActionPray">🙏 기도</button>
         <button class="action-btn" id="btnActionEat">🍚 밥먹기</button>
@@ -505,6 +525,19 @@
   </div>
   <div id="chatLog" aria-live="polite"></div>
   <button id="chatOpen" title="대화하기">💬</button>
+  <button id="attendBtn" class="todo" title="오늘 출석 체크"><b>🙋</b>출석</button>
+  <div id="attendPanel" hidden>
+    <div class="at-card">
+      <div class="at-title">🙋 셀프 출석</div>
+      <div class="at-date" id="attendDate"></div>
+      <button id="attendGo">🙋 출석했어요</button>
+      <div class="at-msg" id="attendMsg"></div>
+      <div class="at-stat"><div>이번 달 출석<b id="attendMonth">0</b></div><div>연속 출석<b id="attendStreak">0</b></div></div>
+      <div class="at-msg"><b>오늘 함께 출석한 분</b> <span id="attendCount"></span></div>
+      <div class="at-list" id="attendList"></div>
+      <button class="at-close" id="attendClose">닫기</button>
+    </div>
+  </div>
   <button id="voiceBtn" title="대화 읽어주기 켜기/끄기">🗣️</button>
   <div id="voiceRec" hidden><span class="dot"></span> 녹음 중 <b id="voiceSec">0</b>초 · 손을 떼면 보내져요</div>
   <div id="chatBar" hidden>
@@ -5333,6 +5366,7 @@
         ch.on('broadcast', { event: 'voice' }, ({ payload }) => Voice.onChunk(payload));
         ch.on('broadcast', { event: 'light' }, ({ payload }) => { if (payload) setRoomLight(payload.room, !!payload.on, true); });
         ch.on('broadcast', { event: 'prayer' }, () => PrayerCloud.soon());
+        ch.on('broadcast', { event: 'attend' }, ({ payload }) => this.onAttend(payload));
         ch.subscribe(async (status, err) => {
           if (ch !== this.ch) return;                    // 예전 연결에서 온 소식은 무시
           if (status === 'SUBSCRIBED') { this.ready = true; this.tries = 0; this.subAt = performance.now(); await ch.track(myState()); this.setStatus(true); this.joinFloor(); }
@@ -5386,6 +5420,7 @@
           if (data.t === 'voice') Voice.onChunk(data.p);
           if (data.t === 'light' && data.p) setRoomLight(data.p.room, !!data.p.on, true);
           if (data.t === 'prayer') PrayerCloud.soon();
+          if (data.t === 'attend') this.onAttend(data.p);
         };
         setInterval(() => { const now = performance.now(); seen.forEach((t, id) => { if (now - t > 12000) { seen.delete(id); const p = this.peers.get(id); this.peers.delete(id); if (p) sysLine(`${p.n}님이 나가셨어요`); this.syncPeers(); } }); }, 2000);
         this.setStatus(true);
@@ -5406,6 +5441,7 @@
       onPos(p) { if (!p || !p.id || typeof p.id !== 'string' || p.id === PrayerStore.device()) return; const r = getRemote(p.id, p.n), t0 = r.target, now = performance.now();
         if (t0 && p.m && t0.lv === p.lv && r.tArr) { const dt = Math.max(0.15, (now - r.tArr) / 1000); r.vel = [(p.x - t0.x) / dt, (p.z - t0.z) / dt]; if (Math.hypot(r.vel[0], r.vel[1]) > 6) r.vel = null; } else r.vel = null;   // 걷는 빠르기 짐작
         r.tArr = now; r.target = p; if (r.name !== p.n) setRemoteName(r, p.n); const lk = (p.o || '') + '/' + (p.g || 'm'); if (r.lookSrc !== lk) { r.lookSrc = lk; applyLook(r.group, decodeLook(p.o, p.g)); } },   // 옷·머리 꾸미기 (p.o)
+      onAttend(p) { if (!p || typeof p.n !== 'string' || p.id === PrayerStore.device()) return; sysLine(`🙋 ${p.n.slice(0, 12)}님이 출석했어요`); const r = remotes.get(p.id); if (r) showBubble(r.group, '🙋 출석했어요!', r); },
       onJump(p) { const r = p && typeof p.id === 'string' && remotes.get(p.id); if (r && !r.jumping) { r.jumping = true; r.jumpV = JUMP_V; r.jumpY = r.jumpY || 0; } },
       onChat(c) {
         if (!c || !c.text) return; const r = remotes.get(c.id);
@@ -5782,7 +5818,7 @@
       const diffTime = performance.now() - downTime;
       const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
       if (diffTime > 260 || dist > 6) return;
-      if (dressing || outView || e.target.closest('#outBar') || e.target.closest('#lookPanel') || e.target.closest('#jumpBtn') || e.target.closest('#ui-overlay') || e.target.closest('#uiShow') || e.target.closest('#joy') || e.target.closest('#elevPanel') || e.target.closest('#nameModal') || e.target.closest('#prayerPanel') || e.target.closest('#chatBar') || e.target.closest('#chatOpen') || e.target.closest('#voiceBtn') || e.target.closest('#chatLog button')) return;
+      if (dressing || outView || e.target.closest('#outBar') || e.target.closest('#lookPanel') || e.target.closest('#jumpBtn') || e.target.closest('#ui-overlay') || e.target.closest('#uiShow') || e.target.closest('#joy') || e.target.closest('#elevPanel') || e.target.closest('#nameModal') || e.target.closest('#prayerPanel') || e.target.closest('#chatBar') || e.target.closest('#chatOpen') || e.target.closest('#voiceBtn') || e.target.closest('#attendBtn') || e.target.closest('#attendPanel') || e.target.closest('#chatLog button')) return;
 
       mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -5890,6 +5926,67 @@
       isEating = false; isPraying = false; setPrayBtn();
       const st = nearestSeat((x) => x.kind === 'chair' && x.x > -2.4); if (st) goSit(st);
     });
+
+    // ---- 🪑 앉기: 어느 층이든 의자 가까이(2.2m) 가면 '앉기' 단추가 나오고, 앉아 있으면 '일어나기' ----
+    const btnSit = document.getElementById('btnSit'); let sitNear = null, sitChk = 0;
+    function updateSitBtn(now) {
+      if (now - sitChk > 300) { sitChk = now; const p = characterGroup.position;
+        sitNear = isSitting || isMoving ? null : nearestSeat((st) => Math.hypot(st.x - p.x, st.z - p.z) < 2.2); }
+      const show = isSitting || !!sitNear; showEl(btnSit, show);
+      const label = isSitting ? '🧍 일어나기' : '🪑 앉기'; if (btnSit.textContent !== label) btnSit.textContent = label;
+    }
+    btnSit.addEventListener('click', (e) => { e.stopPropagation();
+      if (isSitting) { isPraying = false; isEating = false; setPrayBtn(); standUp(); sitChk = 0; return; }
+      const p = characterGroup.position, st = sitNear || nearestSeat((x) => Math.hypot(x.x - p.x, x.z - p.z) < 2.2); if (st) goSit(st); });
+    window.__dbg.sitBtn = () => [isShown(btnSit), btnSit.textContent, isSitting];
+
+    // ---- 🙋 셀프 출석: '출석했어요'를 누르면 교회 출석부(Supabase attendance 표)에 오늘 날짜로 한 번 기록 ----
+    //  표가 아직 없거나 연결이 안 되면 이 휴대폰에만 기록하고 그렇게 알려 줌. 날짜는 한국 시간 기준. 이번 달·연속 출석은 이 휴대폰 기록으로 셈.
+    //  출석하면 내 머리 위 풍선 + 같은 방 성도님 대화창에 'OO님이 출석했어요' (Net 'attend' 신호)
+    const Attend = {
+      today() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); },
+      days() { return PrayerStore._get('mdc_attend_days', []); },
+      mark(d) { const a = this.days().filter((x) => x !== d); a.push(d); a.sort(); PrayerStore._set('mdc_attend_days', a.slice(-400)); },
+      done() { return this.days().includes(this.today()); },
+      month() { const m = this.today().slice(0, 7); return this.days().filter((d) => d.startsWith(m)).length; },
+      streak() { let n = 0, t = Date.parse(this.today() + 'T00:00:00Z'); const set = new Set(this.days());
+        if (!set.has(this.today())) t -= 864e5; while (set.has(new Date(t).toISOString().slice(0, 10))) { n++; t -= 864e5; } return n; },
+      cloud: null, list: [],
+      async load() {
+        try { const rows = await PrayerCloud.req('attendance?select=name,created_at&day=eq.' + this.today() + '&order=created_at.asc&limit=300');
+          this.list = (rows || []).map((r) => String(r.name || '성도')); this.cloud = true; }
+        catch (e) { console.warn('출석부 불러오기 실패', e); if (this.cloud === null) this.cloud = false; }
+      },
+      async checkIn() {
+        const name = loadName() || '성도'; this.mark(this.today());
+        try { await PrayerCloud.req('rpc/check_in', { p_name: name, p_owner: PrayerCloud.key() }); this.cloud = true; }
+        catch (e) { console.warn('출석 기록 실패', e); this.cloud = false; }
+        showBubble(characterGroup, '🙋 출석했어요!'); Net.send('attend', { id: PrayerStore.device(), n: name });
+        await this.load(); renderAttend(true);
+      },
+    };
+    const attendPanel = document.getElementById('attendPanel'), attendBtn = document.getElementById('attendBtn');
+    function attendBtnState() { const d = Attend.done(); attendBtn.classList.toggle('todo', !d); attendBtn.classList.toggle('done', d); attendBtn.innerHTML = d ? '<b>✅</b>출석' : '<b>🙋</b>출석'; }
+    function renderAttend(just) {
+      const t = Attend.today(), [y, m, d] = t.split('-').map(Number), wd = '일월화수목금토'[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+      document.getElementById('attendDate').textContent = `${y}년 ${m}월 ${d}일 (${wd})`;
+      const done = Attend.done(), go = document.getElementById('attendGo');
+      go.disabled = done; go.textContent = done ? '✅ 오늘 출석 완료' : '🙋 출석했어요';
+      document.getElementById('attendMsg').innerHTML = !done ? '누르면 오늘 출석으로 기록돼요' :
+        (just ? '출석해 주셔서 감사해요 🙏 ' : '') + (Attend.cloud === false ? '<br><small>교회 출석부에 아직 연결되지 않아 이 휴대폰에만 기록했어요</small>' : '');
+      document.getElementById('attendMonth').textContent = Attend.month() + '번';
+      document.getElementById('attendStreak').textContent = Attend.streak() + '일';
+      const L = Attend.list; document.getElementById('attendCount').textContent = Attend.cloud ? `${L.length}명` : '';
+      document.getElementById('attendList').innerHTML = Attend.cloud ? (L.length ? L.map((n) => `<span>${n.replace(/[<>&]/g, '')}</span>`).join('') : '<small>아직 아무도 없어요. 첫 번째로 출석해 주세요!</small>') : '<small>교회 출석부에 연결되면 함께 출석한 분이 보여요</small>';
+      attendBtnState();
+    }
+    function openAttend() { renderAttend(false); showEl(attendPanel, true); Attend.load().then(() => { if (isShown(attendPanel)) renderAttend(false); }); }
+    attendBtn.addEventListener('click', (e) => { e.stopPropagation(); openAttend(); });
+    document.getElementById('attendGo').addEventListener('click', (e) => { e.stopPropagation(); if (!Attend.done()) Attend.checkIn(); });
+    document.getElementById('attendClose').addEventListener('click', (e) => { e.stopPropagation(); showEl(attendPanel, false); });
+    attendPanel.addEventListener('click', (e) => { if (e.target === attendPanel) showEl(attendPanel, false); });
+    attendBtnState(); setInterval(attendBtnState, 60000);   // 자정이 지나면 다시 '출석' 깜빡임
+    window.__attend = { open: openAttend, get done() { return Attend.done(); }, today: () => Attend.today() };
 
     // ---- 찬송가 피아노 반주 ----
     // 저작권 보호 기간이 끝난 오래된 찬송가의 '멜로디만' 음 하나하나 코드로 적어 직접 연주한다 (음원 파일·가사 없음).
@@ -6397,6 +6494,7 @@
       const nearPulpit = curLevel() === 'B1' && Math.hypot(characterGroup.position.x - PULPIT_AT.x, characterGroup.position.z - PULPIT_AT.z) < 1.9;
       showEl(document.getElementById('btnPrayerWrite'), nearPulpit);
       showEl(document.getElementById('btnWave'), personNear() || isWaving());
+      updateSitBtn(performance.now());
       const lr = currentRoom(); showEl(document.getElementById('btnLight'), !!lr);
       if (lr && lr !== shownRoom) { shownRoom = lr; updateLightBtn(); } if (!lr) shownRoom = null;
       const nearEl = nearElevator();
