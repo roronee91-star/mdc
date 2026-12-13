@@ -435,6 +435,18 @@
     .at-close { width: 100%; margin-top: 14px; padding: 12px; border: none; border-radius: 12px; background: #e9dfcd; color: #5a4630; font: 700 16px/1 sans-serif; cursor: pointer; }
     body.intro #attendBtn, body.outview #attendBtn, body.dressing #attendBtn { visibility: hidden; }
     /* 🛴 킥보드 경주 2판: 밝은 게임 느낌(노랑 글씨 + 남색 테두리), 메타사옥처럼 위 가운데 기록판 · 큰 카운트다운 · 아이템 알림 · 속도선 */
+    /* 🙏 기도 글 → 빛: 따뜻한 빛 카드가 떠올랐다가(show) 글자가 빛으로 녹고(melt) 작은 빛 방울이 캐릭터 가슴으로(fly) */
+    #prayFx { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+    #prayFx[hidden] { display: none; }
+    #prayFx .pf-card { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(0.85); width: min(320px, 78vw); padding: 22px 22px; border-radius: 22px; text-align: center;
+      font-size: 18px; line-height: 1.6; font-weight: 700; color: #6a4a12; background: radial-gradient(ellipse at 50% 40%, rgba(255,252,240,0.97), rgba(255,236,190,0.93));
+      box-shadow: 0 0 0 2px rgba(255,220,140,0.8), 0 0 40px 12px rgba(255,214,120,0.55); opacity: 0; transition: opacity 0.45s ease, transform 0.6s cubic-bezier(.2,1.3,.4,1), filter 0.6s ease, color 0.6s ease; word-break: keep-all; }
+    #prayFx.show .pf-card { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    #prayFx.melt .pf-card { opacity: 0; transform: translate(-50%, -50%) scale(0.15); filter: blur(8px) brightness(2.2); color: #fff; transition: opacity 0.6s ease, transform 0.65s cubic-bezier(.6,0,.8,.4), filter 0.5s ease, color 0.3s ease; }
+    #prayFx .pf-dot { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: radial-gradient(circle, #fff 0 30%, rgba(255,226,150,0.9) 45%, rgba(255,200,90,0) 72%);
+      box-shadow: 0 0 24px 10px rgba(255,214,120,0.7); opacity: 0; transform: scale(0.3); transition: left 0.55s cubic-bezier(.5,0,.6,1), top 0.55s cubic-bezier(.5,0,.6,1), opacity 0.3s, transform 0.4s; }
+    #prayFx.melt .pf-dot { opacity: 1; transform: scale(1.4); }
+    #prayFx.fly .pf-dot { transform: scale(0.8); }
     /* ⛄ 눈싸움장: 위 가운데 점수 알약 · 맞힘 알림 · 맞으면 화면 가장자리 눈 범벅 · ❄ 던지기 단추(안에 있을 때만) */
     #snowHud { position: absolute; top: calc(84px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 6; pointer-events: none; display: flex; gap: 6px; align-items: center;
       padding: 6px 8px 6px 14px; border-radius: 999px; background: linear-gradient(180deg, #5cb6ff, #2f80e6); border: 3px solid #1d4f9c; box-shadow: 0 4px 0 #1d4f9c, 0 8px 20px rgba(0,0,0,0.25); color: #fff; white-space: nowrap; font-size: 13px; font-weight: 700; }
@@ -643,6 +655,7 @@
     </div>
   </div>
   <div id="raceHud" hidden></div>
+  <div id="prayFx" hidden><div class="pf-card"></div><div class="pf-dot"></div></div>
   <div id="snowHud" hidden></div>
   <div id="snowMsg" hidden></div>
   <div id="snowSplat"></div>
@@ -5179,7 +5192,8 @@
     const submitPrayer = async (anon) => {
       const v = ppText.value.trim(); if (!v || ppSubmit.dataset.busy) return;
       ppSubmit.dataset.busy = '1'; ppSubmit.disabled = ppSubmitAnon.disabled = true;
-      const done = () => { delete ppSubmit.dataset.busy; ppText.value = ''; ppSync(); pp.filter = 'all'; renderPrayers(); showPrayerTab('list'); };
+      const done = () => { delete ppSubmit.dataset.busy; ppText.value = ''; ppSync(); pp.filter = 'all'; renderPrayers(); showPrayerTab('list');
+        showEl(pp.panel, false); prayOffer(v); };   // 12-13: 창을 닫고 기도 글이 빛이 되어 십자가로 (prayOffer)
       if (PrayerCloud.ok !== false) {
         try { await PrayerCloud.add(v.slice(0, 300), pp.cat, anon ? '' : (loadName() || '')); done(); return; }
         catch (e) {
@@ -5496,6 +5510,7 @@
         ch.on('broadcast', { event: 'attend' }, ({ payload }) => this.onAttend(payload));
         ch.on('broadcast', { event: 'race' }, ({ payload }) => onRace(payload));
         ch.on('broadcast', { event: 'snow' }, ({ payload }) => onSnow(payload));
+        ch.on('broadcast', { event: 'pfx' }, ({ payload }) => onPrayFx(payload));
         ch.subscribe(async (status, err) => {
           if (ch !== this.ch) return;                    // 예전 연결에서 온 소식은 무시
           if (status === 'SUBSCRIBED') { this.ready = true; this.tries = 0; this.subAt = performance.now(); await ch.track(myState()); this.setStatus(true); this.joinFloor(); }
@@ -5552,6 +5567,7 @@
           if (data.t === 'attend') this.onAttend(data.p);
           if (data.t === 'race') onRace(data.p);
           if (data.t === 'snow') onSnow(data.p);
+          if (data.t === 'pfx') onPrayFx(data.p);
         };
         setInterval(() => { const now = performance.now(); seen.forEach((t, id) => { if (now - t > 12000) { seen.delete(id); const p = this.peers.get(id); this.peers.delete(id); if (p) sysLine(`${p.n}님이 나가셨어요`); this.syncPeers(); } }); }, 2000);
         this.setStatus(true);
@@ -7142,6 +7158,136 @@
       }
     }
     document.getElementById('snowBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); snowThrow(); });
+    // ==== 🙏 기도제목 → 빛 → 십자가 (12-13 사용자 "기도제목을 쓰면 기도제목이 빛으로 변하면서 십자가에 팅 쏴지게 … 응답을 바라는 마음을 담아 십자가에 보내는 느낌") ====
+    //  올리기를 누르면: 화면 가운데 기도 글이 따뜻한 빛 카드로 떠올랐다가 → 글자가 빛으로 녹아 작은 빛 방울이 되어 내 캐릭터 가슴으로 →
+    //  캐릭터가 두 손을 들어 올려 보내면 빛 방울이 꼬리를 끌며 위로 둥글게 날아가 십자가에 '팅'(종소리) → 십자가가 환하게 빛나고 하늘로 빛줄기.
+    //  같은 층 가까이(18m)·화면 안에 진짜 십자가(지하 본당·바깥 탑·2층 소예배실·4층 아동부/목양실)가 있으면 그곳으로, 없으면 앞 위쪽에 빛 십자가가 잠깐 나타남.
+    //  다른 성도님 화면엔 글 없이 빛만 보임(익명 기도도 있으니): 큰 방 'pfx' {id}.
+    var PFX = { list: [], armT: 0, tex: null };
+    const PFX_SPOTS = { F2: [[-7.75, 3.65 + 1.6, -15.55]], F4: [[-5.7, 10.75 + 1.8, -17.3], [-12.2, 10.75 + 1.6, -14.0]] };
+    function pfxTex() {
+      if (PFX.tex) return PFX.tex;
+      const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.18, 'rgba(255,246,214,0.95)'); g.addColorStop(0.45, 'rgba(255,214,130,0.4)'); g.addColorStop(1, 'rgba(255,190,90,0)');
+      x.fillStyle = g; x.fillRect(0, 0, 128, 128); PFX.tex = new THREE.CanvasTexture(c); PFX.tex.colorSpace = THREE.SRGBColorSpace; return PFX.tex;
+    }
+    function pfxSprite(size, op, color) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: pfxTex(), color: color || 0xffffff, transparent: true, opacity: op == null ? 1 : op, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+      s.scale.setScalar(size); s.renderOrder = 20; s.raycast = () => {}; scene.add(s); return s;
+    }
+    function pfxSfx(k, vol) {
+      try {
+        const ac = getAudio(), t = ac.currentTime, v = vol || 1;
+        const tone = (f, t0, d, type, g, f2) => { const o = ac.createOscillator(), gg = ac.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t + t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + t0 + d);
+          gg.gain.setValueAtTime(0.0001, t + t0); gg.gain.exponentialRampToValueAtTime(g * v, t + t0 + 0.01); gg.gain.exponentialRampToValueAtTime(0.0001, t + t0 + d); o.connect(gg); gg.connect(ac.destination); o.start(t + t0); o.stop(t + t0 + d + 0.05); };
+        if (k === 'rise') tone(520, 0, 0.9, 'sine', 0.05, 1560);                                       // 휘이 — 올라가는 소리
+        else if (k === 'ting') { [[1568, 0.14, 1.6], [2352, 0.06, 1.1], [3136, 0.035, 0.8], [784, 0.05, 1.8]].forEach(([f, g, d]) => tone(f, 0, d, 'sine', g)); tone(2093, 0.09, 1.3, 'sine', 0.05); }   // 팅~ (맑은 종)
+        else if (k === 'glow') [523, 659, 784].forEach((f, i) => tone(f, 0.15 + i * 0.12, 1.4, 'sine', 0.035));
+      } catch (e) {}
+    }
+    // 어디로 보낼까: 같은 층 진짜 십자가 중 가깝고 화면에 보이는 곳, 없으면 앞 위쪽 허공에 빛 십자가
+    function pfxTarget(from, yaw) {
+      const lv = curLevel(), c = [];
+      if (lv === 'F1' && outdoorCross.length) { const bb = new THREE.Box3(); outdoorCross.forEach((m) => bb.expandByObject(m)); c.push(bb.getCenter(new THREE.Vector3())); }
+      if (lv === 'B1') { const bb = new THREE.Box3(); scene.traverse((o) => { if (o.isMesh && /^B1_FINAL_Cross_/.test(o.name)) bb.expandByObject(o); }); if (!bb.isEmpty()) c.push(bb.getCenter(new THREE.Vector3())); }
+      (PFX_SPOTS[lv] || []).forEach((p) => c.push(new THREE.Vector3(...p)));
+      let best = null, bd = 18;
+      c.forEach((v) => { const d = v.distanceTo(from); if (d >= bd) return; const dx = v.x - from.x, dz = v.z - from.z, h = Math.hypot(dx, dz);   // 앞쪽(좌우 80° 안)에 있는 십자가만 (카메라가 그쪽을 올려다봄)
+        if (h > 2 && Math.abs(Math.atan2(Math.sin(Math.atan2(dx, dz) - yaw), Math.cos(Math.atan2(dx, dz) - yaw))) > 1.4) return;
+        const rc = new THREE.Raycaster(from, v.clone().sub(from).normalize(), 0.3, d - 0.5); rc.camera = camera;   // 벽 너머(다른 방) 십자가는 빼기
+        if (rc.intersectObjects(scene.children, true).some((x) => isCamBlocker(x.object) && !/^(B1_FINAL_Cross|CROSS_)/.test(x.object.name))) return;
+        best = v; bd = d; });
+      if (best) return { p: best, real: true };
+      const up = lv === 'F1' ? 2.8 : 2.1;                       // 실내는 천장(약 3m) 아래
+      return { p: new THREE.Vector3(from.x + Math.sin(yaw) * 2.4, from.y - 0.7 + up, from.z + Math.cos(yaw) * 2.4), real: false };
+    }
+    function pfxCross(p) {                                       // 허공에 잠깐 나타나는 빛 십자가
+      const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0xfff1c4, transparent: true, opacity: 0, depthWrite: false });
+      [[0.07, 0.62, 0.07, 0, 0], [0.42, 0.07, 0.07, 0, 0.12]].forEach(([w, h, d, x, y]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, 0); b.raycast = () => {}; b.userData.pickOnly = true; b.userData.noCamBlock = true; g.add(b); });
+      g.position.copy(p); g.lookAt(camera.position.x, p.y, camera.position.z); g.renderOrder = 19; scene.add(g); return { g, m };
+    }
+    function prayLaunch(group, mine) {
+      if (!group) return;
+      const yaw = group.rotation.y, from = group.position.clone().add(new THREE.Vector3(Math.sin(yaw) * 0.18, 0.72 + (mine ? Math.max(0, jumpY) : 0), Math.cos(yaw) * 0.18));
+      const tg = pfxTarget(from, yaw), to = tg.p.clone(), d = from.distanceTo(to);
+      const mid = from.clone().lerp(to, 0.45); mid.y = Math.max(from.y, to.y) + 0.8 + d * 0.12;          // 위로 둥글게
+      const f = { t: 0, dur: 1.0 + Math.min(1.2, d * 0.07), from, mid, to, orb: pfxSprite(0.55), core: pfxSprite(0.2), trail: [], hit: false, after: 0, mine, cross: tg.real ? null : pfxCross(to) };
+      f.orb.position.copy(from); f.core.position.copy(from);
+      PFX.list.push(f); pfxSfx('rise', mine ? 1 : 0.5);
+      if (mine) { PFX.armT = performance.now(); PFX.mineF = f; }
+    }
+    function pfxCam() {                                          // 내 기도 빛을 따라 카메라가 십자가 쪽을 올려다봄(끝나면 천천히 제자리)
+      const f = PFX.mineF && PFX.list.includes(PFX.mineF) ? PFX.mineF : null;
+      const want = f && !(f.hit && f.after > 2.0) ? 1 : 0, dt = Math.min(frameDt || 0.016, 0.1);
+      PFX.lookW = (PFX.lookW || 0) + (want - (PFX.lookW || 0)) * Math.min(1, dt * (want ? 2.2 : 1.6));
+      if (f) PFX.lookAt = f.to;
+      if (PFX.lookW < 0.01 || !PFX.lookAt || racing() || fly || outView || dressing) return;
+      camera.lookAt(_pv.copy(controls.target).lerp(PFX.lookAt, 0.72 * PFX.lookW));
+    }
+    // 화면 글 → 빛 방울 (내 화면만)
+    function prayTextToLight(text, then) {
+      const el = document.getElementById('prayFx'), card = el.querySelector('.pf-card'), dot = el.querySelector('.pf-dot');
+      card.textContent = text.length > 80 ? text.slice(0, 80) + '…' : text;
+      el.hidden = false; el.className = 'show';
+      const v = characterGroup.position.clone(); v.y += 0.75; v.project(camera);
+      const tx = (v.x * 0.5 + 0.5) * innerWidth, ty = (-v.y * 0.5 + 0.5) * innerHeight;
+      dot.style.left = innerWidth / 2 + 'px'; dot.style.top = innerHeight * 0.42 + 'px';
+      setTimeout(() => { el.className = 'show melt'; }, 1100);                                    // 글자가 빛으로 녹음
+      setTimeout(() => { el.className = 'show melt fly'; dot.style.left = tx + 'px'; dot.style.top = ty + 'px'; }, 1750);   // 빛 방울이 내 캐릭터 가슴으로
+      setTimeout(() => { el.hidden = true; el.className = ''; then && then(); }, 2350);
+    }
+    function prayOffer(text) {                                   // 기도제목을 올린 뒤 부름
+      try {
+        if (!loadedModel || curLevel() === undefined) return;
+        prayTextToLight(text, () => { prayLaunch(characterGroup, true); try { Net.send('pfx', { id: PrayerStore.device() }); } catch (e) {} });
+      } catch (e) { console.warn('기도 빛 실패', e); }
+    }
+    function onPrayFx(p) { if (!p || typeof p.id !== 'string' || p.id === PrayerStore.device()) return; const r = remotes.get(p.id); if (r && r.group.visible) prayLaunch(r.group, false); }
+    const _pv = new THREE.Vector3();
+    function pfxTick(dt) {
+      const now = performance.now();
+      if (PFX.armT && now - PFX.armT < 1300) {                   // 두 손 들어 올려 보내기
+        const u = (now - PFX.armT) / 1300, a = u < 0.25 ? u / 0.25 : u > 0.75 ? (1 - u) / 0.25 : 1;
+        leftArmGroup.rotation.set(-2.6 * a, 0, 0.15 + 0.25 * a); rightArmGroup.rotation.set(-2.6 * a, 0, -0.15 - 0.25 * a);
+      }
+      for (const f of [...PFX.list]) {
+        f.t += dt;
+        if (!f.hit) {
+          const u = Math.min(1, f.t / f.dur), e = u * u * (3 - 2 * u) * 0.35 + u * u * 0.65;   // 처음엔 살며시, 끝에서 '쏙' 빨라짐
+          const a = 1 - e; _pv.set(a * a * f.from.x + 2 * a * e * f.mid.x + e * e * f.to.x, a * a * f.from.y + 2 * a * e * f.mid.y + e * e * f.to.y, a * a * f.from.z + 2 * a * e * f.mid.z + e * e * f.to.z);
+          f.orb.position.copy(_pv); f.core.position.copy(_pv);
+          const pulse = 0.55 + Math.sin(f.t * 18) * 0.06; f.orb.scale.setScalar(pulse);
+          if (f.cross) f.cross.m.opacity = Math.min(0.85, f.t * 1.2);
+          if (f.trail.length < 40 && Math.random() < 0.9) { const s = pfxSprite(0.22 + Math.random() * 0.12, 0.8, 0xffe6a8); s.position.copy(_pv).add(new THREE.Vector3((Math.random() - 0.5) * 0.06, (Math.random() - 0.5) * 0.06, (Math.random() - 0.5) * 0.06)); f.trail.push({ s, life: 0 }); }
+          if (u >= 1) {                                          // 팅!
+            f.hit = true; f.after = 0; pfxSfx('ting', f.mine ? 1 : 0.45); if (f.mine) setTimeout(() => pfxSfx('glow'), 120);
+            scene.remove(f.orb); scene.remove(f.core);
+            f.flash = pfxSprite(0.3, 1); f.flash.position.copy(f.to);
+            f.halo = pfxSprite(1.6, 0, 0xffd27a); f.halo.position.copy(f.to);
+            f.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.16, 1, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffefc0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+            f.beam.raycast = () => {}; f.beam.userData.pickOnly = true; f.beam.userData.noCamBlock = true; f.beam.position.copy(f.to); scene.add(f.beam);
+            f.sparks = []; for (let i = 0; i < 14; i++) { const s = pfxSprite(0.12, 1, 0xfff3c8), a2 = (i / 14) * Math.PI * 2; s.position.copy(f.to); s.userData.v = new THREE.Vector3(Math.cos(a2) * 1.6, Math.sin(a2) * 1.6 + 0.4, (Math.random() - 0.5) * 0.8); f.sparks.push(s); }
+            if (f.mine) { showBubble(characterGroup, '🙏 기도를 올려 드렸어요'); }
+          }
+        } else {
+          f.after += dt; const k = f.after;
+          f.flash.scale.setScalar(0.3 + k * 5); f.flash.material.opacity = Math.max(0, 1 - k * 2.2);
+          f.halo.material.opacity = k < 0.3 ? k / 0.3 * 0.9 : Math.max(0, 0.9 - (k - 0.3) * 0.36); f.halo.scale.setScalar(1.6 + Math.sin(k * 3) * 0.15 + k * 0.2);
+          const bh = Math.min(6, k * 9); f.beam.scale.set(1, bh, 1); f.beam.position.set(f.to.x, f.to.y + bh / 2, f.to.z); f.beam.material.opacity = k < 0.3 ? k / 0.3 * 0.55 : Math.max(0, 0.55 - (k - 0.3) * 0.25);   // 하늘로 빛줄기
+          f.sparks.forEach((s) => { s.userData.v.y -= 1.2 * dt; s.position.addScaledVector(s.userData.v, dt); s.material.opacity = Math.max(0, 1 - k * 0.9); });
+          if (f.cross) f.cross.m.opacity = k < 1.2 ? 0.95 : Math.max(0, 0.95 - (k - 1.2) * 0.6);
+          if (k > 2.8) {
+            [f.flash, f.halo, ...f.sparks].forEach((s) => { scene.remove(s); s.material.dispose(); });
+            scene.remove(f.beam); f.beam.geometry.dispose(); f.beam.material.dispose();
+            if (f.cross) { scene.remove(f.cross.g); f.cross.g.children.forEach((b) => b.geometry.dispose()); f.cross.m.dispose(); }
+            PFX.list.splice(PFX.list.indexOf(f), 1);
+          }
+        }
+        for (const tr of [...f.trail]) { tr.life += dt; tr.s.material.opacity = Math.max(0, 0.8 - tr.life * 1.4); tr.s.scale.multiplyScalar(1 - dt * 0.8); if (tr.life > 0.6) { scene.remove(tr.s); tr.s.material.dispose(); f.trail.splice(f.trail.indexOf(tr), 1); } }
+        if (!f.hit && f.t > 6) f.t = f.dur;                     // 안전
+      }
+    }
+    window.__pfx = PFX; window.__dbg.prayOffer = (t) => prayOffer(t || '기도제목'); window.__dbg.prayLaunch = () => prayLaunch(characterGroup, true);
     const clock = new THREE.Clock();
 
     function animate() {
@@ -7257,6 +7403,7 @@
       poseLimbs(isMoving ? time * 13 : null);
       if (racing()) raceLegs(time);                       // 킥보드: 손잡이 잡고 한 발로 땅 차기
       snowTick(frameDt);                                   // ⛄ 눈싸움: 던지는 팔·맞은 몸·날아가는 눈덩이
+      pfxTick(frameDt);                                    // 🙏 기도 빛이 십자가로
       {   // 눈: 기도 중엔 감고, 평소엔 3.5초마다 한 번 깜빡임
         const blink = (time % 3.5) < 0.12;
         const closed = isPraying || blink;
@@ -7291,6 +7438,7 @@
       { const o = { jumping, jumpV, jumpY }; stepJump(o, frameDt); jumping = o.jumping; jumpV = o.jumpV; jumpY = o.jumpY; }
       const liftY = jumpY + (racing() ? KICK_UP + Race.rampY : 0);
       characterGroup.position.y += liftY;                 // 그릴 때만 위로 (카메라·바닥 계산은 그대로)
+      pfxCam();
       renderer.render(scene, camera);
       characterGroup.position.y -= liftY;
     }
