@@ -3567,15 +3567,15 @@
         [1, -1].forEach((sgn) => { const pl = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(d * 0.8, 10), Math.min(d * 0.4, 5)), pm); pl.position.set(sgn * (w / 2 + 0.05), h / 2 - 4, 0); pl.rotation.y = sgn * Math.PI / 2; m.add(pl); });
       }
       // 1) 모델에 있던 회색 빌딩 4채 자리 → 창문 있는 사무 빌딩·유리 빌딩
-      [[-32, -12, 10, 12, 26, 'office'], [-30, -26, 12, 14, 34, 'glass2'], [-15, -36, 14, 12, 30, 'office'], [26, -30, 12, 12, 24, 'glass']].forEach(([x, z, w, d, h, k]) =>
+      [[-32, -12, 10, 12, 16, 'office'], [-30, -26, 12, 14, 21, 'glass2'], [-15, -36, 14, 12, 18, 'office'], [26, -30, 12, 12, 15, 'glass']].forEach(([x, z, w, d, h, k]) =>
         block(F[k], x, z, w, d, h, k.startsWith('glass') ? 2.4 : 2.2, k.startsWith('glass') ? { roughness: 0.25, metalness: 0.2 } : null));
-      // 2) 아파트 단지 (길 건너 멀리, 15~18층) — 동 번호
-      [[-78, 82, 34, 48, 'apt', '101'], [-40, 86, 34, 54, 'apt2', '102'], [-2, 82, 34, 48, 'apt', '103'], [36, 86, 34, 54, 'apt2', '104'], [-100, 20, 34, 51, 'apt', '105', Math.PI / 2], [-100, -30, 34, 45, 'apt2', '106', Math.PI / 2]].forEach(([x, z, w, h, k, no, ry]) => {
+      // 2) 아파트 단지 (길 건너 멀리, 9~12층 — 사용자 "너무 높아"로 낮춤) — 동 번호
+      [[-78, 82, 34, 30, 'apt', '101'], [-40, 86, 34, 36, 'apt2', '102'], [-2, 82, 34, 30, 'apt', '103'], [36, 86, 34, 36, 'apt2', '104'], [-100, 20, 34, 33, 'apt', '105', Math.PI / 2], [-100, -30, 34, 27, 'apt2', '106', Math.PI / 2]].forEach(([x, z, w, h, k, no, ry]) => {
         const m = block(F[k], x, z, w, 12, h, 2.6, null, ry); sideLabel(m, no + '동', w, 12, h, '#6b7d8f');
         const top = new THREE.Mesh(new THREE.BoxGeometry(8, 4, 6), roofM); top.position.set(0, h / 2 + 2, 0); m.add(top);   // 옥상 기계실
       });
       // 3) 오른쪽 길 건너 높은 유리 빌딩 (밤에 꼭대기 띠·항공등 반짝)
-      [[52, -62, 22, 84, 'glass'], [76, -20, 20, 66, 'glass2'], [72, 34, 18, 74, 'glass'], [-62, -72, 20, 60, 'glass2'], [18, -78, 24, 44, 'office']].forEach(([x, z, w, h, k]) => {
+      [[52, -62, 22, 45, 'glass'], [76, -20, 20, 36, 'glass2'], [72, 34, 18, 40, 'glass'], [-62, -72, 20, 33, 'glass2'], [18, -78, 24, 27, 'office']].forEach(([x, z, w, h, k]) => {
         const glass = k.startsWith('glass'), m = block(F[k], x, z, w, w, h, glass ? 2.6 : 2.2, glass ? { roughness: 0.22, metalness: 0.25 } : null);
         if (!glass) return;
         const crown = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, emissive: 0x7fd4ff, emissiveIntensity: 0.15, roughness: 0.3 }); cityCrown.push(crown);
