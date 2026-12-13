@@ -246,6 +246,13 @@
     #jumpBtn:active { background: rgba(138, 106, 66, 0.7); }
     @media (pointer: coarse) { #joy { display: block; } #jumpBtn { display: flex; } }
     body.dressing #jumpBtn { visibility: hidden; }
+    /* 외관 보기: 교회 건물 바깥을 천천히 돌며 보여 줌 (조이스틱·아래 단추는 숨기고 '돌아가기'만) */
+    #outBar { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 7; display: flex; align-items: center; gap: 10px;
+      background: rgba(15, 23, 42, 0.82); color: #fff; border-radius: 999px; padding: 8px 8px 8px 16px; font: 700 15px/1.3 sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,0.3); white-space: nowrap; }
+    #outBar[hidden] { display: none; }
+    #outBar small { font-weight: 500; opacity: 0.8; }
+    #outBack { border: 0; background: #8a6a42; color: #fff; font: 800 17px/1 sans-serif; padding: 13px 18px; border-radius: 999px; cursor: pointer; }
+    body.outview #joy, body.outview #jumpBtn, body.outview .bottom-bar, body.outview #chatOpen, body.outview #voiceBtn { visibility: hidden; }
     /* 꾸미기 창: 아래쪽 판 (위쪽엔 내 캐릭터가 앞모습으로 보임). 어르신도 누르기 쉽게 큼직하게 */
     #lookPanel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; max-height: 50vh; display: flex; flex-direction: column;
       background: #fffaf2; color: #3b2f22; border-radius: 20px 20px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,0.3); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
@@ -410,6 +417,7 @@
         <button class="bgm-btn" id="prayerBtn" title="기도제목">📝 기도제목</button>
         <button class="bgm-btn" id="nameBtn" title="이름 바꾸기">👤 이름</button>
         <button class="bgm-btn" id="lookBtn" title="옷·머리·안경 꾸미기">👗 꾸미기</button>
+        <button class="bgm-btn" id="outBtn" title="교회 건물 바깥 모습 보기">🏢 외관</button>
         <button class="bgm-btn" id="bgmToggle" title="찬송가 하프 반주 켜기/끄기">🎵</button>
         <button class="bgm-btn" id="helpToggle" title="조작 안내">❔</button>
         <button class="bgm-btn" id="uiToggle" title="버튼 숨기기">🙈</button>
@@ -421,6 +429,7 @@
       <b>의자 누르기</b> 그 자리에 가서 앉아요 (장의자는 기도, 식당은 밥먹기)<br>
       <b>조이스틱</b> 위 = 앞으로, 아래 = 뒤돌기, 좌우 = 몸 돌리기 · <b>⤴ 점프</b> (컴퓨터는 스페이스바)<br>
       <b>👗 꾸미기</b> 옷·머리·모자·안경을 골라요<br>
+      <b>🏢 외관</b> 교회 건물 바깥 모습을 하늘에서 한 바퀴 돌며 봐요 (◀ 돌아가기 누르면 있던 자리로)<br>
       <b>💬 대화</b> 오른쪽 아래 말풍선 버튼 · 같은 층 성도님께 말풍선이 떠요<br>
       <b>🗣️ 읽어주기</b> 대화를 치면 내 캐릭터 목소리로 읽어 줘요 (여자는 여자 목소리, 남자는 남자 목소리 · 누르면 끄기/켜기)<br>
       <b>📝 기도제목</b> 기도제목 쓰기·함께 기도하기 (본당·2층 기도실 게시판을 눌러도 돼요)<br>
@@ -445,6 +454,7 @@
   </div>
   <button id="uiShow" class="bgm-btn" hidden title="버튼 보이기">👁 버튼 보이기</button>
   <button id="jumpBtn" aria-label="점프">⤴<span>점프</span></button>
+  <div id="outBar" hidden><span>🏢 교회 외관<br><small>손가락으로 끌면 돌려 봐요</small></span><button id="outBack">◀ 돌아가기</button></div>
   <div id="joy" aria-label="이동 조이스틱 (위 앞으로, 아래 뒤돌기, 좌우 돌기)"><span class="jh" style="top:7px;left:50%;transform:translateX(-50%)">▲ 앞으로</span><span class="jh" style="bottom:7px;left:50%;transform:translateX(-50%)">▼ 뒤돌기</span><span class="jh" style="left:6px;top:50%;transform:translateY(-50%)">↺</span><span class="jh" style="right:6px;top:50%;transform:translateY(-50%)">↻</span><div id="joyKnob"></div></div>
   <div id="elevPanel" hidden>
     <div class="elev-title">🛗 몇 층으로 갈까요?</div>
@@ -4915,6 +4925,7 @@
     });
     lookPanel.addEventListener('pointerdown', (e) => e.stopPropagation());
     function openLook() {
+      if (outView) closeOut();
       if (!myLook) applyGender(characterGroup, loadGender() || 'm');
       if (isSitting) standUp();
       isMoving = false; walkPath = []; targetPos.copy(characterGroup.position);
@@ -4930,6 +4941,40 @@
       camera.position.set(p.x + Math.sin(a) * 1.95, p.y + 0.85, p.z + Math.cos(a) * 1.95);
       controls.target.set(p.x, p.y + 0.12, p.z); lastCharPos.copy(p);
     }
+    // ---- 🏢 외관 보기: 하늘에서 교회 건물을 천천히 한 바퀴 돌며 보여 줌. '돌아가기'를 누르면 있던 자리로 ----
+    let outView = null;                                        // { step, pos, rot } 들어오기 전 자리
+    const OUT_C = new THREE.Vector3(-3, 6, -3), OUT_R = 36;   // 교회 건물 가운데·도는 거리(m)
+    function openOut() {
+      if (outView || dressing || riding) return;
+      if (isSitting) standUp();
+      isMoving = false; walkPath = []; targetPos.copy(characterGroup.position);
+      outView = { step: currentStepKey, pos: characterGroup.position.clone(), rot: characterGroup.rotation.y };
+      if (curLevel() !== 'F1') goToTourStep('step1');            // 바깥(땅·외벽)은 1층에서만 그려서 1층으로 옮겨 놓고 봄
+      fadedMeshes.forEach((f, m) => { m.material = f.orig; }); fadedMeshes.clear();   // 캐릭터를 가리던 벽 투명 처리 원래대로
+      const c = OUT_C, R = OUT_R * Math.max(1, 0.8 / camera.aspect);   // 휴대폰 세로 화면은 옆이 좁아 더 멀리서                               // 교회 건물만 (모델엔 옆 빌딩·도로까지 있어 통째로 맞추면 너무 작게 보였음)
+      outView.prevMax = controls.maxDistance; outView.prevMin = controls.minDistance;
+      controls.maxDistance = R * 2.2; controls.minDistance = 10;
+      controls.target.copy(c);
+      const a = Math.atan2(camera.position.x - c.x, camera.position.z - c.z);   // 지금 보던 방향에서 시작
+      camera.position.set(c.x + Math.sin(a) * R, c.y + R * 0.3, c.z + Math.cos(a) * R);
+      controls.autoRotate = true; controls.autoRotateSpeed = 0.7;  // 약 85초에 한 바퀴
+      document.body.classList.add('outview'); showEl(document.getElementById('outBar'), true);
+      shadowDirty = true;
+    }
+    function closeOut() {
+      if (!outView) return;
+      const o = outView; outView = null;
+      controls.autoRotate = false; controls.maxDistance = o.prevMax; controls.minDistance = o.prevMin;
+      document.body.classList.remove('outview'); showEl(document.getElementById('outBar'), false);
+      characterGroup.position.copy(o.pos); characterGroup.rotation.y = o.rot; targetPos.copy(o.pos);
+      if (o.step !== currentStepKey) goToTourStep(o.step, true); else { lastCharPos.copy(o.pos); eyeCam(); }
+      shadowDirty = true;
+    }
+    document.getElementById('outBtn').addEventListener('click', (e) => { e.stopPropagation(); if (outView) closeOut(); else openOut(); });
+    document.getElementById('outBack').addEventListener('click', (e) => { e.stopPropagation(); closeOut(); });
+    document.querySelectorAll('.step-btn').forEach((btn) => btn.addEventListener('click', () => { if (outView) { const o = outView; outView = null; controls.autoRotate = false; controls.maxDistance = o.prevMax; controls.minDistance = o.prevMin;
+      document.body.classList.remove('outview'); showEl(document.getElementById('outBar'), false); } }, true));   // 외관 보다가 위쪽 장소 번호를 누르면 그 장소로 (먼저 외관 끝내기)
+    window.__out = { open: openOut, close: closeOut, get on() { return !!outView; } };
     document.getElementById('lookBtn').addEventListener('click', (e) => { e.stopPropagation(); openLook(); });
     document.getElementById('lookOk').addEventListener('click', (e) => { e.stopPropagation(); closeLook(); });
     document.getElementById('lookReset').addEventListener('click', (e) => { e.stopPropagation(); myLook = defaultLook(myLook.g); applyLook(characterGroup, myLook); renderLook(); });
@@ -5458,7 +5503,7 @@
       const diffTime = performance.now() - downTime;
       const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
       if (diffTime > 260 || dist > 6) return;
-      if (dressing || e.target.closest('#lookPanel') || e.target.closest('#jumpBtn') || e.target.closest('#ui-overlay') || e.target.closest('#uiShow') || e.target.closest('#joy') || e.target.closest('#elevPanel') || e.target.closest('#nameModal') || e.target.closest('#prayerPanel') || e.target.closest('#chatBar') || e.target.closest('#chatOpen') || e.target.closest('#voiceBtn') || e.target.closest('#chatLog button')) return;
+      if (dressing || outView || e.target.closest('#outBar') || e.target.closest('#lookPanel') || e.target.closest('#jumpBtn') || e.target.closest('#ui-overlay') || e.target.closest('#uiShow') || e.target.closest('#joy') || e.target.closest('#elevPanel') || e.target.closest('#nameModal') || e.target.closest('#prayerPanel') || e.target.closest('#chatBar') || e.target.closest('#chatOpen') || e.target.closest('#voiceBtn') || e.target.closest('#chatLog button')) return;
 
       mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -5930,7 +5975,7 @@
     let jumpY = 0, jumpV = 0, jumping = false;
     window.__jumpY = () => jumpY;
     function jump() {
-      if (jumping || isSitting || dressing || riding) return;
+      if (jumping || isSitting || dressing || riding || outView) return;
       if (isPraying || isEating) { isPraying = false; isEating = false; }
       jumping = true; jumpV = JUMP_V; if (window.mdcNet) window.mdcNet.send('jump', { id: PrayerStore.device() });
     }
@@ -5952,7 +5997,7 @@
       f = Math.abs(f) < 0.25 ? 0 : THREE.MathUtils.clamp(f, -1, 1);    // 손가락이 조금 비뚤어도 똑바로 가게 (가운데 틈을 넓게)
       r = Math.abs(r) < 0.25 ? 0 : THREE.MathUtils.clamp(r, -1, 1);
       if (!f && !r) return null;
-      if (dressing) return null;                         // 꾸미는 동안은 제자리
+      if (dressing || outView) return null;              // 꾸미는/외관 보는 동안은 제자리
       return { f, r };
     }
     const clock = new THREE.Clock();
@@ -6082,10 +6127,10 @@
       if (isMoving) walkedSinceRide = true;
       wasNearEl = nearEl;
       if (pendingRide && !isMoving) { if (nearEl) ride(pendingRide); else pendingRide = null; }
-      if (dressing) dressCam(time); else if (viewMode === 'eye') followEye();
+      if (dressing) dressCam(time); else if (!outView && viewMode === 'eye') followEye();
       camBeforeUpdate();
       controls.update();
-      camAfterUpdate();
+      if (!outView) camAfterUpdate();                      // 외관 볼 땐 벽 투명·천장 아래로 당기기 안 함
       levelLabels.forEach(l => { if (l.visible) l.material.opacity = THREE.MathUtils.clamp((l.position.distanceTo(camera.position) - 2.5) / 2.5, 0, 1); }); // 너무 가까운 이름표는 흐리게
       { const cr = camera.position.y < -1.0; if (ceilingRig.visible !== cr) { ceilingRig.visible = cr; shadowDirty = true; } } // 천장 위에서 내려다보면 조명 줄이 객석을 가리므로 숨김
       updatePrayLight(myPrayLight, isPraying, time, frameDt);
