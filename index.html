@@ -246,6 +246,31 @@
     #jumpBtn:active { background: rgba(138, 106, 66, 0.7); }
     @media (pointer: coarse) { #joy { display: block; } #jumpBtn { display: flex; } }
     body.dressing #jumpBtn { visibility: hidden; }
+    /* 시작 화면(인트로): 교회 건물이 천천히 도는 화면 위에 이름·캐릭터 고르는 카드 (메타사옥과 같은 방식) */
+    #intro { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: flex-start; padding: 24px; pointer-events: none;
+      background: linear-gradient(90deg, rgba(3,5,10,.72) 0%, rgba(3,5,10,.2) 45%, transparent 70%); }
+    #intro[hidden] { display: none; }
+    .intro-card { pointer-events: auto; width: min(380px, 100%); margin-left: 3vw; padding: 26px; border-radius: 20px; border: 1px solid rgba(255,255,255,.14);
+      background: rgba(12,16,28,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #f1f5f9; max-height: calc(100dvh - 32px); overflow-y: auto;
+      animation: popIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .intro-brand { font: 800 34px/1.15 sans-serif; letter-spacing: .08em; background: linear-gradient(90deg, #c9a35f, #f6e6bc, #c9a35f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .intro-tag { color: #cbd5e1; margin: 6px 0 20px; font-size: 15px; }
+    .intro-card label { display: block; font-size: 14px; color: #cbd5e1; margin-bottom: 8px; }
+    #introName { width: 100%; box-sizing: border-box; padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #fff; font-size: 18px; outline: none; margin-bottom: 16px; }
+    #introName:focus { border-color: #d4b06c; }
+    .intro-g { display: flex; gap: 10px; margin-bottom: 18px; }
+    .intro-g button { flex: 1; padding: 13px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #fff; font: 700 17px/1 sans-serif; cursor: pointer; }
+    .intro-g button.on { border-color: #d4b06c; background: rgba(232,211,160,.18); color: #f3dfae; }
+    #introGo { width: 100%; padding: 16px; border: 0; border-radius: 12px; font: 800 19px/1 sans-serif; color: #1a1408; background: linear-gradient(90deg, #d4b06c, #f3dfae); cursor: pointer; }
+    #introGo:active { transform: translateY(1px); }
+    .intro-warn { color: #fca5a5; font-size: 14px; min-height: 18px; margin: -8px 0 8px; }
+    .intro-sub { color: #94a3b8; font-size: 13px; margin-top: 14px; line-height: 1.5; }
+    body.intro #ui-overlay, body.intro #joy, body.intro #jumpBtn, body.intro #chatOpen, body.intro #voiceBtn, body.intro #outBar { visibility: hidden; }
+    @media (max-width: 700px), (pointer: coarse) and (orientation: portrait) {
+      #intro { align-items: flex-end; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(0deg, rgba(3,5,10,.8) 0%, transparent 60%); }
+      .intro-card { margin: 0; width: 100%; padding: 20px; }
+      .intro-brand { font-size: 28px; } .intro-tag { margin-bottom: 14px; }
+    }
     /* 외관 보기: 교회 건물 바깥을 천천히 돌며 보여 줌 (조이스틱·아래 단추는 숨기고 '돌아가기'만) */
     #outBar { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 7; display: flex; align-items: center; gap: 10px;
       background: rgba(15, 23, 42, 0.82); color: #fff; border-radius: 999px; padding: 8px 8px 8px 16px; font: 700 15px/1.3 sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,0.3); white-space: nowrap; }
@@ -454,6 +479,19 @@
   </div>
   <button id="uiShow" class="bgm-btn" hidden title="버튼 보이기">👁 버튼 보이기</button>
   <button id="jumpBtn" aria-label="점프">⤴<span>점프</span></button>
+  <section id="intro" hidden>
+    <div class="intro-card">
+      <div class="intro-brand">물댄동산교회</div>
+      <div class="intro-tag">언제 어디서나 함께 모이는 우리 교회</div>
+      <label for="introName">이름 <small>(머리 위에 보여요)</small></label>
+      <input id="introName" maxlength="12" placeholder="예: 혜연" autocomplete="nickname">
+      <label>캐릭터</label>
+      <div class="intro-g"><button type="button" data-g="m">👦 남자</button><button type="button" data-g="f">👧 여자</button></div>
+      <div class="intro-warn" id="introWarn"></div>
+      <button id="introGo" type="button">⛪ 교회 들어가기</button>
+      <div class="intro-sub">화면을 끌면 교회를 둘러볼 수 있어요<br>들어가서 위쪽 <b>👗 꾸미기</b>로 양복·치마·안경을 골라요</div>
+    </div>
+  </section>
   <div id="outBar" hidden><span>🏢 교회 외관<br><small>손가락으로 끌면 돌려 봐요</small></span><button id="outBack">◀ 돌아가기</button></div>
   <div id="joy" aria-label="이동 조이스틱 (위 앞으로, 아래 뒤돌기, 좌우 돌기)"><span class="jh" style="top:7px;left:50%;transform:translateX(-50%)">▲ 앞으로</span><span class="jh" style="bottom:7px;left:50%;transform:translateX(-50%)">▼ 뒤돌기</span><span class="jh" style="left:6px;top:50%;transform:translateY(-50%)">↺</span><span class="jh" style="right:6px;top:50%;transform:translateY(-50%)">↻</span><div id="joyKnob"></div></div>
   <div id="elevPanel" hidden>
@@ -1140,6 +1178,7 @@
         try { fixCrosswalk(loadedModel); } catch (e) { console.warn('횡단보도 보정 실패', e); }
         try { streetCars(loadedModel); } catch (e) { console.warn('길가 차 보정 실패', e); }
         goToTourStep('step1'); // 처음부터 캐릭터 눈높이 시점
+        try { if (wantIntro()) openIntro(); } catch (e) { console.warn('시작 화면 실패', e); }   // 메타사옥처럼 교회 건물이 도는 시작 화면
 
         loadingScreen.style.opacity = '0';
         setTimeout(() => loadingScreen.style.display = 'none', 400);
@@ -4944,11 +4983,11 @@
     // ---- 🏢 외관 보기: 하늘에서 교회 건물을 천천히 한 바퀴 돌며 보여 줌. '돌아가기'를 누르면 있던 자리로 ----
     let outView = null;                                        // { step, pos, rot } 들어오기 전 자리
     const OUT_C = new THREE.Vector3(-3, 6, -3), OUT_R = 36;   // 교회 건물 가운데·도는 거리(m)
-    function openOut() {
+    function openOut(intro) {
       if (outView || dressing || riding) return;
       if (isSitting) standUp();
       isMoving = false; walkPath = []; targetPos.copy(characterGroup.position);
-      outView = { step: currentStepKey, pos: characterGroup.position.clone(), rot: characterGroup.rotation.y };
+      outView = { step: currentStepKey, pos: characterGroup.position.clone(), rot: characterGroup.rotation.y, intro: !!intro };
       if (curLevel() !== 'F1') goToTourStep('step1');            // 바깥(땅·외벽)은 1층에서만 그려서 1층으로 옮겨 놓고 봄
       fadedMeshes.forEach((f, m) => { m.material = f.orig; }); fadedMeshes.clear();   // 캐릭터를 가리던 벽 투명 처리 원래대로
       const c = OUT_C, R = OUT_R * Math.max(1, 0.8 / camera.aspect);   // 휴대폰 세로 화면은 옆이 좁아 더 멀리서                               // 교회 건물만 (모델엔 옆 빌딩·도로까지 있어 통째로 맞추면 너무 작게 보였음)
@@ -4958,18 +4997,70 @@
       const a = Math.atan2(camera.position.x - c.x, camera.position.z - c.z);   // 지금 보던 방향에서 시작
       camera.position.set(c.x + Math.sin(a) * R, c.y + R * 0.3, c.z + Math.cos(a) * R);
       controls.autoRotate = true; controls.autoRotateSpeed = 0.7;  // 약 85초에 한 바퀴
-      document.body.classList.add('outview'); showEl(document.getElementById('outBar'), true);
+      document.body.classList.add('outview'); if (!intro) showEl(document.getElementById('outBar'), true);
+      introOffset();
       shadowDirty = true;
     }
     function closeOut() {
       if (!outView) return;
       const o = outView; outView = null;
       controls.autoRotate = false; controls.maxDistance = o.prevMax; controls.minDistance = o.prevMin;
-      document.body.classList.remove('outview'); showEl(document.getElementById('outBar'), false);
+      document.body.classList.remove('outview'); showEl(document.getElementById('outBar'), false); introOffset();
+      if (o.intro) { flyIn(); return; }
       characterGroup.position.copy(o.pos); characterGroup.rotation.y = o.rot; targetPos.copy(o.pos);
       if (o.step !== currentStepKey) goToTourStep(o.step, true); else { lastCharPos.copy(o.pos); eyeCam(); }
       shadowDirty = true;
     }
+    // ---- 시작 화면(인트로): 메타사옥처럼 교회 건물이 천천히 도는 화면 + 이름·캐릭터 카드 → '교회 들어가기'를 누르면 하늘에서 내 캐릭터 뒤로 날아 내려감 ----
+    //   매번 보여 줌(이름·캐릭터는 지난번 것이 채워져 있어 바로 누르면 됨). 자동 검사(webdriver)는 ?intro=1 일 때만
+    function wantIntro() { const q = new URLSearchParams(location.search).get('intro'); return q === '1' || (q !== '0' && !navigator.webdriver); }
+    const introEl = document.getElementById('intro'), introName = document.getElementById('introName');
+    let introG = '';
+    function introOffset() {                                   // 넓은 화면에선 카드가 왼쪽에 있으니 건물을 오른쪽으로 비켜 보여 줌
+      const w = window.innerWidth, h = window.innerHeight;
+      if (outView && outView.intro && w > 760 && w > h) camera.setViewOffset(w, h, -w * 0.18, 0, w, h);
+      else if (outView && outView.intro && h > w) camera.setViewOffset(w, h, 0, h * 0.2, w, h);   // 휴대폰 세로: 카드가 아래에 있으니 건물을 위로 올려 보여 줌
+      else camera.clearViewOffset();
+      camera.updateProjectionMatrix();
+    }
+    function openIntro() {
+      introName.value = loadName(); introG = loadGender(); document.getElementById('introWarn').textContent = '';
+      document.querySelectorAll('.intro-g button').forEach((x) => x.classList.toggle('on', x.dataset.g === introG));
+      document.body.classList.add('intro'); showEl(introEl, true);
+      openOut(true);
+    }
+    document.querySelectorAll('.intro-g button').forEach((b) => b.addEventListener('click', () => {
+      introG = b.dataset.g; document.querySelectorAll('.intro-g button').forEach((x) => x.classList.toggle('on', x === b));
+      applyGender(characterGroup, introG); document.getElementById('introWarn').textContent = '';
+    }));
+    function enterChurch() {
+      const v = introName.value.trim().slice(0, 12), warn = document.getElementById('introWarn');
+      if (!v) { warn.textContent = '이름을 적어 주세요'; introName.focus(); return; }
+      if (!introG) { warn.textContent = '남자 또는 여자를 골라 주세요'; return; }
+      const changed = v !== loadName() || introG !== loadGender();
+      saveGender(introG); applyGender(characterGroup, introG); saveLook(myLook); saveName(v); setNameTag(v);
+      introName.blur(); showEl(introEl, false); document.body.classList.remove('intro');
+      closeOut();
+      if (changed && window.mdcNet) window.mdcNet.updateMe();
+    }
+    document.getElementById('introGo').addEventListener('click', (e) => { e.stopPropagation(); enterChurch(); });
+    introName.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') enterChurch(); });
+    introName.addEventListener('keyup', (e) => e.stopPropagation());
+    // 하늘에서 내 캐릭터 등 뒤로 약 1.8초 동안 부드럽게 내려감
+    let fly = null;
+    function flyIn() {
+      const fromP = camera.position.clone(), fromT = controls.target.clone();
+      lastCharPos.copy(characterGroup.position); eyeCam();
+      fly = { fromP, fromT, toP: camera.position.clone(), toT: controls.target.clone(), t: 0 };
+      camera.position.copy(fromP); controls.target.copy(fromT);
+    }
+    function stepFly(dt) {
+      fly.t = Math.min(1, fly.t + dt / 1.8); const e = fly.t < 0.5 ? 4 * fly.t ** 3 : 1 - (-2 * fly.t + 2) ** 3 / 2;
+      camera.position.lerpVectors(fly.fromP, fly.toP, e); controls.target.lerpVectors(fly.fromT, fly.toT, e);
+      camera.position.y += Math.sin(Math.PI * e) * 3;            // 살짝 둥글게
+      if (fly.t >= 1) { fly = null; lastCharPos.copy(characterGroup.position); }
+    }
+    window.__intro = { open: openIntro, enter: enterChurch, get flying() { return !!fly; } };
     document.getElementById('outBtn').addEventListener('click', (e) => { e.stopPropagation(); if (outView) closeOut(); else openOut(); });
     document.getElementById('outBack').addEventListener('click', (e) => { e.stopPropagation(); closeOut(); });
     document.querySelectorAll('.step-btn').forEach((btn) => btn.addEventListener('click', () => { if (outView) { const o = outView; outView = null; controls.autoRotate = false; controls.maxDistance = o.prevMax; controls.minDistance = o.prevMin;
@@ -4979,7 +5070,7 @@
     document.getElementById('lookOk').addEventListener('click', (e) => { e.stopPropagation(); closeLook(); });
     document.getElementById('lookReset').addEventListener('click', (e) => { e.stopPropagation(); myLook = defaultLook(myLook.g); applyLook(characterGroup, myLook); renderLook(); });
     window.__look = { open: openLook, close: closeLook, get look() { return myLook; }, set: (k, v) => { myLook[k] = v; applyLook(characterGroup, myLook); renderLook(); } };
-    { const saved = loadName(), g = loadGender(); if (g) applyGender(characterGroup, g); if (saved) setNameTag(saved); if (!saved || !g) askName(); }   // 처음(또는 성별을 아직 안 고른 분)만 창을 띄움
+    { const saved = loadName(), g = loadGender(); if (g) applyGender(characterGroup, g); if (saved) setNameTag(saved); if ((!saved || !g) && !wantIntro()) askName(); }   // 처음 오신 분은 시작 화면에서 이름·캐릭터를 고름   // 처음(또는 성별을 아직 안 고른 분)만 창을 띄움
     document.getElementById('btnPrayerWrite').addEventListener('click', () => openPrayers('write'));
     let shownRoom = null;
     function currentRoom() {                                   // 지금 있는 방 (문 앞 0.9m까지 포함)
@@ -5997,7 +6088,7 @@
       f = Math.abs(f) < 0.25 ? 0 : THREE.MathUtils.clamp(f, -1, 1);    // 손가락이 조금 비뚤어도 똑바로 가게 (가운데 틈을 넓게)
       r = Math.abs(r) < 0.25 ? 0 : THREE.MathUtils.clamp(r, -1, 1);
       if (!f && !r) return null;
-      if (dressing || outView) return null;              // 꾸미는/외관 보는 동안은 제자리
+      if (dressing || outView || fly) return null;              // 꾸미는/외관 보는 동안은 제자리
       return { f, r };
     }
     const clock = new THREE.Clock();
@@ -6127,10 +6218,10 @@
       if (isMoving) walkedSinceRide = true;
       wasNearEl = nearEl;
       if (pendingRide && !isMoving) { if (nearEl) ride(pendingRide); else pendingRide = null; }
-      if (dressing) dressCam(time); else if (!outView && viewMode === 'eye') followEye();
+      if (fly) stepFly(frameDt); else if (dressing) dressCam(time); else if (!outView && viewMode === 'eye') followEye();
       camBeforeUpdate();
-      controls.update();
-      if (!outView) camAfterUpdate();                      // 외관 볼 땐 벽 투명·천장 아래로 당기기 안 함
+      if (!fly) controls.update();
+      if (!outView && !fly) camAfterUpdate();                      // 외관 볼 땐 벽 투명·천장 아래로 당기기 안 함
       levelLabels.forEach(l => { if (l.visible) l.material.opacity = THREE.MathUtils.clamp((l.position.distanceTo(camera.position) - 2.5) / 2.5, 0, 1); }); // 너무 가까운 이름표는 흐리게
       { const cr = camera.position.y < -1.0; if (ceilingRig.visible !== cr) { ceilingRig.visible = cr; shadowDirty = true; } } // 천장 위에서 내려다보면 조명 줄이 객석을 가리므로 숨김
       updatePrayLight(myPrayLight, isPraying, time, frameDt);
@@ -6148,7 +6239,7 @@
 
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
+      camera.updateProjectionMatrix(); introOffset();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
     // 휴대폰 키보드: 대화창을 키보드 바로 위에 두고, 키보드가 내려가면 화면을 제자리로
