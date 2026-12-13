@@ -608,6 +608,7 @@
       sunLight.color.set(n ? 0x9fb4ff : 0xfff3e0); sunLight.intensity = n ? 0.18 : 1.4;
       renderer.toneMappingExposure = n ? 1.05 : 1.15;
       nightGlows.forEach((gm) => { gm.mat.opacity = n ? gm.night : gm.day; });
+      cityTime(n);
       glassMats.forEach((m) => { if (!m.emissive) return; m.emissive.set(n ? 0xffc27a : 0x000000); m.emissiveIntensity = n ? 0.55 : 0; });
       treeLeaves.forEach((m) => { if (!m.emissive) return; m.emissive.set(n ? 0x4f6a2e : 0x000000); m.emissiveIntensity = n ? 0.32 : 0; });   // 밤: 나무 아래 조명이 잎을 따뜻하게 비춤
       outdoorCross.forEach((m) => { if (!m.material.emissive) return; m.material.emissive.set(n ? 0xfff2d8 : 0x000000); m.material.emissiveIntensity = n ? 1.6 : 0; });
@@ -1177,6 +1178,7 @@
         try { fixRoads(loadedModel); } catch (e) { console.warn('도로 보정 실패', e); }
         try { fixCrosswalk(loadedModel); } catch (e) { console.warn('횡단보도 보정 실패', e); }
         try { streetCars(loadedModel); } catch (e) { console.warn('길가 차 보정 실패', e); }
+        try { buildCity(loadedModel); } catch (e) { console.warn('주변 동네 실패', e); }
         goToTourStep('step1'); // 처음부터 캐릭터 눈높이 시점
         try { if (wantIntro()) openIntro(); } catch (e) { console.warn('시작 화면 실패', e); }   // 메타사옥처럼 교회 건물이 도는 시작 화면
 
@@ -3503,6 +3505,110 @@
         const m = byName[n]; if (!m) return; const ps = new THREE.Vector3(); m.parent.getWorldScale(ps); m.position.y += dy / (ps.y || 1); m.updateMatrixWorld(true);
       });
     }
+    // ---- 교회 주변 동네 (사용자 "주변에 아파트·반짝이는 건물이 있으면 좋겠어") ----
+    //  모델의 회색 상자 빌딩 4채는 숨기고 같은 자리에 창문 있는 빌딩으로, 그리고 길 건너 상가·뒤쪽 아파트 단지·오른쪽 유리 빌딩을 새로 그림.
+    //  모두 걸어갈 수 있는 곳(교회 둘레 30m) 밖. 창문은 그림(캔버스) 한 장을 되풀이해 붙여 가볍게, 밤엔 창문 불이 켜지고 유리 빌딩 꼭대기 띠·빨간 항공등이 반짝임.
+    var cityNight = [], cityBlink = [], cityCrown = [], cityGroup = null;
+    function buildCity(root) {
+      const g = cityGroup = new THREE.Group(); g.name = 'CITY'; scene.add(g);
+      root.traverse((o) => { if (o.isMesh && /^ENV_CITY_BLDG_/.test(o.name)) { o.visible = false; o.userData.forceHidden = true; const i = clickableObjects.indexOf(o); if (i >= 0) clickableObjects.splice(i, 1); } });
+      const rnd = (() => { let a = 20261213; return () => ((a = (a * 1664525 + 1013904223) >>> 0) / 4294967296); })();   // 늘 같은 모양(같은 창문에 불)
+      const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+        const t = new THREE.CanvasTexture(c); if ('colorSpace' in THREE.Texture.prototype || true) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
+      // 창문 그림: 한 장에 가로 cols칸 × 세로 rows층 (낮 그림 + 밤 불빛 그림)
+      function facade(cols, rows, o) {
+        const W = 512, H = 512, cw = W / cols, rh = H / rows;
+        const day = canvasTex(W, H, (x) => {
+          x.fillStyle = o.wall; x.fillRect(0, 0, W, H);
+          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+            const X = c * cw, Y = r * rh;
+            if (o.glass) { const gr = x.createLinearGradient(X, Y, X + cw, Y + rh); gr.addColorStop(0, o.g1); gr.addColorStop(0.55, o.g2); gr.addColorStop(1, o.g1); x.fillStyle = gr; x.fillRect(X + 2, Y + 2, cw - 4, rh - 4);
+              if (rnd() < 0.18) { x.fillStyle = 'rgba(255,255,255,0.35)'; x.fillRect(X + 4, Y + 4, cw * 0.25, rh - 8); } }   // 햇빛 반사
+            else { x.fillStyle = o.win; x.fillRect(X + cw * 0.14, Y + rh * 0.2, cw * 0.72, rh * 0.55);
+              x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(X + cw * 0.14, Y + rh * 0.2, cw * 0.72, rh * 0.08);
+              if (o.balcony) { x.fillStyle = o.balcony; x.fillRect(X + 2, Y + rh * 0.78, cw - 4, rh * 0.16); x.fillStyle = 'rgba(0,0,0,0.12)'; x.fillRect(X + 2, Y + rh * 0.76, cw - 4, 3); }
+              x.fillStyle = 'rgba(0,0,0,0.06)'; x.fillRect(X, Y + rh - 3, cw, 3); }
+          }
+          if (o.glass) { x.fillStyle = o.mullion; for (let c = 0; c <= cols; c++) x.fillRect(c * cw - 2, 0, 4, H); for (let r = 0; r <= rows; r++) x.fillRect(0, r * rh - 1, W, 3); }
+        });
+        const night = canvasTex(W, H, (x) => {
+          x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+            if (rnd() > o.lit) continue; const X = c * cw, Y = r * rh, warm = rnd() < (o.warm ?? 0.7);
+            x.fillStyle = warm ? `hsl(${32 + rnd() * 14}, 95%, ${58 + rnd() * 18}%)` : `hsl(${195 + rnd() * 25}, 70%, ${70 + rnd() * 15}%)`;
+            if (o.glass) x.fillRect(X + 3, Y + 3, cw - 6, rh - 6); else x.fillRect(X + cw * 0.14, Y + rh * 0.2, cw * 0.72, rh * 0.55);
+          }
+        });
+        return { day, night, cols, rows };
+      }
+      const F = {
+        apt: facade(6, 8, { wall: '#eef0ec', win: '#7f97a8', balcony: '#d9ddd6', lit: 0.55, warm: 0.85 }),
+        apt2: facade(6, 8, { wall: '#f3ebe0', win: '#7d93a3', balcony: '#e5dccd', lit: 0.5, warm: 0.85 }),
+        office: facade(8, 8, { wall: '#d9d6cf', win: '#5f7584', lit: 0.4, warm: 0.4 }),
+        glass: facade(8, 8, { glass: true, wall: '#22384f', g1: '#2e5a82', g2: '#8fc2e8', mullion: '#c8d3dc', lit: 0.45, warm: 0.25 }),
+        glass2: facade(8, 8, { glass: true, wall: '#1f3d3a', g1: '#2f6f73', g2: '#9fe0dc', mullion: '#cfdcd9', lit: 0.4, warm: 0.3 }),
+      };
+      const roofM = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.9 });
+      // 벽 한 면 재질: 한 칸(창문 하나) 가로 unitW m, 한 층 3m 로 되풀이
+      function wallMat(f, w, h, unitW, extra) {
+        const day = f.day.clone(), night = f.night.clone(); day.needsUpdate = night.needsUpdate = true;
+        const rx = Math.max(1, w / unitW / f.cols), ry = h / 3 / f.rows; day.repeat.set(rx, ry); night.repeat.set(rx, ry);
+        const m = new THREE.MeshStandardMaterial(Object.assign({ map: day, emissiveMap: night, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.75 }, extra || {}));
+        cityNight.push(m); return m;
+      }
+      function block(f, x, z, w, d, h, unitW, extra, rotY) {   // x,z = 가운데, w = 가로(x), d = 깊이(z)
+        const side = wallMat(f, d, h, unitW, extra), front = wallMat(f, w, h, unitW, extra);
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [side, side, roofM, roofM, front, front]);
+        m.position.set(x, -0.28 + h / 2, z); if (rotY) m.rotation.y = rotY; m.userData.pickOnly = true; m.userData.noCamBlock = true; g.add(m); return m;
+      }
+      function sideLabel(m, text, w, d, h, color) {           // 아파트 옆벽 큰 동 번호
+        const t = canvasTex(256, 128, (x) => { x.clearRect(0, 0, 256, 128); x.fillStyle = color; x.font = '900 92px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, 66); });
+        const pm = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false });
+        [1, -1].forEach((sgn) => { const pl = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(d * 0.8, 10), Math.min(d * 0.4, 5)), pm); pl.position.set(sgn * (w / 2 + 0.05), h / 2 - 4, 0); pl.rotation.y = sgn * Math.PI / 2; m.add(pl); });
+      }
+      // 1) 모델에 있던 회색 빌딩 4채 자리 → 창문 있는 사무 빌딩·유리 빌딩
+      [[-32, -12, 10, 12, 26, 'office'], [-30, -26, 12, 14, 34, 'glass2'], [-15, -36, 14, 12, 30, 'office'], [26, -30, 12, 12, 24, 'glass']].forEach(([x, z, w, d, h, k]) =>
+        block(F[k], x, z, w, d, h, k.startsWith('glass') ? 2.4 : 2.2, k.startsWith('glass') ? { roughness: 0.25, metalness: 0.2 } : null));
+      // 2) 아파트 단지 (길 건너 멀리, 15~18층) — 동 번호
+      [[-78, 82, 34, 48, 'apt', '101'], [-40, 86, 34, 54, 'apt2', '102'], [-2, 82, 34, 48, 'apt', '103'], [36, 86, 34, 54, 'apt2', '104'], [-100, 20, 34, 51, 'apt', '105', Math.PI / 2], [-100, -30, 34, 45, 'apt2', '106', Math.PI / 2]].forEach(([x, z, w, h, k, no, ry]) => {
+        const m = block(F[k], x, z, w, 12, h, 2.6, null, ry); sideLabel(m, no + '동', w, 12, h, '#6b7d8f');
+        const top = new THREE.Mesh(new THREE.BoxGeometry(8, 4, 6), roofM); top.position.set(0, h / 2 + 2, 0); m.add(top);   // 옥상 기계실
+      });
+      // 3) 오른쪽 길 건너 높은 유리 빌딩 (밤에 꼭대기 띠·항공등 반짝)
+      [[52, -62, 22, 84, 'glass'], [76, -20, 20, 66, 'glass2'], [72, 34, 18, 74, 'glass'], [-62, -72, 20, 60, 'glass2'], [18, -78, 24, 44, 'office']].forEach(([x, z, w, h, k]) => {
+        const glass = k.startsWith('glass'), m = block(F[k], x, z, w, w, h, glass ? 2.6 : 2.2, glass ? { roughness: 0.22, metalness: 0.25 } : null);
+        if (!glass) return;
+        const crown = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, emissive: 0x7fd4ff, emissiveIntensity: 0.15, roughness: 0.3 }); cityCrown.push(crown);
+        const band = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 1.2, w + 0.4), crown); band.position.y = h / 2 - 1.5; m.add(band);
+        const red = new THREE.MeshBasicMaterial({ color: 0xff2a2a }); cityBlink.push(red);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 6, 6), roofM); pole.position.y = h / 2 + 3; m.add(pole);
+        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.6, 10, 8), red); lamp.position.y = h / 2 + 6.2; m.add(lamp);
+      });
+      // 4) 길 건너 낮은 상가 (간판·차양)
+      const SHOPS = [['☕ 카페', '#6b4f33', '#e9d8c0'], ['💊 약국', '#2f7d4f', '#e3f0e6'], ['🌷 꽃집', '#b0476b', '#f6e1e8'], ['🥐 빵집', '#a8662b', '#f5e6cf'], ['🏪 편의점', '#2563a8', '#e2ecf7'], ['📚 서점', '#5b4a8a', '#ebe6f5']];
+      SHOPS.forEach(([name, c1, c2], i) => {
+        const w = 12, h = 7 + (i % 3) * 2.5, x = -42 + i * 13.5, z = 40;
+        const m = block(F.office, x, z, w, 10, h, 2.2);
+        const sign = canvasTex(512, 128, (x2) => { x2.fillStyle = c1; x2.fillRect(0, 0, 512, 128); x2.strokeStyle = 'rgba(255,255,255,0.5)'; x2.lineWidth = 6; x2.strokeRect(8, 8, 496, 112);
+          x2.fillStyle = '#fff'; x2.font = '800 64px sans-serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText(name, 256, 68); });
+        const shop = canvasTex(512, 160, (x2) => { x2.fillStyle = c2; x2.fillRect(0, 0, 512, 160); x2.fillStyle = '#6d8394'; x2.fillRect(24, 18, 210, 142); x2.fillRect(278, 18, 210, 142);
+          x2.fillStyle = 'rgba(255,255,255,0.3)'; x2.fillRect(24, 18, 210, 14); x2.fillRect(278, 18, 210, 14); x2.fillStyle = '#4a3a2a'; x2.fillRect(236, 40, 40, 120); });
+        const sm = new THREE.MeshStandardMaterial({ map: sign, emissive: 0xffffff, emissiveMap: sign, emissiveIntensity: 0, roughness: 0.5 }); cityNight.push(sm);
+        const fm = new THREE.MeshStandardMaterial({ map: shop, emissive: 0xffffff, emissiveMap: shop, emissiveIntensity: 0, roughness: 0.6 }); cityNight.push(fm);
+        const put = (mesh, y, zz) => { mesh.position.set(0, -h / 2 + y, zz); mesh.rotation.y = Math.PI; m.add(mesh); };   // 교회 쪽(-z)을 봄
+        put(new THREE.Mesh(new THREE.PlaneGeometry(w, 3.2), fm), 1.6, -5.03);                    // 1층 가게 유리
+        put(new THREE.Mesh(new THREE.PlaneGeometry(w * 0.9, 2.0), sm), 5.6, -5.15);              // 큰 간판 (길가 나무 위로 보이게)
+        const aw = new THREE.Mesh(new THREE.BoxGeometry(w * 0.9, 0.12, 1.4), new THREE.MeshStandardMaterial({ color: c1, roughness: 0.7 })); aw.position.set(0, -h / 2 + 3.4, -5.7); aw.rotation.x = -0.25; m.add(aw);
+      });
+      g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.raycast = () => {}; } });   // 그림자·클릭 계산에서 빼서 가볍게
+    }
+    function cityTime(n) { cityNight.forEach((m) => { m.emissiveIntensity = n ? 1.0 : 0; }); cityCrown.forEach((m) => { m.emissiveIntensity = n ? 1.2 : 0.15; }); }
+    function tickCity(t) {                                    // 밤: 항공등 깜빡, 유리 빌딩 꼭대기 띠가 천천히 숨 쉬듯
+      if (!cityGroup || !cityGroup.visible) return;
+      const on = isNight ? (t % 1.6) < 0.25 : (t % 2.4) < 0.2;
+      cityBlink.forEach((m) => m.color.setHex(on ? 0xff2a2a : 0x3a0d0d));
+      if (isNight) cityCrown.forEach((m, i) => { m.emissiveIntensity = 0.9 + 0.5 * Math.sin(t * 1.3 + i * 1.7); });
+    }
     // 길가 차 (사용자: "바퀴가 없음"): 납작한 판 + 상자였던 차 4대를 숨기고, 같은 자리·같은 색으로 바퀴 달린 차를 새로 그림
     function streetCars(root) {
       const cars = {};
@@ -4602,6 +4708,7 @@
           mesh.material.depthWrite = true;
         });
         terrain.visible = !wp.isB1;
+        if (cityGroup) cityGroup.visible = !wp.isB1;          // 지하에선 동네를 안 그림
         controls.maxDistance = eye ? (wp.level === 'F1' ? 48 : 18) : 55;   // 1층(바깥)은 교회 전체가 보이게 48m까지, 실내는 18m
       }
 
@@ -6227,7 +6334,7 @@
       updatePrayLight(myPrayLight, isPraying, time, frameDt);
       Net.tick(performance.now());
       remotes.forEach((r) => { if (r.target) poseRemote(r, r.target, time, frameDt); });
-      fadeBubbles();
+      fadeBubbles(); tickCity(time);
       tickShadow(performance.now());
       { const o = { jumping, jumpV, jumpY }; stepJump(o, frameDt); jumping = o.jumping; jumpV = o.jumpV; jumpY = o.jumpY; }
       characterGroup.position.y += jumpY;                 // 그릴 때만 위로 (카메라·바닥 계산은 그대로)
