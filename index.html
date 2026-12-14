@@ -467,6 +467,46 @@
     @media (pointer: fine) { #snowBtn { left: 24px; bottom: 24px; } }
     @media (max-width: 720px) { #snowHud { top: calc(136px + env(safe-area-inset-top)); } }
     body.racing #snowBtn, body.racing #snowHud, body.dressing #snowBtn, body.outview #snowBtn { display: none !important; }
+    /* 🗺️ 땅따먹기 · 🎱 다 같이 미로 (메타사옥 광장 게임 옮겨 옴) — 게임 중엔 위 메뉴·조이스틱을 숨기고 게임 화면만 */
+    #pgBtn { position: absolute; left: 50%; bottom: calc(232px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6; max-width: 90vw; padding: 13px 22px; border-radius: 999px; border: 3px solid #1d2a5c;
+      background: linear-gradient(180deg, #ffe066, #ffc21a); color: #1d2a5c; font: 900 17px/1.2 sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 5px 0 #1d2a5c, 0 10px 22px rgba(0,0,0,0.3); cursor: pointer; animation: pgBob 1.6s ease-in-out infinite; }
+    #pgBtn.off { background: #e4e7ef; color: #5a6380; border-color: #8a93ad; box-shadow: 0 4px 0 #8a93ad; animation: none; }
+    #pgBtn:active { transform: translateX(-50%) translateY(3px); box-shadow: 0 2px 0 #1d2a5c; }
+    @keyframes pgBob { 50% { transform: translateX(-50%) translateY(-3px); } }
+    @media (pointer: fine) { #pgBtn { bottom: 110px; } }
+    #pgBtn[hidden], .pg-ui[hidden] { display: none !important; }
+    body.pgame #ui-overlay, body.pgame #joy, body.pgame #jumpBtn, body.pgame #chatOpen, body.pgame #voiceBtn, body.pgame #attendBtn, body.pgame #chatBar, body.pgame #uiShow, body.pgame #chatLog, body.pgame #snowBtn, body.pgame #snowHud, body.pgame #pgBtn { visibility: hidden; }
+    #mazeHud, #landHud { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); padding: 9px 16px; border-radius: 16px; background: rgba(15,20,36,.88); color: #fff; font-weight: 800; pointer-events: none; z-index: 6; font-variant-numeric: tabular-nums; box-sizing: border-box; }
+    #mazeHud { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 15px; white-space: nowrap; }
+    #mazeHud b { color: #ffd76a; font-size: 17px; }
+    #mazeHud .team { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    #mazeHud .team i { font-style: normal; font-size: 13px; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.12); }
+    #mazeHud .team i.on { background: #ffcf3a; color: #222; } #mazeHud .team i.me { outline: 2px solid #6aa6ff; }
+    #mazePad, #landPad { position: absolute; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; white-space: nowrap; text-align: center; z-index: 7; user-select: none; -webkit-user-select: none; }
+    #mazePad { touch-action: none; } #landPad { touch-action: manipulation; }
+    #mazePad p, #landPad p { margin: 0 auto 10px; display: table; padding: 6px 14px; border-radius: 12px; background: rgba(15,20,36,.86); color: #fff; font-weight: 800; font-size: 15px; border: 2px solid transparent; font-variant-numeric: tabular-nums; }
+    #mazePad button { width: 112px; height: 84px; margin: 0 8px; border-radius: 22px; border: 0; font-size: 44px; background: linear-gradient(#6aa6ff,#3b6fe0); color: #fff; box-shadow: 0 7px 0 #24479a, 0 10px 22px rgba(0,0,0,.45); touch-action: none; cursor: pointer; }
+    #mazePad button.on { transform: translateY(5px); box-shadow: 0 2px 0 #24479a, 0 4px 10px rgba(0,0,0,.4); background: linear-gradient(#ffd76a,#f5a623); }
+    #mazePad small, #landPad small { display: table; margin: 12px auto 0; padding: 4px 12px; border-radius: 10px; background: rgba(15,20,36,.8); color: #fff; font-size: 12px; }
+    #landHud { width: min(460px, 92vw); }
+    #landHud .t { text-align: center; font-size: 17px; margin-bottom: 7px; } #landHud .t b { color: #ffd76a; }
+    #landHud .bar { display: flex; height: 20px; border-radius: 10px; overflow: hidden; background: rgba(255,255,255,.15); }
+    #landHud .bar i { display: block; height: 100%; font: 800 11px sans-serif; font-style: normal; text-align: center; line-height: 20px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); transition: width .15s; }
+    #landHud .who { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 6px; font-size: 13px; }
+    #landHud .who span { white-space: nowrap; } #landHud .who span.me { text-decoration: underline; }
+    #landPad button { width: 180px; height: 100px; border-radius: 26px; border: 0; font: 900 32px sans-serif; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.35); box-shadow: 0 8px 0 rgba(0,0,0,.35), 0 12px 24px rgba(0,0,0,.45); touch-action: manipulation; cursor: pointer; }
+    #landPad button.hit { animation: landHit .12s; }
+    @keyframes landHit { 50% { transform: translateY(6px) scale(.96); box-shadow: 0 2px 0 rgba(0,0,0,.35), 0 4px 10px rgba(0,0,0,.4); } }
+    #mazePop, #landPop { position: absolute; top: 34%; left: 50%; transform: translateX(-50%); padding: 10px 20px; border-radius: 14px; background: rgba(15,20,36,.88); color: #fff; font-size: 21px; font-weight: 900; pointer-events: none; z-index: 8; white-space: nowrap; }
+    #mazeRes, #landRes { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); min-width: 290px; max-width: 92vw; padding: 22px 26px; border-radius: 20px; background: rgba(20,26,44,.96); color: #fff; text-align: center; z-index: 20; box-shadow: 0 10px 40px rgba(0,0,0,.6); box-sizing: border-box; }
+    #mazeRes h2, #landRes h2 { margin: 0 0 8px; font-size: 26px; color: #ffd76a; }
+    #mazeRes p { margin: 6px 0; font-size: 15px; } #mazeRes p.t { opacity: .8; }
+    #landRes ol { text-align: left; margin: 8px 0; padding-left: 22px; font-size: 16px; line-height: 1.8; } #landRes li.me { color: #ffd76a; font-weight: 800; }
+    #landRes p { margin: 4px 0; font-size: 13px; opacity: .8; }
+    #mazeRes em, #landRes em { display: block; font-style: normal; font-size: 21px; font-weight: 900; color: #7dffa8; margin: 10px 0; }
+    #mazeRes button, #landRes button { margin-top: 10px; padding: 10px 26px; border: 0; border-radius: 12px; background: #ffcf3a; color: #222; font-weight: 800; font-size: 15px; cursor: pointer; }
+    #mazeQuit, #landQuit { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; z-index: 7; padding: 9px 14px; border: 2px solid rgba(255,255,255,.4); border-radius: 999px; background: rgba(15,20,36,.86); color: #fff; font-weight: 700; cursor: pointer; }
+    @media (max-width: 720px) { #mazeHud { font-size: 13px; } #mazePad button { width: 92px; height: 74px; font-size: 38px; } #mazeQuit, #landQuit { top: calc(118px + env(safe-area-inset-top)); } }
     #raceHud, #raceBig, #raceItem, #raceSpeed, #raceRes { font-family: inherit; }
     #raceHud[hidden], #raceBig[hidden], #raceItem[hidden], #raceSpeed[hidden], #raceRes[hidden] { display: none; }
     #raceHud { position: absolute; left: 50%; transform: translateX(-50%); z-index: 6; pointer-events: none; color: #fff; text-align: center; }
@@ -660,6 +700,9 @@
   <div id="snowMsg" hidden></div>
   <div id="snowSplat"></div>
   <button id="snowBtn" aria-label="눈 던지기">❄<span>던지기</span></button>
+  <button id="pgBtn" type="button" hidden></button>
+  <div id="mazeHud" class="pg-ui" hidden></div><div id="mazePad" class="pg-ui" hidden></div><div id="mazePop" class="pg-ui" hidden></div><div id="mazeRes" class="pg-ui" hidden></div><button id="mazeQuit" class="pg-ui" type="button" hidden>✕ 나가기</button>
+  <div id="landHud" class="pg-ui" hidden></div><div id="landPad" class="pg-ui" hidden></div><div id="landPop" class="pg-ui" hidden></div><div id="landRes" class="pg-ui" hidden></div><button id="landQuit" class="pg-ui" type="button" hidden>✕ 나가기</button>
   <div id="raceBig" hidden></div>
   <div id="raceItem" hidden></div>
   <div id="raceSpeed" hidden></div>
@@ -1351,6 +1394,7 @@
         try { buildTraffic(); } catch (e) { console.warn('도로·차 실패', e); }
         try { buildRace(); } catch (e) { console.warn('킥보드 경주 실패', e); }
         try { buildSnow(); } catch (e) { console.warn('눈싸움장 실패', e); }
+        try { buildPG(); } catch (e) { console.warn('놀이 마당 실패', e); }
         goToTourStep('step1'); // 처음부터 캐릭터 눈높이 시점
         try { if (wantIntro()) openIntro(); } catch (e) { console.warn('시작 화면 실패', e); }   // 메타사옥처럼 교회 건물이 도는 시작 화면
 
@@ -5511,6 +5555,7 @@
         ch.on('broadcast', { event: 'race' }, ({ payload }) => onRace(payload));
         ch.on('broadcast', { event: 'snow' }, ({ payload }) => onSnow(payload));
         ch.on('broadcast', { event: 'pfx' }, ({ payload }) => onPrayFx(payload));
+        ch.on('broadcast', { event: 'pg' }, ({ payload }) => onPG(payload));
         ch.subscribe(async (status, err) => {
           if (ch !== this.ch) return;                    // 예전 연결에서 온 소식은 무시
           if (status === 'SUBSCRIBED') { this.ready = true; this.tries = 0; this.subAt = performance.now(); await ch.track(myState()); this.setStatus(true); this.joinFloor(); }
@@ -5568,6 +5613,7 @@
           if (data.t === 'race') onRace(data.p);
           if (data.t === 'snow') onSnow(data.p);
           if (data.t === 'pfx') onPrayFx(data.p);
+          if (data.t === 'pg') onPG(data.p);
         };
         setInterval(() => { const now = performance.now(); seen.forEach((t, id) => { if (now - t > 12000) { seen.delete(id); const p = this.peers.get(id); this.peers.delete(id); if (p) sysLine(`${p.n}님이 나가셨어요`); this.syncPeers(); } }); }, 2000);
         this.setStatus(true);
@@ -5971,7 +6017,7 @@
       const diffTime = performance.now() - downTime;
       const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
       if (diffTime > 260 || dist > 6) return;
-      if (dressing || outView || racing() || e.target.closest('#raceCtl') || e.target.closest('#raceRes') || e.target.closest('#outBar') || e.target.closest('#lookPanel') || e.target.closest('#jumpBtn') || e.target.closest('#ui-overlay') || e.target.closest('#uiShow') || e.target.closest('#joy') || e.target.closest('#elevPanel') || e.target.closest('#nameModal') || e.target.closest('#prayerPanel') || e.target.closest('#chatBar') || e.target.closest('#chatOpen') || e.target.closest('#voiceBtn') || e.target.closest('#attendBtn') || e.target.closest('#attendPanel') || e.target.closest('#chatLog button')) return;
+      if (dressing || outView || racing() || pgOn() || e.target.closest('.pg-ui') || e.target.closest('#pgBtn') || e.target.closest('#raceCtl') || e.target.closest('#raceRes') || e.target.closest('#outBar') || e.target.closest('#lookPanel') || e.target.closest('#jumpBtn') || e.target.closest('#ui-overlay') || e.target.closest('#uiShow') || e.target.closest('#joy') || e.target.closest('#elevPanel') || e.target.closest('#nameModal') || e.target.closest('#prayerPanel') || e.target.closest('#chatBar') || e.target.closest('#chatOpen') || e.target.closest('#voiceBtn') || e.target.closest('#attendBtn') || e.target.closest('#attendPanel') || e.target.closest('#chatLog button')) return;
 
       mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -6378,7 +6424,7 @@
     let nav = null, walkPath = [];
     function buildNav() {
       const fy = currentFloorY;
-      const B = fy < -3 ? [-13.3, -17.9, 0.9, 0.5, 0.1] : fy > 2 ? [-12.6, -17.7, 0.4, 0.4, 0.1] : [-30, -46, 25, 30, 0.15];
+      const B = fy < -3 ? [-13.3, -17.9, 0.9, 0.5, 0.1] : fy > 2 ? [-12.6, -17.7, 0.4, 0.4, 0.1] : [-30, -55, 25, 30, 0.15];
       const [x0, z0, x1, z1, S] = B, W = Math.ceil((x1 - x0) / S) + 1, H = Math.ceil((z1 - z0) / S) + 1;
       const blocked = new Uint8Array(W * H), R = BODY_R + 0.03, R2 = R * R;
       const v = new THREE.Vector3();
@@ -6528,6 +6574,7 @@
     const keys = {};
     window.addEventListener('keydown', (e) => {
       keys[e.code] = true;
+      if (pgG && pgKey(e)) return;                         // 🗺️ 땅따먹기 · 🎱 미로: 게임 중엔 키를 게임이 씀 (E = 시작)
       if (e.code === 'Space' && !/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); if (!e.repeat) jump(); }   // 스페이스바 = 점프
       if (e.code === 'KeyF' && Snow && Snow.inField && !/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); if (!e.repeat) snowThrow(); }   // F = 눈 던지기 (눈싸움장 안)
     });
@@ -6539,7 +6586,7 @@
     let jumpY = 0, jumpV = 0, jumping = false;
     window.__jumpY = () => jumpY;
     function jump() {
-      if (jumping || isSitting || dressing || riding || outView) return;
+      if (jumping || isSitting || dressing || riding || outView || pgOn()) return;
       if (isPraying || isEating) { isPraying = false; isEating = false; }
       jumping = true; jumpV = JUMP_V; if (window.mdcNet) window.mdcNet.send('jump', { id: PrayerStore.device() });
     }
@@ -6561,7 +6608,7 @@
       f = Math.abs(f) < 0.25 ? 0 : THREE.MathUtils.clamp(f, -1, 1);    // 손가락이 조금 비뚤어도 똑바로 가게 (가운데 틈을 넓게)
       r = Math.abs(r) < 0.25 ? 0 : THREE.MathUtils.clamp(r, -1, 1);
       if (!f && !r) return null;
-      if (dressing || outView || fly || racing()) return null;              // 꾸미는/외관 보는 동안은 제자리
+      if (dressing || outView || fly || racing() || pgOn()) return null;              // 꾸미는/외관 보는/게임하는 동안은 제자리
       return { f, r };
     }
     // ==== 🛴 킥보드 경주 '교회로 가는 길' (사용자 "메타 사옥처럼 … 교회 우측에 모이는 공간 … 먼 도로에서 아이템 장애물 피해 교회로 빨리 도착") ====
@@ -7021,9 +7068,9 @@
         x.strokeStyle = '#1d4f9c'; x.lineWidth = 12; x.strokeRect(6, 6, w - 12, h - 12); });
       const sm = new THREE.MeshStandardMaterial({ map: st, emissive: 0xffffff, emissiveMap: st, emissiveIntensity: 0.2, roughness: 0.6 }); cityNight.push(sm);
       [1, -1].forEach((e) => { const b = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 1.13), sm); b.position.set(cx, 3.0, F.z1 + e * 0.06); if (e < 0) b.rotation.y = Math.PI; b.name = 'SNOW_SIGN'; g.add(b); });   // 간판은 캐릭터를 가리면 투명해지게(카메라 가림 판정에 넣음)
-      // 모서리 눈 덮인 전나무
+      // 모서리 눈 덮인 전나무 (12-14 북동쪽 나무는 🗺️·🎱 놀이 마당 가는 길과 시야를 막아서 뺌)
       const pineM = new THREE.MeshStandardMaterial({ color: 0x2f6b45, roughness: 0.85 });
-      [[F.x0 - 0.9, F.z0 - 0.6], [F.x1 + 0.9, F.z0 - 0.6], [F.x0 - 0.9, F.z1 + 0.2]].forEach(([x, z], i) => {
+      [[F.x0 - 0.9, F.z0 - 0.6], [F.x0 - 0.9, F.z1 + 0.2]].forEach(([x, z], i) => {
         const t = new THREE.Group(); t.position.set(x, 0, z); const sc = 1 + (i % 2) * 0.25;
         const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.6, 8), woodM); tr.position.y = 0.3; t.add(tr);
         [[1.0, 1.0, 1.0], [0.8, 0.9, 1.6], [0.55, 0.8, 2.15]].forEach(([r, hgt, y]) => { const c = new THREE.Mesh(new THREE.ConeGeometry(r, hgt, 10), pineM); c.position.y = y; t.add(c);
@@ -7042,8 +7089,8 @@
       // 교회 오른쪽 인도에 길 안내 표지판 (교회 뒤 광장으로)
       const sg = rTex(512, 256, (x, w, h) => { x.fillStyle = '#1d2a5c'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.fillRect(10, 10, w - 20, h - 20);
         x.fillStyle = '#1d2a5c'; x.font = '900 90px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('↑', 70, h / 2);
-        x.textAlign = 'left'; x.font = '900 46px sans-serif'; x.fillText('🛴 킥보드 경주', 130, 82); x.fillText('⛄ 눈싸움장', 130, 150);
-        x.font = '700 28px sans-serif'; x.fillStyle = '#4a5578'; x.fillText('교회 뒤 광장으로 쭉!', 130, 208); });
+        x.textAlign = 'left'; x.font = '900 40px sans-serif'; x.fillText('🛴 킥보드 경주', 130, 52); x.fillText('⛄ 눈싸움장', 130, 104); x.fillText('🗺️ 땅따먹기 · 🎱 미로', 130, 156);   // 12-14 놀이 마당 게임 더함
+        x.font = '700 26px sans-serif'; x.fillStyle = '#4a5578'; x.fillText('교회 뒤 광장으로 쭉!', 130, 214); });
       const sgM = new THREE.MeshStandardMaterial({ map: sg, emissive: 0xffffff, emissiveMap: sg, emissiveIntensity: 0.2, roughness: 0.6 }); cityNight.push(sgM);
       const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9), sgM); sign.position.set(5.6, 1.9, -4.0); deco(sign);
       const sb = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9), new THREE.MeshStandardMaterial({ color: 0x1d2a5c })); sb.rotation.y = Math.PI; sb.position.set(5.6, 1.9, -4.01); deco(sb);
@@ -7288,6 +7335,602 @@
       }
     }
     window.__pfx = PFX; window.__dbg.prayOffer = (t) => prayOffer(t || '기도제목'); window.__dbg.prayLaunch = () => prayLaunch(characterGroup, true);
+    // ==== 🗺️ 땅따먹기 · 🎱 다 같이 미로 (12-14 사용자 "메타사옥에 한 땅따먹기 게임이랑 협동 게임 교회에도 넣어 줘") ====
+    //  메타사옥 광장 게임 두 개를 옮겨 옴. 교회 뒤 광장, ⛄ 눈싸움장 너머(북쪽)에 새로 깐 '놀이 마당'에 5×5m 칸 두 개를 나란히 둠 (서쪽 🎱 미로 · 동쪽 🗺️ 땅따먹기).
+    //  교회에는 돈이 없어서 상금은 빼고 순위·기록만. 사람이 적을 때도 해 볼 수 있게 혼자서도 시작됨(연습).
+    //  계산은 '방장'(참가자 중 기기 id가 가장 작은 사람) 화면이 하고 큰 방 신호 'pg'로 알림 — {t:'land'|'maze', k:'start'|'in'|'st'|'end'|'quit'|'roles'}.
+    const PG = { z: -48.5, w: 5, kz: -51.9, x0: -7.6, x1: 4.0, z0: -54.0, z1: -42.9 };   // 칸 가운데 z, 칸 크기, 안내판 z, 놀이 마당 바닥 범위
+    const pgMe = () => PrayerStore.device();
+    const pgTouch = () => matchMedia('(pointer: coarse)').matches;
+    function pgName(id) { if (id === pgMe()) return loadName() || '성도'; const r = remotes.get(id); if (r && r.name) return r.name; const p = Net.peers.get(id); return (p && p.n) || '성도'; }
+    function pgHere(id) { return id === pgMe() || Net.peers.has(id) || remotes.has(id); }
+    function pgOthers() { const out = []; remotes.forEach((r, id) => { if (r.group.visible && r.target && (r.target.lv || 'F1') === 'F1') out.push([id, r.group.position.x, r.group.position.z]); }); return out; }
+    const pgEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    function pgSfx(f, d, type, v) {
+      try { const ac = getAudio(), t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(v || 0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {}
+    }
+    const pgDing = () => { [1047, 1319, 1568].forEach((f, i) => setTimeout(() => pgSfx(f, 0.25, 'triangle', 0.08), i * 90)); };
+    function pgDeco(o) { o.traverse((m) => { if (m.isMesh) { m.raycast = () => {}; m.userData.pickOnly = true; m.userData.noCamBlock = true; } }); return o; }
+    const PG_BLOCK_M = new THREE.MeshBasicMaterial({ visible: false });
+    function pgBlocker(parent, x, z, w, d) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, 1.0, d), PG_BLOCK_M); b.position.set(x, 0.5, z); b.userData.noCamBlock = true; parent.add(b); return b; }   // 걷기만 막는 보이지 않는 상자
+    // 안내판 (두 게임 같은 모양: 칸 바로 북쪽(판 뒤) — 다가오는 쪽에서 판을 가리지 않게, 앞뒤 두 장. 판 글씨는 카메라를 가리면 투명해짐)
+    function pgSign(parent, x, title, lines, band) {
+      const tex = rTex(640, 360, (c, w, h) => {
+        c.fillStyle = '#2b2350'; c.fillRect(0, 0, w, h); band(c, w, h);
+        c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 6;
+        c.font = '900 68px sans-serif'; c.fillText(title, w / 2, 120);
+        c.font = '800 40px sans-serif'; lines.forEach((t, i) => c.fillText(t, w / 2, 214 + i * 62));
+      });
+      const m = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.25, roughness: 0.6 }); cityNight.push(m);
+      [1, -1].forEach((e) => { const b = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.96), m); b.position.set(x, 1.75, PG.kz + e * 0.06); if (e < 0) b.rotation.y = Math.PI; b.name = 'PG_SIGN'; parent.add(b); });
+      const postM = new THREE.MeshStandardMaterial({ color: 0x2a2d34, roughness: 0.5, metalness: 0.4 });
+      [-1, 1].forEach((e) => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.0, 0.1), postM); p.position.set(x + e * 0.75, 1.0, PG.kz); pgDeco(p); parent.add(p); });
+      pgBlocker(parent, x, PG.kz, 1.7, 0.2);
+    }
+    let pgG = null;
+    function buildPG() {
+      if (!cityGroup) return;
+      pgG = new THREE.Group(); pgG.name = 'PLAY_YARD'; cityGroup.add(pgG);
+      // 놀이 마당 바닥 (보도블록 무늬) — 눈싸움장 북쪽 빈 땅
+      const W = PG.x1 - PG.x0, D = PG.z1 - PG.z0;
+      const tile = rTex(256, 256, (c, w, h) => { c.fillStyle = '#d8d2c6'; c.fillRect(0, 0, w, h); c.strokeStyle = '#bdb5a6'; c.lineWidth = 4;
+        for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(0, i * 64); c.lineTo(w, i * 64); c.stroke(); }
+        for (let j = 0; j < 4; j++) for (let i = 0; i <= 2; i++) { const x = i * 128 + (j % 2) * 64; c.beginPath(); c.moveTo(x, j * 64); c.lineTo(x, j * 64 + 64); c.stroke(); } }, true);
+      tile.repeat.set(W / 2, D / 2);
+      const fl = new THREE.Mesh(new THREE.BoxGeometry(W, 0.2, D), new THREE.MeshStandardMaterial({ map: tile, roughness: 0.9 })); fl.position.set((PG.x0 + PG.x1) / 2, -0.1, (PG.z0 + PG.z1) / 2); fl.receiveShadow = true; pgDeco(fl); pgG.add(fl);
+      clickableObjects.push(fl); fl.raycast = THREE.Mesh.prototype.raycast;   // 바닥을 눌러서 걸어갈 수 있게
+      // 가장자리 작은 화단(북쪽) + 가로등 2개
+      const hedgeM = new THREE.MeshStandardMaterial({ color: 0x4f8f4a, roughness: 0.85 }), potM = new THREE.MeshStandardMaterial({ color: 0x8b8378, roughness: 0.9 });
+      for (let x = PG.x0 + 1.2; x < 8; x += 2.4) { const pot = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.4, 0.6), potM); pot.position.set(x, 0.2, PG.z0 + 0.4); pgDeco(pot); pgG.add(pot);
+        const h = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 8), hedgeM); h.scale.set(1.7, 0.6, 0.55); h.position.set(x, 0.55, PG.z0 + 0.4); pgDeco(h); pgG.add(h); }
+      pgBlocker(pgG, 0.2, PG.z0 + 0.4, 15.6, 0.7);
+      lamp(-6.9, -45.0); lamp(7.6, -45.0);
+      function lamp(x, z) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 3.2, 10), potM.clone()); p.material.color.set(0x2a2d34); p.position.set(x, 1.6, z); pgDeco(p); pgG.add(p);
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), new THREE.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0xffe08a, emissiveIntensity: 0.6 })); b.position.set(x, 3.25, z); pgDeco(b); pgG.add(b); }
+      PGLand.build(); PGMaze.build();
+      document.getElementById('pgBtn').addEventListener('click', (e) => { e.preventDefault(); const g = pgNearGame(); if (g) g.tryStart(); });
+    }
+    function pgNearGame() {
+      if (curLevel() !== 'F1' || racing() || outView || dressing || pgOn()) return null;
+      const p = characterGroup.position;
+      if (PGLand.near(p.x, p.z)) return PGLand;
+      if (PGMaze.near(p.x, p.z)) return PGMaze;
+      return null;
+    }
+    function pgOn() { return !!(PGLand && PGMaze) && (PGLand.playing || PGMaze.playing); }
+    function onPG(e) { if (!e || typeof e !== 'object' || e.id === undefined && e.gid === undefined) return; if (e.t === 'land') PGLand.onEvent(e); else if (e.t === 'maze') PGMaze.onEvent(e); }
+    const pgSend = (e) => Net.send('pg', e);
+    function pgKey(e) {                                       // keydown 맨 앞: 게임 중이면 키를 게임이 씀 (걷기·점프 막음)
+      if (/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return false;
+      if (PGLand.playing) { PGLand.key(e); return true; }
+      if (PGMaze.playing) { if (/^(Arrow|Key[WASD]$|Space)/.test(e.code)) e.preventDefault(); return true; }
+      if (e.code === 'KeyE' && !e.repeat) { const g = pgNearGame(); if (g) { g.tryStart(); return true; } }
+      return false;
+    }
+    let pgCamOn = false;
+    const pgOut = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
+    function pgCam() {
+      if (!(PGLand.camPose(pgOut) || PGMaze.camPose(pgOut))) return;
+      const k = pgCamOn ? 1 - Math.exp(-5 * Math.min(frameDt || 0.016, 0.1)) : 1; pgCamOn = true;
+      camera.position.lerp(pgOut.pos, k); controls.target.lerp(pgOut.look, k); camera.lookAt(controls.target);
+    }
+    function pgChanged() {                                    // 게임에 들어가거나 나올 때
+      const on = pgOn(); document.body.classList.toggle('pgame', on);
+      if (on) { isMoving = false; walkPath = []; keyDriving = false; targetPos.copy(characterGroup.position); if (isSitting) standUp(); isPraying = false; showEl(elevPanel, false); }
+      else if (pgCamOn) { pgCamOn = false; eyeCam(); }
+    }
+    function pgTick() {
+      if (!pgG) return;
+      PGLand.tick(); PGMaze.tick(keys);
+      const g = pgNearGame(), btn = document.getElementById('pgBtn'), txt = g ? g.prompt() : '';
+      if (btn.hidden !== !txt) btn.hidden = !txt;
+      if (txt && btn.textContent !== txt) btn.textContent = txt;
+      if (txt) btn.classList.toggle('off', /하고 있어요/.test(txt));
+    }
+
+    // ---------------- 🗺️ 땅따먹기 ----------------
+    //  2~4명(혼자 연습도 됨)이 판 옆 노란 줄 안에 모여 시작 → 각자 모서리 하나씩, 30초 동안 연타! 한 번 누를 때마다 내 땅 옆 빈 칸 하나가 내 색으로.
+    //  빈 칸이 없으면 옆 사람 땅을 2번에 1칸 뺏음(모서리 시작 칸은 못 뺏음). 끝나면 땅이 가장 넓은 사람이 1등.
+    var PGLand = (() => {
+      const LAND = { x: 3.3, z: PG.z, N: 24, C: 3.6 / 24, time: 30 };
+      const { N, C } = LAND, B = N * C, PAD = (PG.w - B) / 2;
+      const CORNERS = [[0, 0], [N - 1, 0], [N - 1, N - 1], [0, N - 1]];   // 북서 · 북동 · 남동 · 남서
+      const COLORS = ['#ff5fa8', '#4f8cff', '#ffb300', '#3fbf6b'], CNAME = ['분홍', '파랑', '노랑', '초록'];
+      const CORNER_K = new Set(CORNERS.map(([i, j]) => j * N + i));
+      const SLOTS = { 1: [0], 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] };   // 2명이면 마주 보는 모서리
+      const STEAL = 2, MAXRATE = 15;
+      const near = (x, z) => curLevel() === 'F1' && Math.abs(x - LAND.x) < B / 2 + PAD && Math.abs(z - LAND.z) < B / 2 + PAD;
+      const cx = (i) => -B / 2 + (i + 0.5) * C;
+      const nb = (k) => { const i = k % N, j = (k / N) | 0, o = []; if (i > 0) o.push(k - 1); if (i < N - 1) o.push(k + 1); if (j > 0) o.push(k - N); if (j < N - 1) o.push(k + N); return o; };
+      const enc = (g) => Array.from(g, (o) => (o < 0 ? '.' : String(o))).join('');
+      const dec = (s, g) => { if (typeof s !== 'string' || s.length !== N * N) return false; for (let k = 0; k < N * N; k++) { const c = s[k]; g[k] = c >= '0' && c <= '3' ? +c : -1; } return true; };
+      const $ = (id) => document.getElementById(id);
+      const now = () => Date.now();
+      const grid = new Int8Array(N * N).fill(-1), bump = new Float32Array(N * N);
+      const st = { phase: 'idle', ids: [], slot: {}, gid: '', at: 0, e: 0, quit: new Set(), my: 0, sentN: -1, lastIn: 0,
+        got: new Map(), used: new Map(), credit: [0, 0, 0, 0], presses: [0, 0, 0, 0], recv: 0, endAt: 0, result: null, other: 0, names: {}, clearAt: 0 };
+      let V = null, dirty = true;
+      const mine = () => st.ids.includes(pgMe()) && !st.quit.has(pgMe());
+      const active = () => st.ids.filter((id) => !st.quit.has(id) && pgHere(id));
+      const iAmHost = () => { const a = active(); return a.length && a.slice().sort()[0] === pgMe(); };
+      const nameOf = (id) => st.names[id] && id !== pgMe() && !remotes.has(id) ? st.names[id] : pgName(id);
+      const busyOther = () => st.other && now() - st.other < 5000;
+      const atBoard = () => { const out = [], p = characterGroup.position; if (near(p.x, p.z)) out.push(pgMe()); pgOthers().forEach(([id, x, z]) => { if (near(x, z)) out.push(id); }); return out; };
+      const counts = () => { const c = [0, 0, 0, 0]; for (let k = 0; k < N * N; k++) if (grid[k] >= 0) c[grid[k]]++; return c; };
+      const setCell = (k, o) => { if (grid[k] === o) return; grid[k] = o; bump[k] = 1; dirty = true; };
+      function clearGrid(ids) { grid.fill(-1); bump.fill(0); (ids || []).forEach((id) => { const p = st.slot[id]; if (p !== undefined) { const [i, j] = CORNERS[p]; grid[j * N + i] = p; } }); dirty = true; }
+
+      function build() {
+        const g = new THREE.Group(); g.position.set(LAND.x, 0, LAND.z); pgG.add(g);
+        const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o });
+        const e = B / 2 + PAD;
+        const mat = new THREE.Mesh(new THREE.PlaneGeometry(e * 2, e * 2), M(0x3b3f66)); mat.rotation.x = -Math.PI / 2; mat.position.y = 0.012; mat.receiveShadow = true; g.add(mat);
+        for (const [x, z, w, d] of [[0, -e, 2 * e + 0.12, 0.12], [0, e, 2 * e + 0.12, 0.12], [-e, 0, 0.12, 2 * e], [e, 0, 0.12, 2 * e]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, 0.01, d), M(0xffcf3a, { emissive: 0x553300 })); b.position.set(x, 0.02, z); g.add(b); }   // 노란 테두리 (여기 안에 서면 참가)
+        const base = new THREE.Mesh(new THREE.BoxGeometry(B + 0.24, 0.06, B + 0.24), M(0x2b2350)); base.position.y = 0.03; base.receiveShadow = true; g.add(base);
+        const tiles = new THREE.InstancedMesh(new THREE.BoxGeometry(C * 0.9, 1, C * 0.9), M(0xffffff, { roughness: 0.45 }), N * N); tiles.receiveShadow = true; g.add(tiles);
+        const flags = CORNERS.map(([i, j], p) => { const x = (i ? 1 : -1) * (B / 2 - 0.05), z = (j ? 1 : -1) * (B / 2 - 0.05);
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.7), M(0xdddddd)); pole.position.set(x, 0.4, z); g.add(pole);
+          const f = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.17), M(COLORS[p], { side: THREE.DoubleSide, emissive: COLORS[p], emissiveIntensity: 0.25 })); f.position.set(x + 0.13, 0.66, z); g.add(f); return f; });
+        pgDeco(g);
+        pgBlocker(pgG, LAND.x, LAND.z, B + 0.24, B + 0.24);
+        pgSign(pgG, LAND.x, '🗺️ 땅따먹기', ['30초 연타 · 넓은 땅이 1등!', '노란 칸 안에서 시작 단추'], (c, w) => { const q = w / 4; COLORS.forEach((col, i) => { c.fillStyle = col; c.fillRect(i * q, 0, q, 24); }); });
+        V = { tiles, flags };
+        $('landQuit').onclick = () => { if (confirm('땅따먹기에서 나갈까요?')) quit(); };
+      }
+
+      function tryStart() {
+        if (st.phase !== 'idle' || busyOther()) { sysLine('🗺️ 지금 다른 분들이 하고 있어요. 끝나면 시작할 수 있어요'); return; }
+        const ids = atBoard(); if (!ids.length) return;
+        const p = characterGroup.position, d = (id) => { if (id === pgMe()) return 0; const r = remotes.get(id); return r ? Math.hypot(r.group.position.x - p.x, r.group.position.z - p.z) : 99; };
+        const pick = ids.sort((a, b) => d(a) - d(b)).slice(0, 4).sort();
+        const e = { t: 'land', k: 'start', id: pgMe(), gid: `${pgMe()}:${now()}`, ids: pick, at: now() + 4000, names: pick.map(pgName) };
+        pgSend(e); onEvent(e);
+      }
+      function quit() { if (!mine()) return; const e = { t: 'land', k: 'quit', gid: st.gid, id: pgMe() }; pgSend(e); onEvent(e); }
+      function reset() { Object.assign(st, { phase: 'idle', ids: [], slot: {}, gid: '', e: 0, my: 0, sentN: -1, credit: [0, 0, 0, 0], presses: [0, 0, 0, 0], result: null }); st.quit.clear(); st.got.clear(); st.used.clear(); clearGrid(); const pad = $('landPad'); if (pad) delete pad.dataset.on; ui(); }
+
+      function onEvent(e) {
+        if (!e || e.t !== 'land') return;
+        if (e.k === 'start' && Array.isArray(e.ids)) {
+          const ids = e.ids.filter((x) => typeof x === 'string').slice(0, 4).sort();
+          if (!ids.length || (st.phase !== 'idle' && st.gid && st.gid < String(e.gid))) return;   // 거의 동시에 두 번 시작하면 먼저 만든 쪽
+          const names = Array.isArray(e.names) ? e.names.map((x) => String(x).slice(0, 16)) : [];
+          if (!ids.includes(pgMe())) { st.other = now(); if (curLevel() === 'F1' && !mine()) sysLine(`🗺️ ${names.slice(0, 4).join(' · ')} 님이 땅따먹기를 시작했어요!`); return; }
+          reset();
+          const slots = SLOTS[ids.length] || SLOTS[4], slot = {}; ids.forEach((id, i) => (slot[id] = slots[i]));
+          Object.assign(st, { phase: 'count', ids, slot, gid: String(e.gid), at: +e.at || now() + 4000, names: Object.fromEntries(ids.map((id, i) => [id, names[i] || '성도'])) });
+          clearGrid(ids);
+          sysLine(`🗺️ 땅따먹기 시작! 내 땅은 ${CNAME[st.slot[pgMe()]]}색 모서리 — ${pgTouch() ? '아래 연타 단추' : '스페이스'}를 마구 눌러서 땅을 넓혀요 (30초)`);
+          pgChanged(); ui();
+        } else if (e.gid !== st.gid) {
+          if (e.k === 'st' || e.k === 'end') { st.other = e.k === 'st' ? now() : 0; if (dec(e.g, grid)) dirty = true; }
+          if (e.k === 'end' && Array.isArray(e.rank) && e.rank[0] && curLevel() === 'F1') sysLine(`🗺️ 땅따먹기 끝! 🏆 ${String(e.rank[0]).slice(0, 16)} 님이 1등!`);
+        } else if (e.k === 'quit') {
+          st.quit.add(e.id); if (e.id !== pgMe()) sysLine(`🗺️ ${nameOf(e.id)}님이 땅따먹기에서 나갔어요`);
+          if (e.id === pgMe()) { reset(); pgChanged(); }
+        } else if (e.k === 'in' && typeof e.id === 'string') {
+          const n = Math.max(0, Math.floor(+e.n || 0)); if (n > (st.got.get(e.id)?.n || 0)) st.got.set(e.id, { n, t: now() });
+        } else if (e.k === 'st') {
+          st.recv = now();
+          if (!iAmHost()) {
+            const old = Int8Array.from(grid); if (dec(e.g, grid)) { for (let k = 0; k < N * N; k++) if (grid[k] !== old[k]) bump[k] = 1; dirty = true; }
+            st.e = +e.e || st.e; if (Array.isArray(e.n)) st.presses = e.n.slice(0, 4).map((x) => +x || 0);
+            if (st.phase === 'count' && now() >= st.at - 300) st.phase = 'run';
+          }
+        } else if (e.k === 'end') { if (dec(e.g, grid)) dirty = true; finish(); }
+      }
+
+      // ---- 방장: 땅 넓히기 ----
+      let seed = 1; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      function grow(p) {
+        const [ci, cj] = CORNERS[p];
+        let best = -1, bd = 1e9, steal = false;
+        for (let pass = 0; pass < 2 && best < 0; pass++) {
+          for (let k = 0; k < N * N; k++) {
+            const o = grid[k]; if (o === p || (pass === 0 ? o >= 0 : o < 0)) continue;
+            if (pass === 1 && CORNER_K.has(k)) continue;
+            if (!nb(k).some((m) => grid[m] === p)) continue;
+            const d = Math.hypot(k % N - ci, ((k / N) | 0) - cj) + rnd() * 3.2; if (d < bd) { bd = d; best = k; }
+          }
+          steal = pass === 1;
+        }
+        if (best < 0) return 0;
+        if (steal) { if (st.credit[p] < STEAL) return -1; st.credit[p] -= STEAL; } else st.credit[p] -= 1;
+        setCell(best, p); return 1;
+      }
+      function hostStep() {
+        const t = now();
+        for (const id of active()) {
+          const p = st.slot[id]; if (p === undefined) continue;
+          const n = id === pgMe() ? st.my : (st.got.get(id)?.n || 0), u = st.used.get(id) || { n: 0, t: st.at };
+          const room = Math.max(1, Math.floor(((t - u.t) / 1000) * MAXRATE)), add = Math.min(n - u.n, room);   // 자동 연타 막기 (1초에 15번까지)
+          if (add > 0) { st.used.set(id, { n: u.n + add, t }); st.credit[p] += add; st.presses[p] += add; }
+          else if (t - u.t > 2000) st.used.set(id, { n: u.n, t: t - 1000 });
+        }
+        for (let guard = 0; guard < 64; guard++) {               // 돌아가며 한 칸씩 (먼저 누른 사람만 유리하지 않게)
+          let any = false;
+          for (const id of active()) { const p = st.slot[id]; if (p === undefined || st.credit[p] < 1) continue; const r = grow(p); if (r > 0) any = true; if (r === 0) st.credit[p] = 0; }
+          if (!any) break;
+        }
+      }
+      function endGame() {
+        if (st.phase !== 'run') return;
+        const c = counts(), rank = active().slice().sort((a, b) => c[st.slot[b]] - c[st.slot[a]]).map(nameOf);
+        pgSend({ t: 'land', k: 'end', gid: st.gid, g: enc(grid), rank }); finish();
+      }
+      function finish() {
+        if (st.phase === 'done' || !mine()) return;
+        st.phase = 'done'; st.endAt = now();
+        const c = counts(), rows = st.ids.filter((id) => !st.quit.has(id)).map((id) => ({ id, p: st.slot[id], n: c[st.slot[id]] })).sort((a, b) => b.n - a.n);
+        const myN = c[st.slot[pgMe()]], place = rows.filter((r) => r.n > myN).length + 1;
+        pgDing(); if (place === 1) showBubble(characterGroup, rows.length > 1 ? '🏆 땅따먹기 1등!' : `🗺️ ${Math.round((myN / (N * N)) * 100)}% 차지!`);
+        st.result = { rows, place }; ui();
+      }
+
+      // ---- 내 연타 ----
+      function press() {
+        if (!mine() || st.phase !== 'run') return;
+        st.my++; pgSfx(660 + (st.my % 5) * 40, 0.05, 'square', 0.03);
+        const btn = $('landBtn'); if (btn) { btn.classList.remove('hit'); void btn.offsetWidth; btn.classList.add('hit'); }
+      }
+      function key(e) {                                          // 게임 중 스페이스 · J · F · E = 연타
+        if (['Space', 'KeyJ', 'KeyF', 'KeyE'].includes(e.code)) { e.preventDefault(); if (!e.repeat) press(); }
+      }
+
+      // ---- 매 프레임 ----
+      let lastSend = 0, lastCheck = 0, prevT = performance.now(), popT = 0;
+      const tmp = new THREE.Object3D(), col = new THREE.Color(), neutral = new THREE.Color(0xe9dfc8);
+      function pop(t) { const el = $('landPop'); el.textContent = t; el.hidden = false; popT = now() + 1400; }
+      function tick() {
+        const pt = performance.now(), dt = Math.min(0.05, (pt - prevT) / 1000); prevT = pt;
+        const t = now();
+        if (mine()) {
+          if (st.phase === 'count' && t >= st.at) { st.phase = 'run'; pgSfx(1200, 0.2); pop('시작! 마구 눌러요! 👊'); }
+          if (st.phase === 'run') {
+            if (st.my !== st.sentN && t - st.lastIn > 150) { st.sentN = st.my; st.lastIn = t; pgSend({ t: 'land', k: 'in', gid: st.gid, id: pgMe(), n: st.my }); }
+            st.e = t - st.at;
+            if (iAmHost()) {
+              hostStep();
+              if (st.e >= LAND.time * 1000) endGame();
+              else if (t - lastSend > 150) { lastSend = t; pgSend({ t: 'land', k: 'st', gid: st.gid, id: pgMe(), g: enc(grid), e: Math.round(st.e), n: st.presses }); }
+            } else if (st.e > (LAND.time + 4) * 1000 && (!st.recv || t - st.recv > 4000)) finish();   // 방장이 끝 알림 없이 사라짐
+          }
+          if (t - lastCheck > 1000) { lastCheck = t; if (st.phase === 'run' && iAmHost() && !active().length) endGame(); }
+          if (st.phase === 'done' && t - st.endAt > 15000) { $('landRes').hidden = true; reset(); pgChanged(); }
+          ui();
+        }
+        if (popT && t > popT) { popT = 0; $('landPop').hidden = true; }
+        if (!mine() && st.phase === 'idle' && !busyOther() && st.other === 0 && grid.some((o) => o >= 0)) { st.clearAt = st.clearAt || t + 10000; if (t > st.clearAt) { st.clearAt = 0; clearGrid(); } }   // 남의 게임 끝나고 10초 뒤 판 비우기
+        let anim = false; for (let k = 0; k < N * N; k++) if (bump[k] > 0) { bump[k] = Math.max(0, bump[k] - dt * 3); anim = true; }
+        if (V && (dirty || anim)) {
+          for (let k = 0; k < N * N; k++) { const o = grid[k], h = o < 0 ? 0.03 : 0.08 + bump[k] * 0.1;
+            tmp.position.set(cx(k % N), 0.06 + h / 2, cx((k / N) | 0)); tmp.scale.set(1, h, 1); tmp.updateMatrix(); V.tiles.setMatrixAt(k, tmp.matrix); V.tiles.setColorAt(k, o < 0 ? neutral : col.set(COLORS[o])); }
+          V.tiles.instanceMatrix.needsUpdate = true; if (V.tiles.instanceColor) V.tiles.instanceColor.needsUpdate = true; dirty = false;
+        }
+        if (V) { const s = 1 + Math.sin(pt / 180) * 0.15; V.flags.forEach((f, p) => f.scale.setScalar(mine() && st.slot[pgMe()] === p ? s : 1)); }
+      }
+
+      // ---- 화면 ----
+      let lastUi = '';
+      function ui() {
+        const hud = $('landHud'), pad = $('landPad'), res = $('landRes'), q = $('landQuit');
+        const on = mine() && st.phase !== 'idle';
+        hud.hidden = !on || st.phase === 'done'; q.hidden = !on || st.phase === 'done'; pad.hidden = !on || st.phase === 'done';
+        if (!on) { res.hidden = true; lastUi = ''; return; }
+        const t = now(), c = counts(), tot = N * N, myP = st.slot[pgMe()];
+        const head = st.phase === 'count' ? `🗺️ ${Math.max(1, Math.ceil((st.at - t) / 1000))}초 뒤 시작! 내 색: <b style="color:${COLORS[myP]}">${CNAME[myP]}</b>` : `🗺️ 땅따먹기 · ⏱ <b>${Math.max(0, Math.ceil(LAND.time - st.e / 1000))}초</b>`;
+        const ps = active().map((id) => st.slot[id]).sort();
+        const bar = ps.map((p) => `<i style="width:${(c[p] / tot) * 100}%;background:${COLORS[p]}">${c[p] / tot >= 0.08 ? Math.round((c[p] / tot) * 100) + '%' : ''}</i>`).join('');
+        const who = active().slice().sort((a, b) => st.slot[a] - st.slot[b]).map((id) => `<span style="color:${COLORS[st.slot[id]]}" class="${id === pgMe() ? 'me' : ''}">● ${pgEsc(nameOf(id))}${id === pgMe() ? '(나)' : ''} ${c[st.slot[id]]}칸</span>`).join('');
+        const html = `<div class="t">${head}</div><div class="bar">${bar}</div><div class="who">${who}</div>`;
+        if (html !== lastUi) { hud.innerHTML = html; lastUi = html; }
+        if (!pad.dataset.on) {
+          pad.dataset.on = '1';
+          pad.innerHTML = `<p id="landMe"></p><button type="button" id="landBtn">연타!</button><small>${pgTouch() ? '빠르게 여러 번 톡톡톡!' : '스페이스를 빠르게 여러 번! (J · F도 돼요)'} · 옆 사람 땅은 2번에 1칸</small>`;
+          $('landBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); press(); });
+        }
+        const me2 = $('landMe'); if (me2) { me2.style.borderColor = COLORS[myP]; me2.textContent = `${CNAME[myP]} · ${loadName() || '성도'} (나) · ${st.my}번 누름`; }
+        $('landBtn').style.background = `linear-gradient(${COLORS[myP]}, ${COLORS[myP]}cc)`;
+        if (st.phase === 'done' && st.result && res.hidden) {
+          const r = st.result, solo = r.rows.length < 2;
+          res.innerHTML = `<h2>${solo ? '🗺️ 끝!' : r.place === 1 ? '🏆 1등! 축하해요!' : `${r.place}등 · 아쉬워요!`}</h2><ol>${r.rows.map((x) => `<li class="${x.id === pgMe() ? 'me' : ''}"><span style="color:${COLORS[x.p]}">●</span> ${pgEsc(nameOf(x.id))} — ${x.n}칸 (${Math.round((x.n / tot) * 100)}%)</li>`).join('')}</ol>` +
+            `<p>${solo ? '혼자 연습했어요 · 여럿이 모이면 땅 뺏기 대결!' : '다음 판도 함께해요 🙌'}</p><button type="button" id="landOk">확인</button>`;
+          res.hidden = false; $('landOk').onclick = () => { res.hidden = true; reset(); pgChanged(); };
+        }
+      }
+      function camPose(out) {                                    // 게임 중 카메라: 판을 남쪽 위에서 내려다봄 (휴대폰 세로 화면이면 더 멀리)
+        if (!mine() || st.phase === 'idle') return false;
+        const asp = innerWidth / Math.max(1, innerHeight), d = Math.max(6.4, 2.3 / (Math.tan(Math.PI / 6) * asp));
+        out.pos.set(LAND.x, d * 0.95, LAND.z + d * 0.3); out.look.set(LAND.x, 0, LAND.z - (asp > 1 ? 0.35 : 0.1)); return true;
+      }
+      function prompt() {
+        if (st.phase !== 'idle') return '';
+        if (busyOther()) return '🗺️ 다른 분들이 땅따먹기를 하고 있어요';
+        const n = atBoard().length;
+        return `${pgTouch() ? '' : 'E  '}🗺️ 땅따먹기 시작 (${n > 1 ? `지금 ${n}명${n > 4 ? ' · 4명까지' : ''}` : '혼자 연습'})`;
+      }
+      return { build, tick, onEvent, tryStart, quit, camPose, prompt, key, press, near, get playing() { return mine() && st.phase !== 'idle'; }, get state() { return st; }, grid };
+    })();
+
+    // ---------------- 🎱 다 같이 미로 ----------------
+    //  2~4명이 테이블 옆에 모여 시작 → 각자 맡은 방향(⬆⬇⬅➡)으로만 판을 기울여 공을 굴려 탈출 (혼자면 네 방향 다).
+    //  💀 빨간 구멍에 빠지면 출발점으로 · ⭐ 별 3개 다 모으기. 공은 방장 화면이 계산해서 0.1초마다 알림, 나머지는 이어서 그림.
+    var PGMaze = (() => {
+      const MAZE = { x: -3.2, z: PG.z, N: 9, CELL: 0.3, H: 0.5, ring: PG.w / 2, limit: 240 };
+      const { N, CELL } = MAZE, B = N * CELL, BR = 0.08, WH = 0.1, T = 0.04;
+      const U = 1, D = 2, L = 4, R = 8, ORDER = [U, D, L, R];
+      const ARW = { [U]: '⬆️', [D]: '⬇️', [L]: '⬅️', [R]: '➡️' }, DNAME = { [U]: '위', [D]: '아래', [L]: '왼쪽', [R]: '오른쪽' };
+      const TMAX = 0.11, TRATE = 0.9, GACC = 6.5, DAMP = 0.8, VMAX = 1.4;
+      const near = (x, z) => curLevel() === 'F1' && Math.abs(x - MAZE.x) < MAZE.ring && Math.abs(z - MAZE.z) < MAZE.ring;
+      const LAYOUT = (() => {                                     // 미로 (늘 같은 모양)
+        let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+        const Vw = [...Array(N)].map(() => Array(N + 1).fill(true)), Hw = [...Array(N + 1)].map(() => Array(N).fill(true));
+        const seen = [...Array(N)].map(() => Array(N).fill(false)), stk = [[0, 0]]; seen[0][0] = true;
+        while (stk.length) {
+          const [x, y] = stk[stk.length - 1];
+          const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [x + dx, y + dy, dx, dy]).filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < N && !seen[b][a]);
+          if (!nb.length) { stk.pop(); continue; }
+          const [a, b, dx] = nb[Math.floor(rnd() * nb.length)];
+          if (dx) Vw[y][Math.max(x, a)] = false; else Hw[Math.max(y, b)][x] = false;
+          seen[b][a] = true; stk.push([a, b]);
+        }
+        const open = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => { const a = x + dx, b = y + dy; if (a < 0 || b < 0 || a >= N || b >= N) return false; return dx ? !Vw[y][Math.max(x, a)] : !Hw[Math.max(y, b)][x]; }).map(([dx, dy]) => [x + dx, y + dy]);
+        const prev = new Map(), q = [[0, 0]], key = (x, y) => y * N + x; prev.set(0, -1);
+        while (q.length) { const [x, y] = q.shift(); for (const [a, b] of open(x, y)) if (!prev.has(key(a, b))) { prev.set(key(a, b), key(x, y)); q.push([a, b]); } }
+        const path = new Set(); for (let k = key(N - 1, N - 1); k !== -1; k = prev.get(k)) path.add(k);
+        const dead = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!path.has(key(x, y)) && open(x, y).length === 1) dead.push([x, y]);
+        const nextToPath = ([x, y]) => open(x, y).some(([a, b]) => path.has(key(a, b)));
+        const pick = (l, n) => l.length <= n ? l : [...Array(n)].map((_, i) => l[Math.floor((i + 0.5) * l.length / n)]);
+        const holes = pick(dead.filter(nextToPath), 6), hk = new Set(holes.map(([x, y]) => key(x, y)));
+        const stars = pick(dead.filter((c) => !hk.has(key(...c)) && !nextToPath(c)), 3);
+        return { V: Vw, H: Hw, holes, stars };
+      })();
+      const cc = (i) => -B / 2 + i * CELL + CELL / 2;
+      const WALLS = [];
+      for (let y = 0; y < N; y++) for (let x = 0; x <= N; x++) if (LAYOUT.V[y][x]) { const wx = -B / 2 + x * CELL, z0 = -B / 2 + y * CELL; WALLS.push([wx - T / 2, z0 - T / 2, wx + T / 2, z0 + CELL + T / 2]); }
+      for (let y = 0; y <= N; y++) for (let x = 0; x < N; x++) if (LAYOUT.H[y][x]) { const wz = -B / 2 + y * CELL, x0 = -B / 2 + x * CELL; WALLS.push([x0 - T / 2, wz - T / 2, x0 + CELL + T / 2, wz + T / 2]); }
+      const HOLES = LAYOUT.holes.map(([i, j]) => ({ x: cc(i), z: cc(j) })), STARS = LAYOUT.stars.map(([i, j]) => ({ x: cc(i), z: cc(j) }));
+      const START = { x: cc(0), z: cc(0) }, GOAL = { x: cc(N - 1), z: cc(N - 1) };
+      function rolesFor(ids) { const n = Math.min(4, ids.length), out = {}; ids.slice(0, n).forEach((id) => (out[id] = 0)); if (n) ORDER.forEach((bit, i) => { out[ids[i % n]] |= bit; }); return out; }   // 한 사람이 한 줄(위+아래)을 다 갖지 않게
+      const fmt = (ms) => { const s = Math.max(0, ms) / 1000; return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`; };
+      const $ = (id) => document.getElementById(id);
+      const now = () => Date.now();
+      let V = null;
+      const st = { phase: 'idle', ids: [], roles: {}, at: 0, gid: '', quit: new Set(),
+        b: { x: START.x, z: START.z, vx: 0, vz: 0 }, ta: 0, tb: 0, a: 0, bt: 0, stars: 0, holes: 0, e: 0, u: 0,
+        masks: new Map(), myMask: 0, lastIn: 0, recv: 0, rx: null, endAt: 0, result: null, other: 0 };
+      const mine = () => st.ids.includes(pgMe()) && !st.quit.has(pgMe());
+      const active = () => st.ids.filter((id) => !st.quit.has(id) && pgHere(id));
+      const iAmHost = () => { const a = active(); return a.length && a.slice().sort()[0] === pgMe(); };
+      const myRole = () => st.roles[pgMe()] || 0;
+      const atTable = () => { const out = [], p = characterGroup.position; if (near(p.x, p.z)) out.push(pgMe()); pgOthers().forEach(([id, x, z]) => { if (Math.abs(x - MAZE.x) < MAZE.ring + 0.3 && Math.abs(z - MAZE.z) < MAZE.ring + 0.3) out.push(id); }); return out; };
+      const busyOther = () => st.other && now() - st.other < 5000;
+
+      function build() {
+        const g = new THREE.Group(); g.position.set(MAZE.x, 0, MAZE.z); pgG.add(g);
+        const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o });
+        const re = MAZE.ring, mat = new THREE.Mesh(new THREE.PlaneGeometry(re * 2, re * 2), M(0x3b3f66)); mat.rotation.x = -Math.PI / 2; mat.position.y = 0.015; mat.receiveShadow = true; g.add(mat);
+        for (const [x, z, w, d] of [[0, -re, 2 * re + 0.12, 0.12], [0, re, 2 * re + 0.12, 0.12], [-re, 0, 0.12, 2 * re], [re, 0, 0.12, 2 * re]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, 0.01, d), M(0xffcf3a, { emissive: 0x553300 })); b.position.set(x, 0.02, z); g.add(b); }
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.6, MAZE.H - 0.1, 20), M(0x5b4a8a, { metalness: 0.3 })); leg.position.y = (MAZE.H - 0.1) / 2; leg.castShadow = true; g.add(leg);
+        const board = new THREE.Group(); board.position.y = MAZE.H; g.add(board);
+        const base = new THREE.Mesh(new THREE.BoxGeometry(B + 0.3, 0.12, B + 0.3), M(0xc98d4f, { roughness: 0.5 })); base.position.y = -0.06; base.castShadow = true; base.receiveShadow = true; board.add(base);
+        const fl = new THREE.Mesh(new THREE.PlaneGeometry(B, B), M(0xf1e3c4, { roughness: 0.7 })); fl.rotation.x = -Math.PI / 2; fl.position.y = 0.002; fl.receiveShadow = true; board.add(fl);
+        { const wm = M(0x8a4fd8, { roughness: 0.35, emissive: 0x24104a }), im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), wm, WALLS.length), m4 = new THREE.Matrix4();
+          WALLS.forEach(([x1, z1, x2, z2], i) => { m4.compose(new THREE.Vector3((x1 + x2) / 2, WH / 2, (z1 + z2) / 2), new THREE.Quaternion(), new THREE.Vector3(x2 - x1, WH, z2 - z1)); im.setMatrixAt(i, m4); });
+          im.castShadow = true; board.add(im); }
+        const flat = (geo, m, x, z, y = 0.004) => { const o = new THREE.Mesh(geo, m); o.rotation.x = -Math.PI / 2; o.position.set(x, y, z); board.add(o); return o; };
+        const hm = M(0x080808), hr = M(0xff3b4f, { emissive: 0x991122 });
+        for (const h of HOLES) { flat(new THREE.CircleGeometry(0.1, 20), hm, h.x, h.z); flat(new THREE.RingGeometry(0.1, 0.125, 20), hr, h.x, h.z, 0.005); }
+        flat(new THREE.CircleGeometry(0.12, 20), M(0x4fd27a, { emissive: 0x115522 }), START.x, START.z);
+        flat(new THREE.CircleGeometry(0.12, 20), M(0xffffff, { emissive: 0x666666 }), GOAL.x, GOAL.z);
+        { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.28), M(0xdddddd)); pole.position.set(GOAL.x + 0.09, 0.14, GOAL.z + 0.09); board.add(pole);
+          const f = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.08), M(0xff3b4f, { side: THREE.DoubleSide })); f.position.set(GOAL.x + 0.155, 0.24, GOAL.z + 0.09); board.add(f); }
+        const starM = M(0xffd23a, { emissive: 0xaa7a00, metalness: 0.4 });
+        const stars = STARS.map((s) => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.065), starM); m.position.set(s.x, 0.11, s.z); board.add(m); return m; });
+        const label = (txt, x, z) => { const t = rTex(128, 128, (k) => { k.font = '96px sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(txt, 64, 70); }); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), new THREE.MeshBasicMaterial({ map: t, transparent: true })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.002, z); board.add(m); };
+        const e = B / 2 + 0.08; label('⬆️', 0, -e); label('⬇️', 0, e); label('⬅️', -e, 0); label('➡️', e, 0);   // 모두 같은 쪽(남쪽)에서 보므로 ⬆ = 화면 위
+        const env = rTex(128, 64, (k) => { const gr = k.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#b9c6ff'); gr.addColorStop(0.55, '#5b4a8a'); gr.addColorStop(1, '#2a2f45'); k.fillStyle = gr; k.fillRect(0, 0, 128, 64); }); env.mapping = THREE.EquirectangularReflectionMapping;
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(BR, 24, 16), new THREE.MeshStandardMaterial({ color: 0xf2f5fb, metalness: 0.9, roughness: 0.15, envMap: env, envMapIntensity: 1.6 })); ball.castShadow = true; ball.position.set(START.x, BR, START.z); board.add(ball);
+        pgDeco(g);
+        pgBlocker(pgG, MAZE.x, MAZE.z, B + 0.4, B + 0.4);
+        pgSign(pgG, MAZE.x, '🎱 다 같이 미로', ['2~4명 · 한 방향씩 맡아 탈출', '노란 칸 안에서 시작 단추'], (c, w) => { c.fillStyle = '#8a4fd8'; c.fillRect(0, 0, w, 24); });
+        V = { board, ball, stars };
+        $('mazeQuit').onclick = () => { if (confirm('미로에서 나갈까요? (남은 분들이 역할을 나눠 계속해요)')) quit(); };
+      }
+
+      function tryStart() {
+        if (st.phase !== 'idle' || busyOther()) { sysLine('🎱 지금 다른 팀이 하고 있어요. 끝나면 시작할 수 있어요'); return; }
+        const ids = atTable(); if (!ids.length) return;
+        const p = characterGroup.position, d = (id) => { if (id === pgMe()) return 0; const r = remotes.get(id); return r ? Math.hypot(r.group.position.x - p.x, r.group.position.z - p.z) : 99; };
+        const pick = ids.sort((a, b) => d(a) - d(b)).slice(0, 4).sort();
+        const e = { t: 'maze', k: 'start', id: pgMe(), gid: `${pgMe()}:${now()}`, ids: pick, at: now() + 4000, names: pick.map(pgName) };
+        pgSend(e); onEvent(e);
+      }
+      function quit() { if (!mine()) return; const e = { t: 'maze', k: 'quit', gid: st.gid, id: pgMe() }; pgSend(e); onEvent(e); }
+      function reset() { Object.assign(st, { phase: 'idle', ids: [], roles: {}, gid: '', b: { x: START.x, z: START.z, vx: 0, vz: 0 }, ta: 0, tb: 0, stars: 0, holes: 0, e: 0, u: 0, myMask: 0, rx: null, result: null }); st.quit.clear(); st.masks.clear(); if (V) V.stars.forEach((s) => (s.visible = true)); const pad = $('mazePad'); if (pad) delete pad.dataset.r; ui(); }
+
+      function onEvent(e) {
+        if (!e || e.t !== 'maze') return;
+        if (e.k === 'start' && Array.isArray(e.ids)) {
+          const ids = e.ids.filter((x) => typeof x === 'string').slice(0, 4);
+          if (!ids.length || (st.phase !== 'idle' && st.gid && st.gid < String(e.gid))) return;
+          if (!ids.includes(pgMe())) { st.other = now(); if (curLevel() === 'F1' && !mine()) sysLine(`🎱 ${(Array.isArray(e.names) ? e.names : []).slice(0, 4).map((x) => String(x).slice(0, 16)).join(' · ')} 팀이 다 같이 미로를 시작했어요!`); return; }
+          reset(); Object.assign(st, { phase: 'count', ids, gid: String(e.gid), at: +e.at || now() + 4000, roles: rolesFor(ids.slice().sort()) });
+          st.b = { x: START.x, z: START.z, vx: 0, vz: 0 };
+          sysLine(`🎱 다 같이 미로 시작! 내 역할: ${dirs(myRole())} — ${pgTouch() ? '아래 단추' : '방향키(또는 스페이스)'}를 누르고 있는 동안만 판이 그쪽으로 기울어요`);
+          pgChanged(); ui();
+        } else if (e.gid !== st.gid) {
+          if (e.k === 'st' || e.k === 'end') st.other = e.k === 'st' ? now() : 0;
+          if (e.k === 'end' && e.ok && Array.isArray(e.names) && curLevel() === 'F1') sysLine(`🎱 ${e.names.slice(0, 4).map((x) => String(x).slice(0, 16)).join(' · ')} 팀이 미로 탈출! ${fmt(+e.ms || 0)}${(+e.s || 0) === 7 ? ' ⭐3' : ''}`);
+          if (e.k === 'st' && !mine()) { st.ta = +e.a || 0; st.tb = +e.b || 0; st.rx = { x: +e.x || 0, z: +e.z || 0, vx: +e.vx || 0, vz: +e.vz || 0, t: now() }; }
+        } else if (e.k === 'quit') {
+          st.quit.add(e.id); if (e.id !== pgMe()) sysLine(`🎱 ${pgName(e.id)}님이 미로에서 나갔어요`);
+          if (e.id === pgMe()) { reset(); pgChanged(); return; }
+          if (iAmHost()) reassign();
+        } else if (e.k === 'roles' && Array.isArray(e.ids)) {
+          st.roles = rolesFor(e.ids.filter((x) => typeof x === 'string'));
+          if (mine()) sysLine(`🎱 역할이 바뀌었어요 → 내 역할: ${dirs(myRole())}`);
+          ui();
+        } else if (e.k === 'in' && typeof e.id === 'string') {
+          st.masks.set(e.id, { m: (+e.m || 0) & 15, t: now() });
+        } else if (e.k === 'st') {
+          st.recv = now();
+          if (!iAmHost()) {
+            st.rx = { x: +e.x || 0, z: +e.z || 0, vx: +e.vx || 0, vz: +e.vz || 0, t: now() };
+            st.ta = +e.a || 0; st.tb = +e.b || 0; st.u = +e.u || 0; st.e = +e.e || 0;
+            if (st.phase === 'count' && now() >= st.at - 300) st.phase = 'run';
+            gotStars(+e.s || 0); gotHoles(+e.o || 0);
+          }
+        } else if (e.k === 'end') finish(!!e.ok, +e.ms || 0, +e.s || 0, +e.o || 0, String(e.why || '').slice(0, 30));
+      }
+      const dirs = (m) => ORDER.filter((b) => m & b).map((b) => `${ARW[b]} ${DNAME[b]}`).join(' + ') || '구경';
+      const count = (s) => (s & 1) + ((s >> 1) & 1) + ((s >> 2) & 1);
+      function gotStars(s) { const nw = s & ~st.stars; st.stars |= s; if (V) V.stars.forEach((m, i) => (m.visible = !(st.stars & (1 << i)))); if (nw && st.phase === 'run') { pgDing(); pop(`⭐ 별 ${count(st.stars)}/3`); } }
+      function gotHoles(o) { if (o > st.holes && st.phase === 'run') { pgSfx(220, 0.35, 'sawtooth', 0.06); pop('💀 구멍에 빠졌어요! 출발점으로~'); } st.holes = Math.max(st.holes, o); }
+      let popT = 0; function pop(t) { const el = $('mazePop'); el.textContent = t; el.hidden = false; popT = now() + 1600; }
+      function reassign() {
+        const a = active().sort();
+        if (st.phase !== 'done' && !a.length) return;
+        const e = { t: 'maze', k: 'roles', gid: st.gid, id: pgMe(), ids: a }; pgSend(e); onEvent(e);
+      }
+
+      // ---- 방장: 공 굴리기 ----
+      function union() {
+        let u = 0; const t = now();
+        for (const id of active()) { const r = st.roles[id] || 0, mk = st.masks.get(id); const m = id === pgMe() ? st.myMask : (mk && mk.t > t - 1500 ? mk.m : 0); u |= m & r; }
+        return u;
+      }
+      let knockT = 0;
+      function simulate(dt) {
+        const u = union(); st.u = u;
+        st.ta = ((u & R ? 1 : 0) - (u & L ? 1 : 0)) * TMAX; st.tb = ((u & D ? 1 : 0) - (u & U ? 1 : 0)) * TMAX;
+        const n = 4, h = dt / n, b = st.b;
+        for (let k = 0; k < n; k++) {
+          st.a += Math.max(-TRATE * h, Math.min(TRATE * h, st.ta - st.a)); st.bt += Math.max(-TRATE * h, Math.min(TRATE * h, st.tb - st.bt));
+          b.vx += GACC * Math.sin(st.a) * h; b.vz += GACC * Math.sin(st.bt) * h;
+          const dd0 = Math.exp(-DAMP * h); b.vx *= dd0; b.vz *= dd0;
+          const sp = Math.hypot(b.vx, b.vz); if (sp > VMAX) { b.vx *= VMAX / sp; b.vz *= VMAX / sp; }
+          b.x += b.vx * h; b.z += b.vz * h;
+          for (const [x1, z1, x2, z2] of WALLS) {
+            const qx = Math.max(x1, Math.min(x2, b.x)), qz = Math.max(z1, Math.min(z2, b.z)), dx = b.x - qx, dz = b.z - qz, dd = dx * dx + dz * dz;
+            if (dd >= BR * BR) continue;
+            const dl = Math.sqrt(dd) || 1e-6, nx = dd ? dx / dl : 0, nz = dd ? dz / dl : 1;
+            b.x += nx * (BR - dl); b.z += nz * (BR - dl);
+            const vn = b.vx * nx + b.vz * nz; if (vn < 0) { b.vx -= 1.3 * vn * nx; b.vz -= 1.3 * vn * nz; if (vn < -0.35 && performance.now() - knockT > 90) { knockT = performance.now(); pgSfx(300, 0.06, 'triangle', 0.05); } }
+          }
+        }
+        for (const q of HOLES) if (Math.hypot(b.x - q.x, b.z - q.z) < 0.075) { st.b = { x: START.x, z: START.z, vx: 0, vz: 0 }; gotHoles(st.holes + 1); break; }
+        STARS.forEach((q, i) => { if (!(st.stars & (1 << i)) && Math.hypot(st.b.x - q.x, st.b.z - q.z) < 0.12) gotStars(st.stars | (1 << i)); });
+        if (Math.hypot(st.b.x - GOAL.x, st.b.z - GOAL.z) < 0.1) endGame(true);
+      }
+      function endGame(ok, why = '') {
+        if (st.phase !== 'run' && st.phase !== 'count') return;
+        const e = { t: 'maze', k: 'end', gid: st.gid, id: pgMe(), ok: ok ? 1 : 0, ms: Math.round(st.e), s: st.stars, o: st.holes, why, names: active().sort().map(pgName) };
+        pgSend(e); finish(ok, e.ms, e.s, e.o, why);
+      }
+      function finish(ok, ms, s, o, why) {
+        if (st.phase === 'done' || !mine()) return;
+        st.phase = 'done'; st.endAt = now(); gotStars(s);
+        const all = count(st.stars) === 3, team = st.ids.filter((id) => !st.quit.has(id)).map(pgName);
+        if (ok) {
+          pgDing(); showBubble(characterGroup, `🎉 미로 탈출! ${fmt(ms)}`);
+          let best = 0; try { best = +localStorage.getItem('mdc_maze_best') || 0; } catch (e) {}
+          const pb = !best || ms < best; if (pb) try { localStorage.setItem('mdc_maze_best', String(ms)); } catch (e) {}
+          st.result = { ok, ms, all, o, pb, best, team };
+        } else st.result = { ok, ms, all, o, team, why: why || '시간 초과' };
+        ui();
+      }
+
+      // ---- 내 입력 ----
+      let touchMask = 0;
+      function setMask(m) {
+        m &= myRole(); const t = now();
+        if (m !== st.myMask || (m && t - st.lastIn > 700)) { st.myMask = m; st.lastIn = t; pgSend({ t: 'maze', k: 'in', gid: st.gid, id: pgMe(), m }); }
+      }
+      function readKeys(k) {
+        let m = touchMask;
+        if (k.ArrowUp || k.KeyW) m |= U; if (k.ArrowDown || k.KeyS) m |= D; if (k.ArrowLeft || k.KeyA) m |= L; if (k.ArrowRight || k.KeyD) m |= R;
+        if (k.Space) m |= myRole() & -myRole();                  // 스페이스 = 내 첫 번째 방향
+        return m;
+      }
+
+      // ---- 매 프레임 ----
+      let lastSend = 0, lastCheck = 0, prevT = performance.now();
+      function tick(k) {
+        const pt = performance.now(), dt = Math.min(0.05, (pt - prevT) / 1000); prevT = pt;
+        const t = now();
+        if (popT && t > popT) { popT = 0; $('mazePop').hidden = true; }
+        if (mine()) {
+          if (st.phase === 'count' && t >= st.at) { st.phase = 'run'; pgSfx(1200, 0.2); pop('출발! 🎱'); }
+          if (st.phase === 'run' || st.phase === 'count') setMask(st.phase === 'run' ? readKeys(k) : 0);
+          if (st.phase === 'run' && iAmHost()) {
+            if (st.rx) { st.b = { x: st.rx.x, z: st.rx.z, vx: st.rx.vx, vz: st.rx.vz }; st.rx = null; }   // 방장이 바뀌면 받은 자리에서 이어서 계산
+            st.e = t - st.at;
+            simulate(dt);
+            if (st.e > MAZE.limit * 1000) endGame(false, '시간 초과(4분)');
+            if (t - lastSend > 100 && st.phase === 'run') { lastSend = t; const b = st.b; pgSend({ t: 'maze', k: 'st', gid: st.gid, id: pgMe(), x: +b.x.toFixed(3), z: +b.z.toFixed(3), vx: +b.vx.toFixed(3), vz: +b.vz.toFixed(3), a: +st.ta.toFixed(3), b: +st.tb.toFixed(3), s: st.stars, o: st.holes, e: Math.round(st.e), u: st.u }); }
+          } else if (st.phase === 'run') st.e = t - st.at;
+          if (t - lastCheck > 1000) { lastCheck = t; if ((st.phase === 'run' || st.phase === 'count') && iAmHost()) { const a = active().sort().join(','); if (Object.keys(st.roles).sort().join(',') !== a) reassign(); } }
+          if (st.phase === 'done' && t - st.endAt > 15000) { $('mazeRes').hidden = true; reset(); pgChanged(); }
+          ui();
+        }
+        if (!(mine() && iAmHost() && st.phase === 'run')) {          // 그리기: 받은 기울기 · 공을 부드럽게
+          st.a += (st.ta - st.a) * Math.min(1, dt * 6); st.bt += (st.tb - st.bt) * Math.min(1, dt * 6);
+          if (st.rx) { const age = Math.min(0.3, (t - st.rx.t) / 1000), px = st.rx.x + st.rx.vx * age, pz = st.rx.z + st.rx.vz * age, kk = Math.min(1, dt * 12);
+            if (Math.hypot(px - st.b.x, pz - st.b.z) > 0.4) { st.b.x = px; st.b.z = pz; } else { st.b.x += (px - st.b.x) * kk; st.b.z += (pz - st.b.z) * kk; } }
+        }
+        if (!mine() && !busyOther() && st.phase === 'idle') { st.ta = st.tb = 0; if (st.rx && t - st.rx.t > 5000) { st.rx = null; st.b = { x: START.x, z: START.z, vx: 0, vz: 0 }; if (V) V.stars.forEach((s) => (s.visible = true)); } }
+        if (!V) return;
+        V.board.rotation.x = st.bt; V.board.rotation.z = -st.a;
+        const ox = V.ball.position.x, oz = V.ball.position.z;
+        V.ball.position.set(st.b.x, BR, st.b.z);
+        const mx = st.b.x - ox, mz = st.b.z - oz; if (mx || mz) { V.ball.rotation.z -= mx / BR; V.ball.rotation.x += mz / BR; }
+      }
+
+      // ---- 화면 ----
+      let lastUi = '';
+      function ui() {
+        const hud = $('mazeHud'), pad = $('mazePad'), res = $('mazeRes'), q = $('mazeQuit');
+        const on = mine() && st.phase !== 'idle';
+        hud.hidden = !on || st.phase === 'done'; q.hidden = !on || st.phase === 'done'; pad.hidden = !on || st.phase === 'done';
+        if (!on) { res.hidden = true; lastUi = ''; return; }
+        const t = now();
+        const head = st.phase === 'count' ? `🎱 ${Math.max(1, Math.ceil((st.at - t) / 1000))}초 뒤 시작!` : `🎱 ⏱ <b>${fmt(st.e)}</b> · ⭐ ${count(st.stars)}/3 · 💀 ${st.holes}`;
+        const team = active().sort().map((id) => { const r = st.roles[id] || 0, push = id === pgMe() ? st.myMask & r : st.u & r; return `<i class="${push ? 'on' : ''} ${id === pgMe() ? 'me' : ''}">${ORDER.filter((b) => r & b).map((b) => ARW[b]).join('')} ${pgEsc(pgName(id))}</i>`; }).join('');
+        const html = `<div>${head}</div><span class="team">${team}</span>`;
+        if (html !== lastUi) { hud.innerHTML = html; lastUi = html; }
+        const roleKey = String(myRole());
+        if (pad.dataset.r !== roleKey) {
+          pad.dataset.r = roleKey; touchMask = 0;
+          pad.innerHTML = `<p>내 역할: ${dirs(myRole())}</p>` + ORDER.filter((b) => myRole() & b).map((b) => `<button type="button" data-b="${b}">${ARW[b]}</button>`).join('') + `<small>${pgTouch() ? '누르고 있는 동안만 기울어요' : '방향키를 누르고 있는 동안만 기울어요 · 스페이스도 돼요'}</small>`;
+          pad.querySelectorAll('button').forEach((el) => {
+            const b = +el.dataset.b, on2 = (e) => { e.preventDefault(); touchMask |= b; }, off = (e) => { e.preventDefault(); touchMask &= ~b; };
+            el.addEventListener('pointerdown', on2); el.addEventListener('pointerup', off); el.addEventListener('pointerleave', off); el.addEventListener('pointercancel', off);
+          });
+        }
+        pad.querySelectorAll('button').forEach((el) => el.classList.toggle('on', !!(st.myMask & +el.dataset.b)));
+        if (st.phase === 'done' && st.result && res.hidden) {
+          const r = st.result;
+          res.innerHTML = r.ok ? `<h2>🎉 탈출 성공! ${fmt(r.ms)}</h2><p>${r.all ? '⭐ 별 3개 다 모았어요!' : `⭐ 별 ${count(st.stars)}/3`} · 💀 구멍 ${r.o}번</p>${r.pb ? '<em>🏅 내 최고 기록!</em>' : `<p>내 최고 기록 ${fmt(r.best)}</p>`}<p class="t">${r.team.map(pgEsc).join(' · ')}</p><button type="button" id="mazeOk">확인</button>`
+            : `<h2>😵 아쉬워요!</h2><p>${pgEsc(r.why)} · ⭐ ${count(st.stars)}/3 · 💀 ${r.o}번</p><button type="button" id="mazeOk">확인</button>`;
+          res.hidden = false; $('mazeOk').onclick = () => { res.hidden = true; reset(); pgChanged(); };
+        }
+      }
+      function camPose(out) {                                    // 게임 중: 테이블을 남쪽(⬇ 쪽)에서 내려다봄 → 모두 ⬆ = 화면 위
+        if (!mine() || st.phase === 'idle') return false;
+        const asp = innerWidth / Math.max(1, innerHeight), d = Math.max(4.4, 1.75 / (Math.tan(Math.PI / 6) * asp));
+        out.pos.set(MAZE.x, MAZE.H + d * 0.93, MAZE.z + d * 0.37); out.look.set(MAZE.x, MAZE.H, MAZE.z + 0.22); return true;
+      }
+      function prompt() {
+        if (st.phase !== 'idle') return '';
+        if (busyOther()) return '🎱 다른 팀이 미로를 하고 있어요';
+        const n = atTable().length;
+        return `${pgTouch() ? '' : 'E  '}🎱 다 같이 미로 시작 (${n > 1 ? `지금 ${n}명${n > 4 ? ' · 4명까지' : ''}` : '혼자 연습'})`;
+      }
+      return { build, tick, onEvent, tryStart, quit, camPose, prompt, near, get playing() { return mine() && st.phase !== 'idle'; }, get state() { return st; }, roles: rolesFor };
+    })();
+    window.__pg = { land: PGLand, maze: PGMaze };
     const clock = new THREE.Clock();
 
     function animate() {
@@ -7424,10 +8067,11 @@
       if (isMoving) walkedSinceRide = true;
       wasNearEl = nearEl;
       if (pendingRide && !isMoving) { if (nearEl) ride(pendingRide); else pendingRide = null; }
-      if (racing()) raceCam(); else if (fly) stepFly(frameDt); else if (dressing) dressCam(time); else if (!outView && viewMode === 'eye') followEye();
+      pgTick();                                            // 🗺️ 땅따먹기 · 🎱 미로
+      if (racing()) raceCam(); else if (pgOn()) pgCam(); else if (fly) stepFly(frameDt); else if (dressing) dressCam(time); else if (!outView && viewMode === 'eye') followEye();
       camBeforeUpdate();
-      if (!fly && !racing()) controls.update();
-      if (!outView && !fly && !racing()) camAfterUpdate();                      // 외관 볼 땐 벽 투명·천장 아래로 당기기 안 함
+      if (!fly && !racing() && !pgOn()) controls.update();
+      if (!outView && !fly && !racing() && !pgOn()) camAfterUpdate();                      // 외관 볼 땐 벽 투명·천장 아래로 당기기 안 함
       levelLabels.forEach(l => { if (l.visible) l.material.opacity = THREE.MathUtils.clamp((l.position.distanceTo(camera.position) - 2.5) / 2.5, 0, 1); }); // 너무 가까운 이름표는 흐리게
       { const cr = camera.position.y < -1.0; if (ceilingRig.visible !== cr) { ceilingRig.visible = cr; shadowDirty = true; } } // 천장 위에서 내려다보면 조명 줄이 객석을 가리므로 숨김
       updatePrayLight(myPrayLight, isPraying, time, frameDt);
