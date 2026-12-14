@@ -13,7 +13,7 @@ const { chromium, devices } = require('playwright');
   };
   const A = await open('영희');
   const paths = await A.evaluate(() => { const c = window.__dbg.character.position, f = (x, z) => { const r = window.__dbg.findPath(c.clone(), c.clone().set(x, c.y, z)); return r ? r.length : null; };
-    return { kick: f(6.3, -35), gate: f(-2.5, -30.6), inside: f(-2.5, -36.5) }; });
+    return { kick: f(6.3, -35), gate: f(-2.5, -39.2), inside: f(-2.5, -45.0) }; });
   console.log('처음 자리에서 길찾기 꺾임 수:', JSON.stringify(paths));
   // 교회 오른쪽에서 조이스틱 '앞으로'만으로 뒤 광장까지 (둔덕에 막히지 않나)
   await A.evaluate(() => { const c = window.__dbg.character; c.position.set(3, 0, -12); c.rotation.y = Math.PI; }); await A.waitForTimeout(300);
@@ -28,19 +28,19 @@ const { chromium, devices } = require('playwright');
   await A.evaluate(() => { const c = window.__dbg.character; c.position.set(-0.5, 0, -26.5); c.rotation.y = Math.PI + 0.25; }); await A.waitForTimeout(300); await A.evaluate(() => window.__dbg.eye && window.__dbg.eye()); await A.waitForTimeout(1500);
   await A.screenshot({ path: `${out}/snow-gate-phone.png` });
   // 문으로 걸어 들어가기 (조이스틱 위)
-  await A.evaluate(() => { const c = window.__dbg.character; c.position.set(-2.5, 0, -29.5); c.rotation.y = Math.PI; });
+  await A.evaluate(() => { const c = window.__dbg.character; c.position.set(-1.7, 0, -31.5); c.rotation.y = Math.PI; });   // 12-14: 미로·땅따먹기 사이 길로 걸어 눈싸움장 문까지
   await A.waitForTimeout(500);
   await A.evaluate(() => { window.__dbg.keyDown && window.__dbg.keyDown('ArrowUp'); });
-  await A.keyboard.down('ArrowUp'); await A.waitForTimeout(3500); await A.keyboard.up('ArrowUp'); await A.waitForTimeout(500);
+  await A.keyboard.down('ArrowUp'); await A.waitForTimeout(6000); await A.keyboard.up('ArrowUp'); await A.waitForTimeout(500);
   console.log('걸어 들어간 뒤:', await A.evaluate(() => [window.__dbg.character.position.toArray().map((v) => +v.toFixed(2)), window.__snow.inField, document.body.classList.contains('snowing')]), '| 점수판:', await A.textContent('#snowHud'));
   // 울타리 막힘: 왼쪽으로 계속 걷기
-  await A.evaluate(() => { const c = window.__dbg.character; c.position.set(-6.5, 0, -33); c.rotation.y = -Math.PI / 2; }); await A.waitForTimeout(300);
+  await A.evaluate(() => { const c = window.__dbg.character; c.position.set(-6.5, 0, -41.5); c.rotation.y = -Math.PI / 2; }); await A.waitForTimeout(300);
   await A.keyboard.down('ArrowUp'); await A.waitForTimeout(2500); await A.keyboard.up('ArrowUp');
   console.log('울타리 쪽으로 걸은 뒤 x:', await A.evaluate(() => +window.__dbg.character.position.x.toFixed(2)), '(울타리 -7.6)');
   const B = await open('철수');
   // 영희 (-2.5,-33) 북쪽을 봄, 철수 (-2.5,-39.5)... 사이에 눈 벽(-2.5,-38.2)이 있으니 철수는 (-4,-37)
-  await A.evaluate(() => { const c = window.__dbg.character; c.position.set(-3.5, 0, -32.6); c.rotation.y = Math.PI; });
-  await B.evaluate(() => { const c = window.__dbg.character; c.position.set(-3.8, 0, -37.0); c.rotation.y = 0; });
+  await A.evaluate(() => { const c = window.__dbg.character; c.position.set(-3.5, 0, -41.1); c.rotation.y = Math.PI; });
+  await B.evaluate(() => { const c = window.__dbg.character; c.position.set(-3.8, 0, -45.5); c.rotation.y = 0; });
   await A.waitForTimeout(4000);
   console.log('서로 보임:', await A.evaluate(() => document.getElementById('onlineCount').textContent), await A.evaluate(() => { const r = [...(window.__remotes || new Map()).values()][0]; return r && [r.group.visible, r.group.position.toArray().map((v) => +v.toFixed(1))]; }));
   for (let i = 0; i < 4; i++) {

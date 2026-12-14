@@ -13,20 +13,20 @@ const { chromium, devices } = require('playwright');
   };
   const put = (p, x, z, ry) => p.evaluate(([x, z, ry]) => { const c = window.__dbg.character; c.position.set(x, 0, z); c.rotation.y = ry; }, [x, z, ry]);
   const A = await open('영희');
-  console.log('길찾기 꺾임 수:', JSON.stringify(await A.evaluate(() => { const c = window.__dbg.character.position, f = (x, z) => { const r = window.__dbg.findPath(c.clone(), c.clone().set(x, c.y, z)); return r ? r.length : null; }; return { land: f(3.3, -45.8), maze: f(-3.2, -45.8) }; })));
+  console.log('길찾기 꺾임 수:', JSON.stringify(await A.evaluate(() => { const c = window.__dbg.character.position, f = (x, z) => { const r = window.__dbg.findPath(c.clone(), c.clone().set(x, c.y, z)); return r ? r.length : null; }; return { land: f(1.3, -31.9), maze: f(-4.4, -31.9) }; })));
   // 눈싸움장 옆 길로 앞으로 걸어 놀이 마당까지
   await put(A, 3.6, -30, Math.PI); await A.waitForTimeout(300);
   await A.keyboard.down('ArrowUp'); await A.waitForTimeout(8000); await A.keyboard.up('ArrowUp');
   console.log('앞으로 8초 뒤:', await A.evaluate(() => window.__dbg.character.position.toArray().map((v) => +v.toFixed(2))));
   // 놀이 마당 전체
-  await put(A, 0.2, -43.6, Math.PI); await A.waitForTimeout(300); await A.evaluate(() => window.__dbg.eye && window.__dbg.eye()); await A.waitForTimeout(1500);
+  await put(A, -1.7, -29.8, Math.PI); await A.waitForTimeout(300); await A.evaluate(() => window.__dbg.eye && window.__dbg.eye()); await A.waitForTimeout(1500);
   await A.screenshot({ path: `${out}/pg-yard-phone.png` });
   // 땅따먹기 칸 안 → 시작 단추
-  await put(A, 2.6, -46.2, Math.PI); await A.waitForTimeout(1200);
+  await put(A, 0.6, -32.3, Math.PI); await A.waitForTimeout(1200);
   console.log('혼자 땅 칸 단추:', await A.evaluate(() => [!document.getElementById('pgBtn').hidden, document.getElementById('pgBtn').textContent]));
   await A.screenshot({ path: `${out}/pg-landbtn-phone.png` });
   const B = await open('철수');
-  await put(B, 4.0, -46.2, Math.PI); await A.waitForTimeout(4000);
+  await put(B, 2.0, -32.3, Math.PI); await A.waitForTimeout(4000);
   console.log('둘 다 칸 안 단추:', await A.evaluate(() => document.getElementById('pgBtn').textContent));
   await A.tap('#pgBtn', { force: true }); await A.waitForTimeout(1500);
   console.log('시작 후:', await A.evaluate(() => [window.__pg.land.playing, window.__pg.land.state.phase, document.body.classList.contains('pgame')]), await B.evaluate(() => [window.__pg.land.playing, window.__pg.land.state.phase]));
@@ -34,7 +34,7 @@ const { chromium, devices } = require('playwright');
   await A.waitForTimeout(3500);
   console.log('B 상태:', await B.evaluate(() => { const p = document.getElementById('landPad'); const r = p.getBoundingClientRect(); return [window.__pg.land.state.phase, p.hidden, p.innerHTML.length, getComputedStyle(p).display, getComputedStyle(p).visibility, r.x|0, r.y|0, r.width|0, r.height|0, document.visibilityState]; }));
   const mash = (p, n) => p.evaluate(async (n) => { for (let i = 0; i < n; i++) { document.getElementById('landBtn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await new Promise((r) => setTimeout(r, 90)); } }, n);
-  for (let k = 0; k < 2; k++) { await Promise.all([mash(A, 20), mash(B, 7)]); }
+  await Promise.all([mash(A, 12), mash(B, 5)]);
   await A.waitForTimeout(800);
   await A.screenshot({ path: `${out}/pg-land-run-phone.png` }); await B.screenshot({ path: `${out}/pg-land-run-b.png` });
   console.log('땅 HUD A:', await A.textContent('#landHud'), '| B:', await B.textContent('#landHud'));
@@ -46,7 +46,7 @@ const { chromium, devices } = require('playwright');
   await A.evaluate(() => document.getElementById('landOk')?.click()); await B.evaluate(() => document.getElementById('landOk')?.click()); await A.waitForTimeout(800);
   console.log('확인 뒤:', await A.evaluate(() => [window.__pg.land.playing, document.body.classList.contains('pgame')]));
   // 🎱 미로
-  await put(A, -3.9, -46.3, Math.PI); await put(B, -2.5, -46.3, Math.PI); await A.waitForTimeout(4000);
+  await put(A, -5.1, -32.4, Math.PI); await put(B, -3.7, -32.4, Math.PI); await A.waitForTimeout(4000);
   console.log('미로 단추:', await A.evaluate(() => document.getElementById('pgBtn').textContent));
   await A.tap('#pgBtn', { force: true }); await A.waitForTimeout(5000);
   console.log('역할 A:', await A.evaluate(() => [window.__pg.maze.state.phase, JSON.stringify(window.__pg.maze.state.roles)]), '| B 패드:', await B.textContent('#mazePad'));
