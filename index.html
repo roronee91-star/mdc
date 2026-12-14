@@ -7277,6 +7277,21 @@
       [[0.44, 5.6, 0.44, 0, 0], [3.5, 0.44, 0.44, 0, 0.95]].forEach(([w, h, d, x, y]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, 0); b.raycast = () => {}; b.userData.pickOnly = true; b.userData.noCamBlock = true; b.renderOrder = 22; g.add(b); });   // 빛 번짐보다 위에 그려 모양이 또렷하게
       const glow = pfxSprite(6.0, 0, 0xffb53a); glow.position.copy(p); g.position.copy(p); g.lookAt(camera.position.x, p.y, camera.position.z); scene.add(g); return { g, m, glow };
     }
+    // 12-14 사용자 "4층에서 기도드리니까 하늘에 십자가가 안 보여": 4층 옥상 정원은 하늘이 뚫려 있는데도 '실내'로 쳐서 천장만 올려다봤음
+    //   → 층이 아니라 머리 위에 진짜 지붕(교회 모델)이 있는지로 가름. 지붕이 없으면 1층 바깥처럼 하늘 십자가까지 빛을 따라 올려다봄
+    const pfxRoofRay = new THREE.Raycaster(), PFX_UP = new THREE.Vector3(0, 1, 0);
+    function pfxRoofHits(from, to) {                             // from → to 사이를 막는 교회 모델 지붕 조각들
+      const d = to.clone().sub(from), L = d.length(); pfxRoofRay.set(from, d.divideScalar(L)); pfxRoofRay.near = 0.05; pfxRoofRay.far = Math.min(L, 8); pfxRoofRay.camera = camera;
+      const out = new Set(); pfxRoofRay.intersectObjects(scene.children, true).forEach((h) => {   // 4층 지붕은 모델 지붕을 숨기고 새로 덮은 판(applyF4Fixes)이라 장면 전체에서 찾음
+        for (let o = h.object; o; o = o.parent) { if (!o.visible || o === characterGroup) return; } if (h.object.isMesh && !Array.isArray(h.object.material) && !h.object.userData.pickOnly) out.add(h.object); });
+      return [...out];
+    }
+    function pfxRoofAbove(from, toward) {
+      if (!loadedModel) return true;
+      const dir = toward ? toward.clone().sub(from).normalize() : PFX_UP;   // toward: 그 점 쪽이 막혔는지 (카메라 → 하늘 십자가)
+      pfxRoofRay.set(from, dir); pfxRoofRay.near = 0.3; pfxRoofRay.far = 12;
+      return pfxRoofRay.intersectObject(loadedModel, true).some((h) => { for (let o = h.object; o; o = o.parent) { if (!o.visible || o.userData.forceHidden) return false; } return true; });
+    }
     function prayLaunch(group, mine) {
       if (!group) return;
       const yaw = group.rotation.y, from = group.position.clone().add(new THREE.Vector3(Math.sin(yaw) * 0.18, 0.72 + (mine ? Math.max(0, jumpY) : 0), Math.cos(yaw) * 0.18));
@@ -7288,7 +7303,11 @@
         f.p1 = from.clone(); f.p1.y = Math.max(from.y + 4, to.y - 2);
         f.p2 = to.clone().addScaledVector(side, Math.min(5, 1.5 + h * 0.3)); f.p2.y = to.y + 2.2;
         f.dur = 2.2 + Math.min(1.6, d * 0.03); f.sc = pfxSkyCross(to);
-        if (curLevel() !== 'F1') { f.indoor = true; f.ceilY = from.y + 1.9; f.up = new THREE.Vector3(from.x, from.y + 2.4, from.z); }   // 실내: 천장 너머로 빠져나가는 곳을 올려다봄
+        if (mine && curLevel() === 'F4') {                       // 4층(옥상 정원·목양실): 천장 대신 지붕을 흐리게 하고 하늘 십자가까지 올려다봄
+          const set = new Set(); [from, camera.position, from.clone().setY(from.y + 1.5)].forEach((a) => pfxRoofHits(a, to).forEach((m) => set.add(m)));
+          f.roofs = [...set].filter((m) => { m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld); return bb.min.y > from.y + 1.0; });   // 머리보다 위에 있는 것(지붕·천장)만
+          f.roofs.forEach((m) => { if (!m.userData.pfxOwnMat) { m.material = m.material.clone(); m.userData.pfxOwnMat = true; } });
+        } else if (curLevel() !== 'F1' && pfxRoofAbove(from)) { f.indoor = true; f.ceilY = from.y + 1.9; f.up = new THREE.Vector3(from.x, from.y + 2.4, from.z); }   // 실내: 천장 너머로 빠져나가는 곳을 올려다봄
       }
       f.orb.position.copy(from); f.core.position.copy(from);
       PFX.list.push(f); pfxSfx('rise', mine ? 1 : 0.5);
@@ -7300,6 +7319,10 @@
       PFX.lookW = (PFX.lookW || 0) + (want - (PFX.lookW || 0)) * Math.min(1, dt * (want ? 2.2 : 1.6));
       if (f) PFX.lookAt = f.indoor ? f.up : f.sky && !f.hit ? f.orb.position : f.to;   // 하늘로 갈 땐 올라가는 빛을 따라 올려다봄 (실내는 빛이 천장을 지나는 곳)
       if (f) PFX.lookK = f.indoor ? 0.6 : f.sky ? 0.92 : 0.72;   // 바깥 하늘 십자가는 더 올려다봄
+      // 12-14 4층: 옥상 정원 위에도 큰 평지붕(ROOF_MAIN)이 덮고 있어 하늘 십자가가 지붕에 가렸음 → 기도 빛이 나는 동안만 십자가 쪽을 가리는 지붕을 흐리게
+      if (f && f.roofs && !f.roofsOn) { f.roofsOn = true; PFX.roofs = f.roofs; }
+      if (PFX.roofs) { const o = 1 - 0.9 * PFX.lookW; PFX.roofs.forEach((m) => { m.material.opacity = o; m.material.transparent = o < 0.999; m.material.depthWrite = o > 0.5; });
+        if (PFX.lookW < 0.01 && !(f && f.roofs)) { PFX.roofs.forEach((m) => { m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; }); PFX.roofs = null; } }
       if (PFX.lookW < 0.01 || !PFX.lookAt || racing() || fly || outView || dressing || pgOn()) return;
       camera.lookAt(_pv.copy(controls.target).lerp(PFX.lookAt, (PFX.lookK || 0.72) * PFX.lookW));
     }
@@ -7389,7 +7412,7 @@
         if (!f.hit && f.t > 8) f.t = f.dur;                     // 안전
       }
     }
-    window.__pfx = PFX; window.__dbg.prayOffer = (t) => prayOffer(t || '기도제목'); window.__dbg.prayLaunch = () => prayLaunch(characterGroup, true);
+    window.__pfx = PFX; window.__dbg.Ray = THREE.Raycaster; window.__dbg.prayOffer = (t) => prayOffer(t || '기도제목'); window.__dbg.prayLaunch = () => prayLaunch(characterGroup, true);
     // ==== 🗺️ 땅따먹기 · 🎱 다 같이 미로 (12-14 사용자 "메타사옥에 한 땅따먹기 게임이랑 협동 게임 교회에도 넣어 줘") ====
     //  메타사옥 광장 게임 두 개를 옮겨 옴. 교회 뒤 광장, 돌길 끝 바로 앞(⛄ 눈싸움장 남쪽)에 새로 깐 '놀이 마당'에 5×5m 칸 두 개를 나란히 둠 (서쪽 🎱 미로 · 동쪽 🗺️ 땅따먹기).
     //  교회에는 돈이 없어서 상금은 빼고 순위·기록만. 사람이 적을 때도 해 볼 수 있게 혼자서도 시작됨(연습).
