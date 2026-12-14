@@ -7211,7 +7211,7 @@
     //  같은 층 가까이(18m)·화면 안에 진짜 십자가(지하 본당·바깥 탑·2층 소예배실·4층 아동부/목양실)가 있으면 그곳으로, 없으면 앞 위쪽에 빛 십자가가 잠깐 나타남.
     //  다른 성도님 화면엔 글 없이 빛만 보임(익명 기도도 있으니): 큰 방 'pfx' {id}.
     //  12-14 사용자 "본당에서 기도하면 본당 십자가로, 다른 데서 기도제목 쓰면 빛이 교회 위 하늘로 날아가면서 십자가 빛에 닿고 은은히 사라지는 모션"
-    //   → 지하 본당: 강단 십자가로 '팅'(그대로). 그 밖(바깥·2~4층): 빛이 곧게 하늘로 솟아 교회 탑 십자가(outdoorCross)에 살며시 닿고,
+    //   → 지하 본당: 강단 십자가로 '팅'(그대로). 그 밖(바깥·2~4층): 빛이 곧게 하늘로 솟아 교회 위 하늘(탑 위 17m)에 은은히 나타나는 빛 십자가에 살며시 닿고 (12-14 "교회 탑이 아니라 하늘에"),
     //     십자가가 은은히 빛나며 빛은 위로 번지듯 사라짐(빛줄기·불꽃 없이, 부드러운 종소리). 실내에선 천장 너머로 올라가는 빛이 비쳐 보임.
     var PFX = { list: [], armT: 0, tex: null };
     function pfxTex() {
@@ -7242,7 +7242,8 @@
       if (lv === 'B1') { const bb = new THREE.Box3(); scene.traverse((o) => { if (o.isMesh && /^B1_FINAL_Cross_/.test(o.name)) bb.expandByObject(o); }); if (!bb.isEmpty()) return { p: bb.getCenter(new THREE.Vector3()), real: true }; }
       else {
         if (!pfxTower && outdoorCross.length) { const bb = new THREE.Box3(); outdoorCross.forEach((m) => { m.updateWorldMatrix(true, false); bb.expandByObject(m); }); if (!bb.isEmpty()) pfxTower = bb.getCenter(new THREE.Vector3()); }
-        if (pfxTower) return { p: pfxTower.clone(), real: true, sky: true };
+        const T = pfxTower || new THREE.Vector3(-0.93, 12.2, 0.59);   // 12-14 사용자 "교회 탑이 아니라 하늘에" → 교회 위 하늘(탑보다 17m 위, 건물 가운데 쪽)에 빛 십자가
+        return { p: new THREE.Vector3(T.x, T.y + 17, T.z - 9), real: true, sky: true };
       }
       const up = lv === 'F1' ? 2.8 : 2.1;                       // 실내는 천장(약 3m) 아래
       return { p: new THREE.Vector3(from.x + Math.sin(yaw) * 2.4, from.y - 0.7 + up, from.z + Math.cos(yaw) * 2.4), real: false };
@@ -7251,6 +7252,11 @@
       const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0xfff1c4, transparent: true, opacity: 0, depthWrite: false });
       [[0.07, 0.62, 0.07, 0, 0], [0.42, 0.07, 0.07, 0, 0.12]].forEach(([w, h, d, x, y]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, 0); b.raycast = () => {}; b.userData.pickOnly = true; b.userData.noCamBlock = true; g.add(b); });
       g.position.copy(p); g.lookAt(camera.position.x, p.y, camera.position.z); g.renderOrder = 19; scene.add(g); return { g, m };
+    }
+    function pfxSkyCross(p) {                                    // 교회 위 하늘에 은은히 나타나는 큰 빛 십자가
+      const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0xffc94a, transparent: true, opacity: 0, depthWrite: false });   // 금빛 (낮 하늘에서도 보이게)
+      [[0.26, 3.2, 0.26, 0, 0], [2.0, 0.26, 0.26, 0, 0.55]].forEach(([w, h, d, x, y]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, 0); b.raycast = () => {}; b.userData.pickOnly = true; b.userData.noCamBlock = true; b.renderOrder = 19; g.add(b); });
+      const glow = pfxSprite(4.2, 0, 0xffb53a); glow.position.copy(p); g.position.copy(p); g.lookAt(camera.position.x, p.y, camera.position.z); scene.add(g); return { g, m, glow };
     }
     function prayLaunch(group, mine) {
       if (!group) return;
@@ -7262,7 +7268,7 @@
         const h = Math.hypot(to.x - from.x, to.z - from.z), side = h > 0.1 ? new THREE.Vector3((from.x - to.x) / h, 0, (from.z - to.z) / h) : new THREE.Vector3(0, 0, 1);
         f.p1 = from.clone(); f.p1.y = Math.max(from.y + 4, to.y - 2);
         f.p2 = to.clone().addScaledVector(side, Math.min(5, 1.5 + h * 0.3)); f.p2.y = to.y + 2.2;
-        f.dur = 2.0 + Math.min(1.6, d * 0.035);
+        f.dur = 2.2 + Math.min(1.6, d * 0.03); f.sc = pfxSkyCross(to);
         if (curLevel() !== 'F1') { f.indoor = true; f.ceilY = from.y + 1.9; f.up = new THREE.Vector3(from.x, from.y + 2.4, from.z); }   // 실내: 천장 너머로 빠져나가는 곳을 올려다봄
       }
       f.orb.position.copy(from); f.core.position.copy(from);
@@ -7274,7 +7280,7 @@
       const want = f && !(f.hit && f.after > 2.0) && !(f.indoor && (f.hit || f.t > f.dur * 0.55)) ? 1 : 0, dt = Math.min(frameDt || 0.016, 0.1);
       PFX.lookW = (PFX.lookW || 0) + (want - (PFX.lookW || 0)) * Math.min(1, dt * (want ? 2.2 : 1.6));
       if (f) PFX.lookAt = f.indoor ? f.up : f.sky && !f.hit ? f.orb.position : f.to;   // 하늘로 갈 땐 올라가는 빛을 따라 올려다봄 (실내는 빛이 천장을 지나는 곳)
-      if (f) PFX.lookK = f.indoor ? 0.6 : 0.72;
+      if (f) PFX.lookK = f.indoor ? 0.6 : f.sky ? 0.92 : 0.72;   // 바깥 하늘 십자가는 더 올려다봄
       if (PFX.lookW < 0.01 || !PFX.lookAt || racing() || fly || outView || dressing || pgOn()) return;
       camera.lookAt(_pv.copy(controls.target).lerp(PFX.lookAt, (PFX.lookK || 0.72) * PFX.lookW));
     }
@@ -7315,12 +7321,13 @@
           f.orb.position.copy(_pv); f.core.position.copy(_pv);
           const pulse = 0.55 + Math.sin(f.t * 18) * 0.06; f.orb.scale.setScalar(pulse);
           if (f.cross) f.cross.m.opacity = Math.min(0.85, f.t * 1.2);
+          if (f.sc) { const v = Math.max(0, (u - 0.3) / 0.6); f.sc.m.opacity = Math.min(1, v) * 0.65; f.sc.glow.material.opacity = Math.min(1, v) * 0.35; }   // 빛이 다가가면 하늘 십자가가 살며시 나타남
           if (f.indoor && !f.ceil && _pv.y > f.ceilY) { f.ceil = pfxSprite(1.0, 0.95, 0xffe6a8); f.ceil.position.copy(_pv); f.ceilT = 0; }   // 천장을 지나는 자리에 빛이 번짐
           if (f.trail.length < 40 && Math.random() < 0.9) { const s = pfxSprite(0.22 + Math.random() * 0.12, 0.8, 0xffe6a8); s.position.copy(_pv).add(new THREE.Vector3((Math.random() - 0.5) * 0.06, (Math.random() - 0.5) * 0.06, (Math.random() - 0.5) * 0.06)); f.trail.push({ s, life: 0 }); }
           if (u >= 1 && f.sky) {                                 // 탑 십자가에 살며시 닿음 → 십자가가 은은히 빛나고 빛은 위로 번지며 사라짐
             f.hit = true; f.after = 0; pfxSfx('soft', f.mine ? 1 : 0.45);
             scene.remove(f.core); f.core.material.dispose();
-            f.halo = pfxSprite(1.2, 0, 0xffe2a0); f.halo.position.copy(f.to);
+            f.halo = pfxSprite(2.0, 0, 0xffe2a0); f.halo.position.copy(f.to);
             f.sparks = []; for (let i = 0; i < 10; i++) { const s = pfxSprite(0.18, 0, 0xfff3c8), a2 = (i / 10) * Math.PI * 2; s.position.copy(f.to).add(new THREE.Vector3(Math.cos(a2) * 0.5, 0, Math.sin(a2) * 0.5)); s.userData.v = new THREE.Vector3(Math.cos(a2) * 0.25, 0.7 + (i % 3) * 0.25, Math.sin(a2) * 0.25); f.sparks.push(s); }
             if (f.mine) showBubble(characterGroup, '🙏 기도를 올려 드렸어요');
           } else if (u >= 1) {                                   // 팅!
@@ -7336,10 +7343,12 @@
         } else if (f.sky) {
           f.after += dt; const k = f.after;
           f.halo.material.opacity = k < 0.6 ? k / 0.6 * 0.75 : Math.max(0, 0.75 - (k - 0.6) * 0.32); f.halo.scale.setScalar(1.2 + k * 0.9);   // 십자가 둘레가 은은히 밝아졌다 잦아듦
+          if (f.sc) { const a = k < 0.5 ? 0.65 + k / 0.5 * 0.35 : Math.max(0, 1 - (k - 0.5) * 0.45); f.sc.m.opacity = a; f.sc.glow.material.opacity = a * 0.6; f.sc.glow.scale.setScalar(4.2 + k * 1.2); }   // 닿으면 환해졌다가 함께 은은히 사라짐
           f.orb.position.y += dt * (0.5 + k * 0.6); f.orb.scale.setScalar(0.55 + k * 0.7); f.orb.material.opacity = Math.max(0, 1 - k * 0.55);   // 빛은 하늘로 번지며 사라짐
           f.sparks.forEach((s) => { s.position.addScaledVector(s.userData.v, dt); s.material.opacity = k < 0.4 ? k / 0.4 * 0.8 : Math.max(0, 0.8 - (k - 0.4) * 0.45); });
-          if (k > 2.6) {
+          if (k > 3.0) {
             [f.orb, f.halo, ...f.sparks].forEach((s) => { scene.remove(s); s.material.dispose(); });
+            if (f.sc) { scene.remove(f.sc.g, f.sc.glow); f.sc.g.children.forEach((b) => b.geometry.dispose()); f.sc.m.dispose(); f.sc.glow.material.dispose(); }
             PFX.list.splice(PFX.list.indexOf(f), 1);
           }
         } else {
