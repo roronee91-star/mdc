@@ -7355,6 +7355,7 @@
       if (PFX.speed) dt *= PFX.speed;                            // (검사용: 천천히 보기)
       for (const f of [...PFX.list]) {
         f.t += dt;
+        if (f.sc) f.sc.g.quaternion.copy(camera.quaternion);   // 12-14 사용자 "십자가가 위로 서 있어서 잘려 보여, 눕혀져 있어야 할 것 같아": 밑에서 올려다보면 납작하게 보였음 → 하늘 십자가는 늘 내 화면을 정면으로 바라봄
         if (!f.hit) {
           const u = Math.min(1, f.t / f.dur), e = u * u * (3 - 2 * u) * 0.35 + u * u * 0.65;   // 처음엔 살며시, 끝에서 '쏙' 빨라짐
           const a = 1 - e; _pv.set(a * a * f.from.x + 2 * a * e * f.mid.x + e * e * f.to.x, a * a * f.from.y + 2 * a * e * f.mid.y + e * e * f.to.y, a * a * f.from.z + 2 * a * e * f.mid.z + e * e * f.to.z);
