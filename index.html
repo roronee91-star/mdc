@@ -7103,7 +7103,7 @@
       { const stoneM = new THREE.MeshStandardMaterial({ color: 0xd9cbb2, roughness: 0.85 }), edgeM = new THREE.MeshStandardMaterial({ color: 0xb8a88c, roughness: 0.9 });
         const path = (ax, az, bx, bz) => { const len = Math.hypot(bx - ax, bz - az), n = Math.floor(len / 0.75), ry = Math.atan2(bx - ax, bz - az);
           for (let i = 0; i <= n; i++) { const u = i / n, x = ax + (bx - ax) * u, z = az + (bz - az) * u;
-            [-0.5, 0.5].forEach((o) => { const t = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.05, 0.6), i % 2 ? stoneM : edgeM); t.position.set(x + Math.cos(ry) * o * 1.0, 0.03, z - Math.sin(ry) * o * 1.0); t.rotation.y = ry; deco(t); }); } };
+            { const t = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.05, 0.6), i % 2 ? stoneM : edgeM); t.position.set(x, 0.03, z); t.rotation.y = ry; deco(t); } } };   // 12-14 사용자 "두 칸 말고 한 칸 돌다리로"
         path(3.0, -17.5, 3.0, -27.5); path(3.0, -27.5, -1.7, -30.8); path(3.0, -27.5, 6.3, -30.8); }
       // 교회 오른쪽 인도에 길 안내 표지판 (교회 뒤 광장으로)
       const sg = rTex(512, 256, (x, w, h) => { x.fillStyle = '#1d2a5c'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.fillRect(10, 10, w - 20, h - 20);
