@@ -11,7 +11,7 @@ const { chromium, devices } = require('playwright');
     await p.waitForTimeout(5000); await p.screenshot({ path: `${out}/intro-${tag}.png` });
     console.log(tag, '이름 칸 비었는지·모달 안 뜸:', await p.evaluate(() => [document.getElementById('introName').value, document.getElementById('nameModal').hidden, window.__out.on]));
     await p.click('#introGo'); console.log(tag, '빈 이름 경고:', await p.textContent('#introWarn'));
-    await p.fill('#introName', '혜연'); await p.click('.intro-g button[data-g="f"]'); await p.click('#introGo');
+    await p.fill('#introName', '혜연'); await p.click('.intro-g button[data-g="f"]'); await p.click('#introGo'); console.log(tag, '부서 안 고름 경고:', await p.textContent('#introWarn')); await p.click('.intro-d button[data-d="youth"]'); await p.click('#introGo');
     await p.waitForTimeout(700); await p.screenshot({ path: `${out}/intro-${tag}-fly.png` });
     await p.waitForFunction(() => !window.__intro.flying, null, { timeout: 60000 }); await p.waitForTimeout(1500);
     await p.screenshot({ path: `${out}/intro-${tag}-in.png` });

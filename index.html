@@ -276,6 +276,9 @@
     .intro-g { display: flex; gap: 10px; margin-bottom: 18px; }
     .intro-g button { flex: 1; padding: 13px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #fff; font: 700 17px/1 sans-serif; cursor: pointer; }
     .intro-g button.on { border-color: #d4b06c; background: rgba(232,211,160,.18); color: #f3dfae; }
+    .intro-d { display: flex; gap: 8px; margin-bottom: 18px; }
+    .intro-d button { flex: 1; padding: 13px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #fff; font: 700 16px/1 sans-serif; cursor: pointer; }
+    .intro-d button.on { border-color: #d4b06c; background: rgba(232,211,160,.18); color: #f3dfae; }
     #introGo { width: 100%; padding: 16px; border: 0; border-radius: 12px; font: 800 19px/1 sans-serif; color: #1a1408; background: linear-gradient(90deg, #d4b06c, #f3dfae); cursor: pointer; }
     #introGo:active { transform: translateY(1px); }
     .intro-warn { color: #fca5a5; font-size: 14px; min-height: 18px; margin: -8px 0 8px; }
@@ -434,6 +437,40 @@
     .at-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .at-list span { background: #e7f1ea; color: #2f5d3f; border-radius: 999px; padding: 6px 10px; font-size: 14px; font-weight: 700; }
     .at-close { width: 100%; margin-top: 14px; padding: 12px; border: none; border-radius: 12px; background: #e9dfcd; color: #5a4630; font: 700 16px/1 sans-serif; cursor: pointer; }
     body.intro #attendBtn, body.outview #attendBtn, body.dressing #attendBtn { visibility: hidden; }
+    /* 📋 부서 출석부 (선생님용): 재적 명단 + 날짜별 출석 체크 */
+    #bookPanel { position: absolute; inset: 0; z-index: 8; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; }
+    #bookPanel[hidden] { display: none; }
+    .bk-card { width: min(420px, 94vw); max-height: 90vh; overflow-y: auto; background: #fffaf2; color: #3b2f22; border-radius: 18px; padding: 18px; box-shadow: 0 12px 40px rgba(0,0,0,0.35); animation: popIn 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both; box-sizing: border-box; }
+    .bk-head { display: flex; align-items: center; justify-content: space-between; }
+    .bk-x { border: none; background: #e9dfcd; color: #5a4630; width: 40px; height: 40px; border-radius: 20px; font-size: 18px; cursor: pointer; }
+    .bk-tabs { display: flex; gap: 6px; margin: 12px 0; }
+    .bk-tabs button { flex: 1; padding: 11px 0; border-radius: 12px; border: 2px solid #e2d3b8; background: #fff; color: #6b4f33; font: 800 16px/1 sans-serif; cursor: pointer; }
+    .bk-tabs button.on { border-color: #2f7d4f; background: #2f7d4f; color: #fff; }
+    .bk-msg { font-size: 15px; line-height: 1.5; margin: 6px 0 10px; }
+    .bk-in { width: 100%; box-sizing: border-box; padding: 13px; border: 2px solid #e2d3b8; border-radius: 12px; font-size: 17px; margin-bottom: 8px; background: #fff; color: #3b2f22; }
+    .bk-go { width: 100%; padding: 15px; border: none; border-radius: 12px; background: #2f7d4f; color: #fff; font: 800 18px/1 sans-serif; cursor: pointer; }
+    .bk-go:disabled { opacity: .5; }
+    .bk-err { color: #b42318; font-weight: 700; min-height: 20px; font-size: 14px; margin: 4px 0; }
+    .bk-date { display: flex; gap: 6px; align-items: center; }
+    .bk-date button { width: 46px; height: 46px; border: none; border-radius: 12px; background: #e9dfcd; color: #5a4630; font-size: 18px; cursor: pointer; flex: 0 0 auto; }
+    .bk-date input { flex: 1; min-width: 0; padding: 10px; border: 2px solid #e2d3b8; border-radius: 12px; font: 700 16px/1.2 sans-serif; background: #fff; color: #3b2f22; }
+    .bk-dlabel { text-align: center; font-weight: 800; color: #8a6a42; margin: 6px 0 0; }
+    .bk-save { text-align: center; font-size: 13px; min-height: 18px; color: #2f7d4f; font-weight: 700; }
+    .bk-save.bad { color: #b42318; }
+    .bk-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0 10px; }
+    .bk-list button { display: flex; align-items: center; gap: 6px; padding: 12px 10px; border-radius: 12px; border: 2px solid #e2d3b8; background: #fff; color: #3b2f22; font: 700 16px/1.2 sans-serif; text-align: left; cursor: pointer; overflow: hidden; }
+    .bk-list button.on { border-color: #2f7d4f; background: #e7f1ea; color: #1f5a37; }
+    .bk-list button i { font-style: normal; flex: 0 0 auto; }
+    .bk-list .bk-empty { grid-column: 1 / -1; color: #8a6a42; font-size: 14px; text-align: center; padding: 10px; }
+    .bk-add { display: flex; gap: 6px; } .bk-add .bk-in { margin: 0; flex: 1; min-width: 0; }
+    .bk-add button { flex: 0 0 auto; padding: 0 14px; border: none; border-radius: 12px; background: #c9a35f; color: #fff; font: 800 16px/1 sans-serif; cursor: pointer; }
+    .bk-more { margin-top: 12px; background: #f3ead9; border-radius: 12px; padding: 10px 12px; }
+    .bk-more summary { font-weight: 800; cursor: pointer; color: #5a4630; }
+    .bk-hist button { display: flex; justify-content: space-between; width: 100%; margin-top: 6px; padding: 10px; border: none; border-radius: 10px; background: #fff; color: #3b2f22; font: 600 15px/1.2 sans-serif; cursor: pointer; }
+    .bk-mem { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #e2d3b8; font-size: 15px; }
+    .bk-mem button { border: none; background: #f6d7d3; color: #b42318; border-radius: 10px; padding: 8px 12px; font: 700 14px/1 sans-serif; cursor: pointer; }
+    .bk-sub { width: 100%; margin-top: 8px; padding: 12px; border: none; border-radius: 12px; background: #fff; color: #5a4630; font: 700 15px/1 sans-serif; cursor: pointer; }
+    .bk-note { font-size: 13px; color: #8a6a42; margin-top: 10px; line-height: 1.5; }
     /* 🛴 킥보드 경주 2판: 밝은 게임 느낌(노랑 글씨 + 남색 테두리), 메타사옥처럼 위 가운데 기록판 · 큰 카운트다운 · 아이템 알림 · 속도선 */
     /* 🙏 기도 글 → 빛: 따뜻한 빛 카드가 떠올랐다가(show) 글자가 빛으로 녹고(melt) 작은 빛 방울이 캐릭터 가슴으로(fly) */
     #prayFx { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
@@ -613,6 +650,7 @@
 
       <div class="header-right">
         <button class="bgm-btn" id="prayerBtn" title="기도제목"><i>📝</i><span>기도<b>제목</b></span></button>
+        <button class="bgm-btn" id="bookBtn" title="선생님 출석부 (재적·날짜별 출석)"><i>📋</i><span>출석부</span></button>
         <button class="bgm-btn" id="nameBtn" title="이름 바꾸기"><i>👤</i><span>이름</span></button>
         <button class="bgm-btn" id="lookBtn" title="옷·머리·안경 꾸미기"><i>👗</i><span>꾸미기</span></button>
         <button class="bgm-btn" id="outBtn" title="교회 건물 바깥 모습 보기"><i>🏢</i><span>외관</span></button>
@@ -664,6 +702,8 @@
       <input id="introName" maxlength="12" placeholder="예: 혜연" autocomplete="nickname">
       <label>캐릭터</label>
       <div class="intro-g"><button type="button" data-g="m">👦 남자</button><button type="button" data-g="f">👧 여자</button></div>
+      <label>부서 <small>(같은 부서끼리 만나요)</small></label>
+      <div class="intro-d"><button type="button" data-d="youth">청년부</button><button type="button" data-d="student">학생부</button><button type="button" data-d="child">아동부</button></div>
       <div class="intro-warn" id="introWarn"></div>
       <button id="introGo" type="button">⛪ 교회 들어가기</button>
       <div class="intro-sub">화면을 끌면 교회를 둘러볼 수 있어요<br>들어가서 위쪽 <b>👗 꾸미기</b>로 양복·치마·안경을 골라요</div>
@@ -693,6 +733,37 @@
       <div class="at-msg"><b>오늘 함께 출석한 분</b> <span id="attendCount"></span></div>
       <div class="at-list" id="attendList"></div>
       <button class="at-close" id="attendClose">닫기</button>
+    </div>
+  </div>
+  <div id="bookPanel" hidden>
+    <div class="bk-card">
+      <div class="bk-head"><div class="at-title">📋 부서 출석부 <small style="font-size:13px;color:#8a6a42">선생님용</small></div><button class="bk-x" id="bookClose" aria-label="닫기">✕</button></div>
+      <div class="bk-tabs" id="bookTabs"><button type="button" data-d="youth">청년부</button><button type="button" data-d="student">학생부</button><button type="button" data-d="child">아동부</button></div>
+      <div id="bookLock">
+        <div class="bk-msg" id="bookLockMsg"></div>
+        <input class="bk-in" id="bookPin" type="password" maxlength="20" autocomplete="off" placeholder="선생님 암호">
+        <input class="bk-in" id="bookPin2" type="password" maxlength="20" autocomplete="off" placeholder="암호 한 번 더" hidden>
+        <div class="bk-err" id="bookErr"></div>
+        <button class="bk-go" id="bookUnlock" type="button">열기</button>
+      </div>
+      <div id="bookMain" hidden>
+        <div class="bk-date"><button type="button" id="bookPrev" aria-label="하루 전">◀</button><input type="date" id="bookDay"><button type="button" id="bookNext" aria-label="하루 뒤">▶</button></div>
+        <div class="bk-dlabel" id="bookDayLabel"></div>
+        <div class="at-stat"><div>출석<b id="bookN">0</b></div><div>재적<b id="bookTotal">0</b></div><div>출석률<b id="bookRate">0%</b></div></div>
+        <div class="bk-msg" style="margin:0">이름을 누르면 출석 ✅ · 한 번 더 누르면 취소</div>
+        <div class="bk-save" id="bookSave"></div>
+        <div class="bk-list" id="bookList"></div>
+        <div class="bk-add"><input class="bk-in" id="bookName" maxlength="400" placeholder="새 이름 (여러 명은 쉼표로: 철수, 영희)"><button type="button" id="bookAdd">➕ 더하기</button></div>
+        <div class="bk-err" id="bookErr2"></div>
+        <details class="bk-more"><summary>📅 날짜별 출석 기록</summary><div class="bk-hist" id="bookHist"></div><button class="bk-sub" type="button" id="bookCsv">⬇️ 엑셀(CSV)로 받기</button></details>
+        <details class="bk-more"><summary>⚙️ 명단에서 빼기 · 암호 바꾸기</summary>
+          <div id="bookMems"></div>
+          <input class="bk-in" id="bookNewPin" type="password" maxlength="20" autocomplete="off" placeholder="새 암호 (4글자 이상)" style="margin-top:10px">
+          <button class="bk-sub" type="button" id="bookChPin">🔑 암호 바꾸기</button>
+          <button class="bk-sub" type="button" id="bookLockBtn">🔒 이 기기에서 잠그기</button>
+        </details>
+        <div class="bk-note" id="bookNote"></div>
+      </div>
     </div>
   </div>
   <div id="raceHud" hidden></div>
@@ -5433,7 +5504,18 @@
     //   매번 보여 줌(이름·캐릭터는 지난번 것이 채워져 있어 바로 누르면 됨). 자동 검사(webdriver)는 ?intro=1 일 때만
     function wantIntro() { const q = new URLSearchParams(location.search).get('intro'); return q === '1' || (q !== '0' && !navigator.webdriver); }
     const introEl = document.getElementById('intro'), introName = document.getElementById('introName');
-    let introG = '';
+    let introG = '', introD = '';
+    // ---- 부서(청년부·학생부·아동부): 같은 부서끼리만 서로 보이고 대화 (함께 접속 방 = 부서). 주소 끝 ?dept=youth|student|child 로 미리 고를 수 있음 ----
+    const DEPTS = { youth: '청년부', student: '학생부', child: '아동부' };
+    function loadDept() {
+      const q = new URLSearchParams(location.search).get('dept'); if (DEPTS[q]) return q;
+      try { const d = JSON.parse(localStorage.getItem('mdc_dept')); return DEPTS[d] ? d : ''; } catch (e) { return ''; }
+    }
+    function saveDept(d) { try { localStorage.setItem('mdc_dept', JSON.stringify(d)); } catch (e) {} }
+    function roomFor(d) {                                      // ?room=이름 이 있으면 그 방 (검사용), 아니면 부서 방
+      const r = (new URLSearchParams(location.search).get('room') || '').replace(/[^\w가-힣-]/g, '').slice(0, 30);
+      return r || d || 'main';
+    }
     function introOffset() {                                   // 넓은 화면에선 카드가 왼쪽에 있으니 건물을 오른쪽으로 비켜 보여 줌
       const w = window.innerWidth, h = window.innerHeight;
       if (outView && outView.intro && w > 760 && w > h) camera.setViewOffset(w, h, -w * 0.18, 0, w, h);
@@ -5444,6 +5526,7 @@
     function openIntro() {
       introName.value = loadName(); introG = loadGender(); document.getElementById('introWarn').textContent = '';
       document.querySelectorAll('.intro-g button').forEach((x) => x.classList.toggle('on', x.dataset.g === introG));
+      introD = loadDept(); document.querySelectorAll('.intro-d button').forEach((x) => x.classList.toggle('on', x.dataset.d === introD));
       document.body.classList.add('intro'); showEl(introEl, true);
       openOut(true);
     }
@@ -5451,10 +5534,16 @@
       introG = b.dataset.g; document.querySelectorAll('.intro-g button').forEach((x) => x.classList.toggle('on', x === b));
       applyGender(characterGroup, introG); document.getElementById('introWarn').textContent = '';
     }));
+    document.querySelectorAll('.intro-d button').forEach((b) => b.addEventListener('click', () => {
+      introD = b.dataset.d; document.querySelectorAll('.intro-d button').forEach((x) => x.classList.toggle('on', x === b));
+      document.getElementById('introWarn').textContent = '';
+    }));
     function enterChurch() {
       const v = introName.value.trim().slice(0, 12), warn = document.getElementById('introWarn');
       if (!v) { warn.textContent = '이름을 적어 주세요'; introName.focus(); return; }
       if (!introG) { warn.textContent = '남자 또는 여자를 골라 주세요'; return; }
+      if (!introD) { warn.textContent = '부서를 골라 주세요 (청년부 · 학생부 · 아동부)'; return; }
+      saveDept(introD); if (window.mdcNet) window.mdcNet.switchRoom(roomFor(introD));
       const changed = v !== loadName() || introG !== loadGender();
       saveGender(introG); applyGender(characterGroup, introG); saveLook(myLook); saveName(v); setNameTag(v);
       introName.blur(); showEl(introEl, false); document.body.classList.remove('intro');
@@ -5512,7 +5601,7 @@
     // =========================================================================
     // (SUPABASE_URL · SUPABASE_KEY 는 기도제목 함께 보기에서도 써서 위로 옮김)
     const qs = new URLSearchParams(location.search);
-    const ROOM = (qs.get('room') || 'main').replace(/[^\w가-힣-]/g, '').slice(0, 30) || 'main';
+    let ROOM = roomFor(loadDept());                         // 부서 방 (시작 화면에서 부서를 바꾸면 Net.switchRoom)
     const remotes = new Map();
     const onlineEl = document.getElementById('onlineCount');
     const FLOOR_KO = { B1: '지하 본당', F1: '1층', F2: '2층', F3: '3층', F4: '4층' };
@@ -5531,7 +5620,8 @@
       setStatus(ok) {
         const n = 1 + [...this.peers.keys()].filter((k) => k !== PrayerStore.device()).length;
         onlineEl.classList.toggle('off', !ok);
-        onlineEl.textContent = ok ? `👥 접속 ${n}명` : (this.mode === 'local' ? '👥 혼자 둘러보는 중' : '👥 다시 연결 중…');
+        const dl = DEPTS[ROOM] ? DEPTS[ROOM] + ' ' : '';
+        onlineEl.textContent = ok ? `👥 ${dl}${n}명` : (this.mode === 'local' ? '👥 혼자 둘러보는 중' : '👥 다시 연결 중…');
       },
       startSupabase() {
         if (!window.supabase) { this.setStatus(false); return; }
@@ -5609,7 +5699,17 @@
         if (!this.ready) { sysLine(this.mode === 'local' ? '연습 모드예요' : '함께 접속 서버에 연결하는 중이에요. 잠시 뒤 다시 눌러 주세요'); return; }
         const me = PrayerStore.device(), list = [];
         this.peers.forEach((p, id) => { if (id === me) return; const r = remotes.get(id), lv = (r && r.target && r.target.lv) || p.lv; list.push(`${p.n || '성도'}(${FLOOR_KO[lv] || '?'})`); });
-        sysLine(list.length ? `지금 함께 있는 분: ${list.join(', ')} · 나는 ${FLOOR_KO[curLevel()]} — 같은 층에 있어야 서로 보여요` : '지금은 나 혼자 있어요. 같은 링크로 들어오면 서로 보여요');
+        sysLine(list.length ? `지금 함께 있는 분: ${list.join(', ')} · 나는 ${FLOOR_KO[curLevel()]} — 같은 층에 있어야 서로 보여요` : `지금은 나 혼자 있어요${DEPTS[ROOM] ? ` (${DEPTS[ROOM]})` : ''}. 같은 부서를 고르고 들어오면 서로 보여요`);
+      },
+      // 부서를 바꾸면: 지금 방(큰 방·층 방)에서 나오고, 보이던 성도님을 지우고, 새 부서 방으로 다시 들어감
+      switchRoom(room) {
+        if (!room || room === ROOM) return;
+        ROOM = room; clearTimeout(this.retryT);
+        if (this.mode === 'local') { try { if (this.bc) this.bc.close(); } catch (e) {} clearInterval(this.localT); this.bc = null; }
+        else if (this.client) [this.ch, this.fch].forEach((c) => { if (c) { try { this.client.removeChannel(c); } catch (e) {} } });
+        this.ch = null; this.fch = null; this.floor = null; this.fready = false; this.ready = false; this.firstSync = false; this.known = new Set(); this.tries = 0;
+        this.peers.clear(); remotes.forEach((r) => scene.remove(r.group)); remotes.clear();
+        this.setStatus(false); this.start();
       },
       startLocal() {                                     // 연습 모드: BroadcastChannel + 2초마다 '나 여기 있어요'
         const bc = new BroadcastChannel('mdc-' + ROOM); this.bc = bc; this.ready = true;
@@ -5627,7 +5727,8 @@
           if (data.t === 'pfx') onPrayFx(data.p);
           if (data.t === 'pg') onPG(data.p);
         };
-        setInterval(() => { const now = performance.now(); seen.forEach((t, id) => { if (now - t > 12000) { seen.delete(id); const p = this.peers.get(id); this.peers.delete(id); if (p) sysLine(`${p.n}님이 나가셨어요`); this.syncPeers(); } }); }, 2000);
+        clearInterval(this.localT);
+        this.localT = setInterval(() => { const now = performance.now(); seen.forEach((t, id) => { if (now - t > 12000) { seen.delete(id); const p = this.peers.get(id); this.peers.delete(id); if (p) sysLine(`${p.n}님이 나가셨어요`); this.syncPeers(); } }); }, 2000);
         this.setStatus(true);
       },
       send(event, payload) {
@@ -6036,7 +6137,7 @@
       const diffTime = performance.now() - downTime;
       const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
       if (diffTime > 260 || dist > 6) return;
-      if (dressing || outView || racing() || pgOn() || e.target.closest('.pg-ui') || e.target.closest('#pgBtn') || e.target.closest('#raceCtl') || e.target.closest('#raceRes') || e.target.closest('#outBar') || e.target.closest('#lookPanel') || e.target.closest('#jumpBtn') || e.target.closest('#ui-overlay') || e.target.closest('#uiShow') || e.target.closest('#joy') || e.target.closest('#elevPanel') || e.target.closest('#nameModal') || e.target.closest('#prayerPanel') || e.target.closest('#chatBar') || e.target.closest('#chatOpen') || e.target.closest('#voiceBtn') || e.target.closest('#attendBtn') || e.target.closest('#attendPanel') || e.target.closest('#chatLog button')) return;
+      if (dressing || outView || racing() || pgOn() || e.target.closest('.pg-ui') || e.target.closest('#pgBtn') || e.target.closest('#raceCtl') || e.target.closest('#raceRes') || e.target.closest('#outBar') || e.target.closest('#lookPanel') || e.target.closest('#jumpBtn') || e.target.closest('#ui-overlay') || e.target.closest('#uiShow') || e.target.closest('#joy') || e.target.closest('#elevPanel') || e.target.closest('#nameModal') || e.target.closest('#prayerPanel') || e.target.closest('#chatBar') || e.target.closest('#chatOpen') || e.target.closest('#voiceBtn') || e.target.closest('#attendBtn') || e.target.closest('#attendPanel') || e.target.closest('#bookPanel') || e.target.closest('#chatLog button')) return;
 
       mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -6205,6 +6306,184 @@
     attendPanel.addEventListener('click', (e) => { if (e.target === attendPanel) showEl(attendPanel, false); });
     attendBtnState(); setInterval(attendBtnState, 60000);   // 자정이 지나면 다시 '출석' 깜빡임
     window.__attend = { open: openAttend, get done() { return Attend.done(); }, today: () => Attend.today() };
+    // ---- 📋 부서 출석부 (선생님용, 사용자 요청 "청년부·아동부·학생부 재적인원을 입력하고 날짜별로 출석을 입력") ----
+    //  부서마다 선생님 암호. 재적 명단(이름)과 날짜별 출석은 암호를 아는 사람만 봄 (아이들 이름 보호).
+    //  교회 서버(Supabase) 함수 dept_* 로 저장 (docs/supabase/dept_attendance.sql 을 대시보드에서 한 번 실행).
+    //  서버에 아직 표가 없거나 인터넷이 안 되면 이 기기에만 저장하고 그렇게 알려 줌. 같은 모양으로 답하는 LocalBook 이 대신함.
+    const LocalBook = {
+      k: (d) => 'mdc_book_local_' + d,
+      get(d) { return PrayerStore._get(this.k(d), null) || { pin: '', members: [], days: {} }; },
+      put(d, b) { PrayerStore._set(this.k(d), b); },
+      h(d, pin) { let x = 5381; for (const c of 'mdc-dept:' + d + ':' + pin) x = ((x * 33) ^ c.charCodeAt(0)) >>> 0; return 'h' + x.toString(36); },
+      rpc(fn, a) {
+        const d = a.p_dept, b = this.get(d), ok = () => b.pin && b.pin === this.h(d, a.p_pin);
+        if (!DEPTS[d]) return { error: 'baddept' };
+        if (fn === 'dept_has_pin') return !!b.pin;
+        if (fn === 'dept_set_pin') { if (String(a.p_new || '').length < 4) return { error: 'shortpin' };
+          if (b.pin && b.pin !== this.h(d, a.p_old)) return { error: 'badpin' }; b.pin = this.h(d, a.p_new); this.put(d, b); return { ok: true }; }
+        if (!b.pin) return { error: 'nopin' };
+        if (!ok()) return { error: 'badpin' };
+        if (fn === 'dept_book') return { members: b.members, days: b.days };
+        if (fn === 'dept_add_member') { const id = 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); b.members.push({ id, name: String(a.p_name).trim().slice(0, 20) }); this.put(d, b); return { id }; }
+        if (fn === 'dept_remove_member') { b.members = b.members.filter((m) => m.id !== a.p_id); Object.keys(b.days).forEach((k) => { b.days[k] = b.days[k].filter((x) => x !== a.p_id); if (!b.days[k].length) delete b.days[k]; }); this.put(d, b); return { ok: true }; }
+        if (fn === 'dept_set_day') { const ids = (a.p_ids || []).filter((x) => b.members.some((m) => m.id === x)); if (ids.length) b.days[a.p_day] = ids; else delete b.days[a.p_day]; this.put(d, b); return { n: ids.length }; }
+        return { error: 'nofn' };
+      },
+    };
+    const Book = {
+      dept: '', pin: '', data: null, day: '', cloud: null, pend: null, saveT: 0, forceLocal: new URLSearchParams(location.search).get('book') === 'local',
+      pinKey: (d) => 'mdc_book_pin_' + d,
+      async rpc(fn, args) {                                  // 서버에 함수가 없거나 연결이 안 되면 이 기기 출석부로
+        const a = Object.assign({ p_dept: this.dept }, args);
+        if (this.cloud !== false && !this.forceLocal) {
+          try { const r = await PrayerCloud.req('rpc/' + fn, a); this.cloud = true; return r; }
+          catch (e) {
+            // 서버에 출석부 함수가 아직 없음(404) → 이 기기 출석부로. 그 밖(인터넷 끊김 등)은 이 기기에 몰래 적지 않고 '다시 해 주세요'
+            if (e && (e.status === 404 || /PGRST202|Could not find the function/.test(e.message || ''))) { console.warn('출석부 서버 함수 없음 → 이 기기에 저장', e); this.cloud = false; }
+            else { console.warn('출석부 서버 연결 실패', e); return { error: 'net' }; }
+          }
+        }
+        return LocalBook.rpc(fn, a);
+      },
+      ERR: { badpin: '암호가 맞지 않아요', locked: '여러 번 틀려서 10분 동안 잠겼어요. 잠시 뒤 다시 해 주세요', shortpin: '암호는 4글자 이상으로 해 주세요',
+        toomany: '명단은 300명까지예요', net: '인터넷 연결이 잘 안 돼요. 잠시 뒤 다시 해 주세요', noname: '이름을 적어 주세요', nopin: '아직 암호가 없어요' },
+      err(r) { return r && r.error ? (this.ERR[r.error] || '잘 안 됐어요. 다시 해 주세요') : ''; },
+    };
+    const bookPanel = document.getElementById('bookPanel'), bk = (id) => document.getElementById(id);
+    const bkEsc = (t) => String(t).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+    function bkDayLabel(t) { const [y, m, d] = t.split('-').map(Number); return `${y}년 ${m}월 ${d}일 (${'일월화수목금토'[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]})`; }
+    function bkShift(t, n) { return new Date(Date.parse(t + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
+    function bkNote() {
+      bk('bookNote').innerHTML = Book.cloud === false
+        ? '⚠️ 교회 서버에 출석부가 아직 준비되지 않아 <b>이 기기에만</b> 저장돼요. 다른 휴대폰에서는 안 보여요.'
+        : '교회 서버에 저장돼요. 같은 부서 암호를 아는 선생님은 어느 휴대폰에서나 함께 보고 고칠 수 있어요.';
+    }
+    async function bookOpenDept(d) {
+      await bookFlush();
+      Book.dept = d; Book.data = null; Book.pin = '';
+      document.querySelectorAll('#bookTabs button').forEach((b) => b.classList.toggle('on', b.dataset.d === d));
+      bk('bookMain').hidden = true; bk('bookLock').hidden = false; bk('bookLockMsg').textContent = '여는 중…';
+      bk('bookErr').textContent = ''; bk('bookPin').value = ''; bk('bookPin2').value = '';
+      const saved = PrayerStore._get(Book.pinKey(d), '');
+      if (saved) { const r = await Book.rpc('dept_book', { p_pin: saved }); if (d !== Book.dept) return;
+        if (r && !r.error) { Book.pin = saved; bookShow(r); return; } if (r && r.error === 'badpin') PrayerStore._set(Book.pinKey(d), ''); }
+      const has = await Book.rpc('dept_has_pin', {}); if (d !== Book.dept) return;
+      if (has && has.error) { bk('bookLockMsg').textContent = Book.err(has); bk('bookUnlock').textContent = '🔄 다시 해 보기'; Book.setting = null; return; }
+      Book.setting = !has;
+      bk('bookLockMsg').innerHTML = has ? `<b>${DEPTS[d]}</b> 선생님 암호를 넣어 주세요`
+        : `<b>${DEPTS[d]}</b> 출석부를 처음 열어요.<br>선생님들끼리 함께 쓸 <b>암호</b>를 정해 주세요 (4글자 이상).<br><small>암호를 아는 사람만 명단과 출석을 볼 수 있어요.</small>`;
+      bk('bookPin2').hidden = has; bk('bookUnlock').textContent = has ? '🔓 열기' : '🔑 암호 정하고 열기';
+      bkNote();
+    }
+    async function bookUnlock() {
+      if (Book.setting === null) { bookOpenDept(Book.dept); return; }
+      const pin = bk('bookPin').value.trim(), e = bk('bookErr'), d = Book.dept;
+      if (pin.length < 4) { e.textContent = '암호는 4글자 이상이에요'; return; }
+      if (Book.setting) {
+        if (pin !== bk('bookPin2').value.trim()) { e.textContent = '두 번 적은 암호가 달라요'; return; }
+        const r = await Book.rpc('dept_set_pin', { p_old: '', p_new: pin }); if (Book.err(r)) { e.textContent = Book.err(r); return; }
+      }
+      bk('bookUnlock').disabled = true;
+      const r = await Book.rpc('dept_book', { p_pin: pin }); bk('bookUnlock').disabled = false;
+      if (d !== Book.dept) return;
+      if (!r || r.error) { e.textContent = Book.err(r) || '잘 안 됐어요'; return; }
+      Book.pin = pin; PrayerStore._set(Book.pinKey(d), pin); bookShow(r);
+    }
+    function bookShow(r) {
+      Book.data = { members: (r.members || []).map((m) => ({ id: String(m.id), name: String(m.name) })), days: {} };
+      Object.entries(r.days || {}).forEach(([k, v]) => { Book.data.days[k] = (v || []).map(String); });
+      Book.day = Book.day || Attend.today();
+      bk('bookLock').hidden = true; bk('bookMain').hidden = false; bk('bookErr2').textContent = '';
+      bk('bookSave').textContent = ''; bk('bookSave').className = 'bk-save';
+      bookRender(); bkNote();
+    }
+    function bookRender() {
+      const D = Book.data; if (!D) return;
+      const on = new Set(D.days[Book.day] || []), N = D.members.filter((m) => on.has(m.id)).length, T = D.members.length;
+      bk('bookDay').value = Book.day; bk('bookDayLabel').textContent = bkDayLabel(Book.day) + (Book.day === Attend.today() ? ' · 오늘' : '');
+      bk('bookN').textContent = N + '명'; bk('bookTotal').textContent = T + '명'; bk('bookRate').textContent = T ? Math.round(N * 100 / T) + '%' : '-';
+      bk('bookList').innerHTML = T ? D.members.map((m) => `<button type="button" data-id="${bkEsc(m.id)}" class="${on.has(m.id) ? 'on' : ''}"><i>${on.has(m.id) ? '✅' : '⬜'}</i>${bkEsc(m.name)}</button>`).join('')
+        : '<div class="bk-empty">아직 재적 명단이 없어요.<br>아래에 이름을 적고 <b>➕ 더하기</b>를 눌러 주세요.</div>';
+      const days = Object.keys(D.days).filter((k) => (D.days[k] || []).length).sort().reverse();
+      bk('bookHist').innerHTML = days.length ? days.map((k) => `<button type="button" data-day="${k}"><span>${bkDayLabel(k)}</span><b>${D.days[k].length} / ${T}명</b></button>`).join('')
+        : '<div class="bk-note">아직 기록이 없어요</div>';
+      bk('bookMems').innerHTML = D.members.map((m) => `<div class="bk-mem"><span>${bkEsc(m.name)}</span><button type="button" data-rm="${bkEsc(m.id)}">빼기</button></div>`).join('') || '<div class="bk-note">명단이 비어 있어요</div>';
+    }
+    function bookSaved(state) { const s = bk('bookSave'); s.className = 'bk-save' + (state === 'bad' ? ' bad' : '');
+      s.textContent = state === 'ing' ? '저장하는 중…' : state === 'ok' ? '✅ 저장됐어요' : state === 'bad' ? '⚠️ 저장하지 못했어요. 이름을 다시 눌러 주세요' : ''; }
+    async function bookFlush() {
+      clearTimeout(Book.saveT); const p = Book.pend; if (!p) return; Book.pend = null;
+      bookSaved('ing');
+      const r = await Book.rpc('dept_set_day', { p_pin: Book.pin, p_day: p.day, p_ids: p.ids }).catch(() => ({ error: 'x' }));
+      if (Book.pend) return;                                  // 그사이 또 눌렀으면 다음 저장이 알려 줌
+      bookSaved(r && !r.error ? 'ok' : 'bad');
+      if (r && r.error === 'badpin') { PrayerStore._set(Book.pinKey(p.dept), ''); }
+    }
+    bk('bookList').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-id]'); if (!b || !Book.data) return;
+      const id = b.dataset.id, cur = new Set(Book.data.days[Book.day] || []);
+      if (cur.has(id)) cur.delete(id); else cur.add(id);
+      Book.data.days[Book.day] = [...cur]; bookRender();
+      Book.pend = { dept: Book.dept, day: Book.day, ids: [...cur] }; bookSaved('ing');
+      clearTimeout(Book.saveT); Book.saveT = setTimeout(bookFlush, 600);
+    });
+    async function bookGo(day) { if (!day || !/^\d{4}-\d\d-\d\d$/.test(day)) return; await bookFlush(); Book.day = day; bookSaved(''); bookRender(); }
+    bk('bookPrev').addEventListener('click', () => bookGo(bkShift(Book.day, -1)));
+    bk('bookNext').addEventListener('click', () => bookGo(bkShift(Book.day, 1)));
+    bk('bookDay').addEventListener('change', (e) => bookGo(e.target.value));
+    bk('bookHist').addEventListener('click', (e) => { const b = e.target.closest('button[data-day]'); if (b) { bookGo(b.dataset.day); bk('bookList').scrollIntoView({ block: 'nearest' }); } });
+    async function bookAdd() {
+      const inp = bk('bookName'), names = inp.value.split(/[,，\n]/).map((x) => x.trim()).filter(Boolean), e = bk('bookErr2');
+      if (!names.length) { e.textContent = '이름을 적어 주세요'; inp.focus(); return; }
+      bk('bookAdd').disabled = true; e.textContent = '';
+      for (const nm of names) {
+        const r = await Book.rpc('dept_add_member', { p_pin: Book.pin, p_name: nm.slice(0, 20) });
+        if (!r || r.error) { e.textContent = Book.err(r) || '잘 안 됐어요'; break; }
+        Book.data.members.push({ id: String(r.id), name: nm.slice(0, 20) });
+      }
+      bk('bookAdd').disabled = false; inp.value = ''; bookRender();
+    }
+    bk('bookAdd').addEventListener('click', bookAdd);
+    bk('bookMems').addEventListener('click', async (e) => {
+      const b = e.target.closest('button[data-rm]'); if (!b) return;
+      const m = Book.data.members.find((x) => x.id === b.dataset.rm); if (!m) return;
+      if (!confirm(`${m.name} 님을 ${DEPTS[Book.dept]} 재적 명단에서 뺄까요?\n지난 출석 기록도 함께 지워져요.`)) return;
+      await bookFlush();
+      const r = await Book.rpc('dept_remove_member', { p_pin: Book.pin, p_id: m.id });
+      if (!r || r.error) { bk('bookErr2').textContent = Book.err(r) || '잘 안 됐어요'; return; }
+      Book.data.members = Book.data.members.filter((x) => x.id !== m.id);
+      Object.keys(Book.data.days).forEach((k) => { Book.data.days[k] = Book.data.days[k].filter((x) => x !== m.id); });
+      bookRender();
+    });
+    bk('bookChPin').addEventListener('click', async () => {
+      const np = bk('bookNewPin').value.trim(); if (np.length < 4) { alert('새 암호는 4글자 이상으로 해 주세요'); return; }
+      const r = await Book.rpc('dept_set_pin', { p_old: Book.pin, p_new: np });
+      if (!r || r.error) { alert(Book.err(r) || '잘 안 됐어요'); return; }
+      Book.pin = np; PrayerStore._set(Book.pinKey(Book.dept), np); bk('bookNewPin').value = '';
+      alert(`${DEPTS[Book.dept]} 암호를 바꿨어요. 다른 선생님께도 새 암호를 알려 주세요.`);
+    });
+    bk('bookLockBtn').addEventListener('click', async () => { await bookFlush(); PrayerStore._set(Book.pinKey(Book.dept), ''); bookOpenDept(Book.dept); });
+    bk('bookCsv').addEventListener('click', () => {               // 엑셀에서 한글이 안 깨지게 BOM 붙임. 줄 = 이름, 칸 = 날짜, O = 출석
+      const D = Book.data; if (!D) return;
+      const days = Object.keys(D.days).filter((k) => (D.days[k] || []).length).sort();
+      const q = (t) => '"' + String(t).replace(/"/g, '""') + '"';
+      const rows = [['이름', ...days, '출석 횟수'].map(q).join(',')];
+      D.members.forEach((m) => { const c = days.map((k) => (D.days[k].includes(m.id) ? 'O' : '')); rows.push([q(m.name), ...c, c.filter(Boolean).length].join(',')); });
+      rows.push([q('출석 / 재적'), ...days.map((k) => q(`${D.days[k].length}/${D.members.length}`)), ''].join(','));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+      a.download = `${DEPTS[Book.dept]}_출석부_${Attend.today()}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    });
+    bk('bookUnlock').addEventListener('click', bookUnlock);
+    ['bookPin', 'bookPin2'].forEach((id) => bk(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') bookUnlock(); }));
+    bk('bookName').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) bookAdd(); });
+    ['keydown', 'keyup'].forEach((ev) => bookPanel.addEventListener(ev, (e) => e.stopPropagation()));   // 글 쓰는 동안 캐릭터가 움직이지 않게
+    document.querySelectorAll('#bookTabs button').forEach((b) => b.addEventListener('click', () => { if (b.dataset.d !== Book.dept) bookOpenDept(b.dataset.d); }));
+    function openBook() { showEl(bookPanel, true); Book.day = Attend.today(); bookOpenDept(Book.dept || loadDept() || 'youth'); }
+    async function closeBook() { await bookFlush(); showEl(bookPanel, false); }
+    bk('bookBtn').addEventListener('click', (e) => { e.stopPropagation(); openBook(); });
+    bk('bookClose').addEventListener('click', (e) => { e.stopPropagation(); closeBook(); });
+    bookPanel.addEventListener('click', (e) => { if (e.target === bookPanel) closeBook(); });
+    window.__book = { open: openBook, Book, LocalBook };
 
     // ---- 찬송가 피아노 반주 ----
     // 저작권 보호 기간이 끝난 오래된 찬송가의 '멜로디만' 음 하나하나 코드로 적어 직접 연주한다 (음원 파일·가사 없음).
