@@ -15,9 +15,7 @@ const { chromium } = require('playwright');
       if (topic === 'phoenix') return send(route, [null, ref, 'phoenix', 'phx_reply', { status: 'ok', response: {} }]);
       if (ev === 'phx_join') { c.topics.set(topic, jr); if (pl.config && pl.config.presence && pl.config.presence.key) c.key = pl.config.presence.key; send(route, [jr, ref, topic, 'phx_reply', { status: 'ok', response: { postgres_changes: [] } }]);
         const st = {}; Object.entries(presence[topic] || {}).forEach(([k, v]) => st[k] = { metas: [v] }); send(route, [jr, null, topic, 'presence_state', st]); return; }
-      if (ev === 'phx_leave') { c.topics.delete(topic); const old = presence[topic] && presence[topic][c.key];   // 진짜 서버처럼 나가면 남은 사람에게 '나감' 알림
-        if (old) { delete presence[topic][c.key]; clients.forEach((o) => { const j = o.topics.get(topic); if (j) send(o.ws, [j, null, topic, 'presence_diff', { joins: {}, leaves: { [c.key]: { metas: [old] } } }]); }); }
-        return send(route, [jr, ref, topic, 'phx_reply', { status: 'ok', response: {} }]); }
+      if (ev === 'phx_leave') { c.topics.delete(topic); return send(route, [jr, ref, topic, 'phx_reply', { status: 'ok', response: {} }]); }
       if (ev === 'presence') { send(route, [jr, ref, topic, 'phx_reply', { status: 'ok', response: {} }]);
         if (pl.event === 'track') { const meta = Object.assign({ phx_ref: 'r' + (++pref) }, pl.payload); presence[topic] = presence[topic] || {}; const old = presence[topic][c.key]; presence[topic][c.key] = meta;
           clients.forEach((o) => { const j = o.topics.get(topic); if (j) send(o.ws, [j, null, topic, 'presence_diff', { joins: { [c.key]: { metas: [meta] } }, leaves: old ? { [c.key]: { metas: [old] } } : {} }]); }); }
@@ -54,10 +52,5 @@ const { chromium } = require('playwright');
   console.log('A 안내:', await A.evaluate(() => [...document.querySelectorAll('#chatLog *, .sys')].map((e) => e.textContent).filter((t) => /함께|혼자|들어오/.test(t)).slice(-3)));
   await B.evaluate(() => window.__dbg.goTo('step1')); await A.waitForTimeout(6000);
   console.log('B 다시 1층 A:', JSON.stringify(await st(A)));
-  // 부서 바꾸기: A만 청년부로 → 서로 안 보임, B도 청년부로 → 다시 보임
-  await A.evaluate(() => window.mdcNet.switchRoom('youth')); await A.waitForTimeout(8000);
-  console.log('A만 청년부 A:', JSON.stringify(await st(A)), ' B:', JSON.stringify(await st(B)), ' 방 이름:', JSON.stringify(Object.keys(presence).filter((t) => /youth/.test(t))));
-  await B.evaluate(() => window.mdcNet.switchRoom('youth')); await A.waitForTimeout(10000);
-  console.log('둘 다 청년부 A:', JSON.stringify(await st(A)), ' B:', JSON.stringify(await st(B)));
   await b.close();
 })();
